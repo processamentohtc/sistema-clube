@@ -34,8 +34,9 @@ return [
         return $logger;
     },
 
-    // Log de AUDITORIA em destino separado do log comum.
-    // No MVP evoluirá para BANCO separado (ver especificação, doc 15).
+    // Espelho da auditoria em ARQUIVO (rede de segurança / conveniência de dev).
+    // A trilha oficial vai para o BANCO SEPARADO via AuditStore (doc 15); este
+    // arquivo preserva o evento caso a escrita no banco falhe (reprocessável).
     AuditLogger::class => function (Config $config): AuditLogger {
         $logger = new Logger('auditoria');
         $logger->pushHandler(new StreamHandler(

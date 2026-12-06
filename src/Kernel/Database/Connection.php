@@ -8,15 +8,20 @@ use Clube\Kernel\Config\Config;
 use PDO;
 
 /**
- * Conexão PDO única (lazy). Isola o resto do sistema dos detalhes do driver.
+ * Conexão PDO (lazy). Isola o resto do sistema dos detalhes do driver.
  * Repositórios dependem desta classe, não de PDO global.
+ *
+ * O prefixo escolhe qual bloco de configuração usar: 'database' (operacional,
+ * padrão) ou 'auditoria' (banco separado — ver AuditConnection e doc 15).
  */
-final class Connection
+class Connection
 {
     private ?PDO $pdo = null;
 
-    public function __construct(private readonly Config $config)
-    {
+    public function __construct(
+        private readonly Config $config,
+        private readonly string $prefixo = 'database',
+    ) {
     }
 
     public function pdo(): PDO
@@ -25,9 +30,9 @@ final class Connection
             return $this->pdo;
         }
 
-        $dsn = (string) $this->config->get('database.dsn', 'sqlite:storage/database.sqlite');
-        $user = $this->config->get('database.user');
-        $pass = $this->config->get('database.pass');
+        $dsn = (string) $this->config->get($this->prefixo . '.dsn', 'sqlite:storage/database.sqlite');
+        $user = $this->config->get($this->prefixo . '.user');
+        $pass = $this->config->get($this->prefixo . '.pass');
 
         $dsn = $this->normalizarSqlite($dsn);
 

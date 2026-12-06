@@ -6,7 +6,7 @@ Sistema de gestão do clube de tênis, construído sobre um **framework próprio
 > **Documentação técnica do framework**: [`framework-docs/`](framework-docs/README.md).
 
 ## Estado
-**Core + Associados + Portal do associado.** Funcionando de ponta a ponta: persistência (PDO + migrations), login por sessão, **RBAC central em banco**, **auditoria automática**, o **cadastro de associados** (titular + dependentes + categorias, com **edição** e **exclusão lógica**) e o **portal do associado** — área externa autenticada, isolada da área interna e com **escopo por dono** (cada associado vê só os próprios dados). Falta do MVP: auditoria em banco separado e token Bearer para API. Mensalidades/financeiro ficam fora do escopo (sistema externo).
+**Core + Associados + Portal + Auditoria em banco separado.** Funcionando de ponta a ponta: persistência (PDO + migrations), login por sessão, **RBAC central em banco**, **auditoria obrigatória/automática/imutável em banco separado** (quem fez o quê, quando, de onde, com S.O./navegador/dispositivo e descrição legível) com **tela de consulta**, o **cadastro de associados** (titular + dependentes + categorias, com **edição** e **exclusão lógica**) e o **portal do associado** — área externa autenticada, isolada da área interna e com **escopo por dono**. Falta do MVP: token Bearer para API. Mensalidades/financeiro ficam fora do escopo (sistema externo).
 
 ## Requisitos
 - PHP 8.3+ (testado em 8.5) · Composer
@@ -27,6 +27,7 @@ composer serve               # http://127.0.0.1:8080
 - Página pública: `/` e `/hello/{nome}`; login em `/entrar`.
 - Área interna: `/associados` (exige login + acesso operacional + permissão).
 - Portal do associado: `/portal` (exige login vinculado a um associado).
+- Auditoria: `/auditoria` (interna, somente leitura, permissão `auditoria.ver`).
 - **Credenciais de dev** (admin interno e associado de portal): ver `src/Kernel/Database/Seeder.php` (troque em produção).
 
 ## Verificar

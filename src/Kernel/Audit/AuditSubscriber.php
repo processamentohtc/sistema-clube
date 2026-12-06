@@ -8,12 +8,13 @@ use Clube\Kernel\Events\DomainEvent;
 use Clube\Kernel\Events\EventDispatcher;
 
 /**
- * Liga os eventos do sistema à trilha de auditoria. É registrado pelo
- * núcleo na inicialização — auditoria é obrigatória e automática.
+ * Liga os eventos do sistema à trilha de auditoria (banco separado). É
+ * registrado pelo núcleo na inicialização — auditoria é obrigatória e
+ * automática: nenhum módulo precisa "lembrar" de auditar.
  */
 final class AuditSubscriber
 {
-    public function __construct(private readonly AuditLogger $audit)
+    public function __construct(private readonly AuditStore $store)
     {
     }
 
@@ -27,32 +28,11 @@ final class AuditSubscriber
 
     public function aoAcessar(AccessOccurred $evento): void
     {
-        $frase = sprintf(
-            '%s acessou %s %s (status %d) — IP %s · %s',
-            $evento->usuario,
-            $evento->metodo,
-            $evento->caminho,
-            $evento->status,
-            $evento->ip,
-            $evento->navegador,
-        );
-
-        $this->audit->registrar($frase, [
-            'tipo' => 'acesso',
-            'metodo' => $evento->metodo,
-            'caminho' => $evento->caminho,
-            'status' => $evento->status,
-            'usuario' => $evento->usuario,
-            'ip' => $evento->ip,
-            'navegador' => $evento->navegador,
-        ]);
+        $this->store->registrarAcesso($evento);
     }
 
     public function aoEventoDeDominio(DomainEvent $evento): void
     {
-        $this->audit->registrar($evento->descricaoAuditoria(), [
-            'tipo' => 'dominio',
-            'evento' => $evento::class,
-        ]);
+        $this->store->registrarEventoDeDominio($evento);
     }
 }

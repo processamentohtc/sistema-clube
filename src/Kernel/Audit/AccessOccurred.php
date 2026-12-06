@@ -17,6 +17,7 @@ final readonly class AccessOccurred
         public string $usuario,
         public string $ip,
         public string $navegador,
+        public ?int $usuarioId = null,
     ) {
     }
 }

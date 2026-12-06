@@ -1,0 +1,84 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}Auditoria · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1 style="margin-top:0;">Auditoria</h1>
+        <p style="color:#5a5f6a;">
+            Quem fez o quê, quando e de onde. A trilha fica em um <strong>banco separado</strong>,
+            é <strong>somente leitura</strong> e não pode ser alterada pelo sistema.
+        </p>
+
+        <form method="get" action="/auditoria"
+              style="display:flex; gap:.75rem; flex-wrap:wrap; align-items:end; margin:1rem 0 1.5rem;">
+            <span>
+                <label for="usuario" style="display:block; font-size:.9rem;">Usuário</label>
+                <input id="usuario" name="usuario" value="{{ filtros.usuario }}"
+                       style="padding:.5rem; font-size:1rem;">
+            </span>
+            <span>
+                <label for="modulo" style="display:block; font-size:.9rem;">Módulo</label>
+                <select id="modulo" name="modulo" style="padding:.5rem; font-size:1rem;">
+                    <option value="">— todos —</option>
+                    {% for m in modulos %}
+                        <option value="{{ m }}" {{ filtros.modulo == m ? 'selected' : '' }}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </span>
+            <span>
+                <label for="tipo" style="display:block; font-size:.9rem;">Tipo</label>
+                <select id="tipo" name="tipo" style="padding:.5rem; font-size:1rem;">
+                    <option value="">— todos —</option>
+                    <option value="acesso" {{ filtros.tipo == 'acesso' ? 'selected' : '' }}>Acessos</option>
+                    <option value="dominio" {{ filtros.tipo == 'dominio' ? 'selected' : '' }}>Mudanças de dados</option>
+                </select>
+            </span>
+            <span>
+                <button type="submit"
+                        style="padding:.55rem 1.2rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+                    Filtrar
+                </button>
+                {% if filtros.usuario or filtros.modulo or filtros.tipo %}
+                    <a href="/auditoria" style="margin-left:.75rem;">Limpar</a>
+                {% endif %}
+            </span>
+        </form>
+
+        {% if registros is empty %}
+            <p style="color:#5a5f6a;">Nenhum registro de auditoria para os filtros atuais.</p>
+        {% else %}
+            <ul style="list-style:none; padding:0; margin:0;">
+                {% for r in registros %}
+                    <li style="padding:.9rem 0; border-bottom:1px solid #eef0f3;">
+                        <div style="font-size:1.05rem;">
+                            <strong>{{ r.usuario }}</strong>,
+                            em <strong>{{ r.ocorrido_em|date('d/m/Y \\à\\s H:i') }}</strong>,
+                            no módulo <strong>{{ r.modulo|default('—') }}</strong>:
+                            {{ r.descricao }}
+                        </div>
+                        <div style="color:#5a5f6a; font-size:.9rem; margin-top:.25rem;">
+                            {{ r.operacao|default('—') }}
+                            · {{ r.sistema_operacional|default('—') }}
+                            · {{ r.navegador|default('—') }}
+                            · {{ r.dispositivo|default('—') }}
+                            · IP {{ r.ip|default('—') }}
+                        </div>
+                        {% if r.detalhes %}
+                            <details style="margin-top:.35rem;">
+                                <summary style="cursor:pointer; color:#0b5cab; font-size:.9rem;">Dados técnicos</summary>
+                                <pre style="background:#f6f8fa; padding:.6rem; border-radius:6px; overflow:auto; font-size:.85rem;">{{ r.detalhes }}
+User-Agent: {{ r.user_agent|default('—') }}</pre>
+                            </details>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+            <p style="color:#5a5f6a; font-size:.9rem; margin-top:1rem;">
+                Mostrando os registros mais recentes (até 200).
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

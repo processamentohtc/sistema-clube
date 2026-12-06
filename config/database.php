@@ -7,7 +7,7 @@ declare(strict_types=1);
  *
  * Dev/testes: SQLite (zero setup). Produção: PostgreSQL/MySQL — basta trocar
  * o DB_DSN no .env (ex.: "pgsql:host=...;dbname=clube").
- * A auditoria usa conexão SEPARADA (ver doc 15); entrará quando for a banco.
+ * A auditoria usa conexão SEPARADA, no arquivo config/auditoria.php (doc 15).
  */
 return [
     'dsn'  => env('DB_DSN', 'sqlite:storage/database.sqlite'),

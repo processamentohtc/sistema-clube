@@ -46,11 +46,15 @@ final class Seeder
             $this->garantirLinha($pdo, 'permissoes', 'nome', $nome, ['descricao' => $descricao]);
         }
 
+        // Auditoria é SENSÍVEL: fica só no Administrador, não na Secretaria.
+        $this->garantirLinha($pdo, 'permissoes', 'nome', 'auditoria.ver', ['descricao' => 'Consultar a trilha de auditoria']);
+
         $admPapelId = $this->garantirPapel($pdo, 'Administrador', 'Acesso total ao sistema');
         $secPapelId = $this->garantirPapel($pdo, 'Secretaria', 'Atendimento e cadastro de associados');
         foreach (array_keys(self::PERMISSOES) as $permissao) {
             $this->vincularPermissaoAoPapel($pdo, $secPapelId, $permissao);
         }
+        $this->vincularPermissaoAoPapel($pdo, $admPapelId, 'auditoria.ver');
         $mensagens[] = 'Permissões e papéis garantidos.';
 
         $mensagens[] = $this->garantirAdmin($pdo, $admPapelId);

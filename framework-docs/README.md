@@ -9,6 +9,7 @@ Framework próprio em **PHP** (PSR + DDD + data-driven) que sustenta o sistema d
 - [Integração](integracao.md) — API, autenticação de máquina, eventos de integração (futuro).
 - [Módulo Associados](modulos/associados.md) — primeiro módulo de domínio (referência).
 - [Módulo Portal](modulos/portal.md) — área externa do associado (escopo por dono, isolamento interno × portal).
+- [Auditoria](modulos/auditoria.md) — trilha obrigatória/automática/imutável em banco separado + tela de consulta.
 - [ADR](adr/) — registro de decisões de arquitetura.
 
 ## Requisitos
@@ -36,6 +37,6 @@ php bin/console app:sobre     # mostra ambiente e módulos ativos
 4. **Eventos** (PSR-14) desacoplam auditoria, notificações e a conversa entre módulos.
 
 ## Estado atual
-Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, autenticação por sessão, autorização *negar por padrão* com separação **interno × portal**, auditoria), **persistência** (PDO + migrations + seed), **RBAC central em banco**, **auditoria automática** (acessos + eventos de domínio), CLI (`db:migrate`, `db:seed`, `app:sobre`), módulo de exemplo `Hello`, módulo **Identidade** (login com redirecionamento por tipo de usuário), módulo **Associados** (cadastro + edição + exclusão lógica) e módulo **Portal** (área externa do associado, isolada e com escopo por dono). Testes (PHPUnit, 23) e smoke test cobrindo o fluxo.
+Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, autenticação por sessão, autorização *negar por padrão* com separação **interno × portal**, auditoria), **persistência** (PDO + migrations + seed), **RBAC central em banco**, **auditoria automática e imutável em banco separado** (acessos + eventos de domínio, com descrição legível e S.O./navegador/dispositivo) + **tela de consulta**, CLI (`db:migrate`, `db:seed`, `app:sobre`), módulo de exemplo `Hello`, módulo **Identidade** (login com redirecionamento por tipo de usuário), módulo **Associados** (cadastro + edição + exclusão lógica), módulo **Portal** (área externa do associado, isolada e com escopo por dono) e módulo **Auditoria** (consulta). Testes (PHPUnit, 31) e smoke test cobrindo o fluxo.
 
-A fazer (MVP): token Bearer para API e **auditoria em banco separado** (hoje em arquivo). Depois, Fase 2 (Eventos/Inscrições/Convidados). Ver `adr/` e a especificação (docs 16 e 17).
+A fazer (MVP): token Bearer para API; auditoria assíncrona (fila) e exportação. Depois, Fase 2 (Eventos/Inscrições/Convidados). Ver `adr/` e a especificação (docs 15, 16 e 17).

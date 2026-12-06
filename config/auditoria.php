@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Conexão do banco de AUDITORIA — SEPARADO do operacional (ver doc 15).
+ *
+ * Isolar a trilha protege a integridade (comprometer o banco operacional não
+ * apaga a auditoria), o desempenho (o volume não pesa no dia a dia) e permite
+ * retenção/backup próprios. Dev/testes: SQLite em arquivo distinto. Produção:
+ * aponte para outro banco/servidor via AUDIT_DB_DSN.
+ */
+return [
+    'dsn'  => env('AUDIT_DB_DSN', 'sqlite:storage/auditoria.sqlite'),
+    'user' => env('AUDIT_DB_USER'),
+    'pass' => env('AUDIT_DB_PASS'),
+];
