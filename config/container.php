@@ -8,6 +8,8 @@ use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\CategoriaRepository;
 use Clube\Modules\Associados\Infrastructure\PdoAssociadoRepository;
 use Clube\Modules\Associados\Infrastructure\PdoCategoriaRepository;
+use Clube\Modules\Eventos\Domain\EventoRepository;
+use Clube\Modules\Eventos\Infrastructure\PdoEventoRepository;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -63,4 +65,5 @@ return [
     // Contratos de domínio -> implementações de infraestrutura (data-mapper PDO).
     AssociadoRepository::class => autowire(PdoAssociadoRepository::class),
     CategoriaRepository::class => autowire(PdoCategoriaRepository::class),
+    EventoRepository::class => autowire(PdoEventoRepository::class),
 ];

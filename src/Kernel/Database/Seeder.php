@@ -35,6 +35,10 @@ final class Seeder
         'associados.criar' => 'Cadastrar associados',
         'associados.editar' => 'Editar associados',
         'associados.excluir' => 'Excluir associados',
+        'eventos.ver' => 'Ver eventos',
+        'eventos.criar' => 'Criar eventos',
+        'eventos.editar' => 'Editar eventos',
+        'eventos.excluir' => 'Excluir eventos',
     ];
 
     public function __construct(
@@ -78,7 +82,36 @@ final class Seeder
 
         $mensagens[] = $this->garantirIntegracaoApi($pdo);
 
+        $mensagens[] = $this->garantirEventoDemo($pdo);
+
         return $mensagens;
+    }
+
+    private function garantirEventoDemo(PDO $pdo): string
+    {
+        $titulo = 'Torneio de Verão';
+        $id = $this->idPor($pdo, 'eventos', 'titulo', $titulo);
+        if ($id !== null) {
+            return 'Evento de demonstração já existente.';
+        }
+
+        $stmt = $pdo->prepare(
+            "INSERT INTO eventos (titulo, descricao, local, inicio_em, inscricoes_ate, vagas,
+                                  taxa_associado, taxa_convidado, situacao)
+             VALUES (:titulo, :descricao, :local, :inicio, :ate, :vagas, :tx_assoc, :tx_conv, 'publicado')"
+        );
+        $stmt->execute([
+            'titulo' => $titulo,
+            'descricao' => 'Abertura da temporada com jogos por categoria, confraternização e premiação.',
+            'local' => 'Quadras centrais do clube',
+            'inicio' => (new \DateTimeImmutable('+30 days 09:00'))->format('Y-m-d H:i:s'),
+            'ate' => (new \DateTimeImmutable('+25 days 23:59'))->format('Y-m-d H:i:s'),
+            'vagas' => 32,
+            'tx_assoc' => 5000,  // R$ 50,00 em centavos
+            'tx_conv' => 8000,   // R$ 80,00 em centavos
+        ]);
+
+        return 'Evento de demonstração garantido (Torneio de Verão, publicado).';
     }
 
     private function garantirIntegracaoApi(PDO $pdo): string

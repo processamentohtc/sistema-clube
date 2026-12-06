@@ -96,7 +96,11 @@ composer smoke    # fumaça: sobe o kernel e checa o básico
 ## 8. Estado atual e próximos passos
 
 **MVP COMPLETO e verificado** (core + Associados + Portal + Auditoria + API Bearer + LGPD mínimo +
-acessibilidade baseline). 44 testes + PHPStan limpo. Detalhes em `especificacao-sistema/docs/17`.
+acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
+
+**Fase 2 iniciada:** módulo **Eventos** no ar — cadastro interno (`/gestao/eventos`, permissões
+`eventos.*`) + **divulgação pública** (`/eventos`, só publicados), taxa por perfil (VO `Dinheiro` em
+centavos), exclusão lógica e auditoria. Ver `framework-docs/modulos/eventos.md`. **57 testes** + PHPStan limpo.
 
 **Lacunas conhecidas (antes de "uso real"):**
 - UX de eficiência/offline (doc 14 §5) ainda em baseline (render no servidor, sem PWA/otimismo/skeleton).
@@ -105,9 +109,11 @@ acessibilidade baseline). 44 testes + PHPStan limpo. Detalhes em `especificacao-
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
 
-**Próximo (Fase 2 — "coração" do pedido original):** Eventos + Inscrições (associado logado **e**
-convidado por **token**) + **gateway de pagamento online** da taxa de evento; páginas públicas de
-divulgação. Escopo em `especificacao-sistema/docs/17` §3 e ordem em `docs/18`.
+**Próximos incrementos da Fase 2 (em ordem):** (1) **Inscrições** do associado logado (gera taxa, usa
+`Evento` + `Dinheiro` + escopo por dono do Portal); (2) **Inscrição de convidado por token** (página
+pública por token, sem conta, com LGPD — doc 10 §4); (3) **pagamento online** da taxa (gateway —
+**decisão de provedor pendente**, sandbox primeiro, nunca chaves reais no seed). Escopo em
+`especificacao-sistema/docs/17` §3 e ordem em `docs/18`.
 
 ## 9. Segurança / operação
 

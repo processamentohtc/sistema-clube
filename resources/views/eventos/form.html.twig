@@ -1,0 +1,89 @@
+{% extends "layout.html.twig" %}
+
+{% set edicao = modo == 'editar' %}
+{% set titulo_pagina = edicao ? 'Editar evento' : 'Novo evento' %}
+
+{% block titulo %}{{ titulo_pagina }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ titulo_pagina }}</h1>
+
+        {% if erro %}
+            <p role="alert" style="color:#b00020; font-weight:600;">{{ erro }}</p>
+        {% endif %}
+
+        <form method="post" action="{{ acao }}">
+            <p>
+                <label for="titulo">Título *</label><br>
+                <input id="titulo" name="titulo" required value="{{ valores.titulo|default('') }}"
+                       style="width:100%; padding:.6rem; font-size:1rem;">
+            </p>
+            <p>
+                <label for="descricao">Descrição</label><br>
+                <textarea id="descricao" name="descricao" rows="3"
+                          style="width:100%; padding:.6rem; font-size:1rem;">{{ valores.descricao|default('') }}</textarea>
+            </p>
+            <p>
+                <label for="local">Local</label><br>
+                <input id="local" name="local" value="{{ valores.local|default('') }}"
+                       style="width:100%; padding:.6rem; font-size:1rem;">
+            </p>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <p style="flex:1; min-width:220px;">
+                    <label for="inicio_em">Início *</label><br>
+                    <input id="inicio_em" name="inicio_em" type="datetime-local" required
+                           value="{{ valores.inicio_em|default('') }}"
+                           style="width:100%; padding:.6rem; font-size:1rem;">
+                </p>
+                <p style="flex:1; min-width:220px;">
+                    <label for="inscricoes_ate">Inscrições até</label><br>
+                    <input id="inscricoes_ate" name="inscricoes_ate" type="datetime-local"
+                           value="{{ valores.inscricoes_ate|default('') }}"
+                           style="width:100%; padding:.6rem; font-size:1rem;">
+                </p>
+            </div>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <p style="flex:1; min-width:160px;">
+                    <label for="vagas">Vagas</label><br>
+                    <input id="vagas" name="vagas" type="number" min="0" inputmode="numeric"
+                           value="{{ valores.vagas|default('') }}" placeholder="sem limite"
+                           style="width:100%; padding:.6rem; font-size:1rem;">
+                </p>
+                <p style="flex:1; min-width:160px;">
+                    <label for="taxa_associado">Taxa associado (R$)</label><br>
+                    <input id="taxa_associado" name="taxa_associado" inputmode="decimal"
+                           value="{{ valores.taxa_associado|default('') }}" placeholder="0,00"
+                           style="width:100%; padding:.6rem; font-size:1rem;">
+                </p>
+                <p style="flex:1; min-width:160px;">
+                    <label for="taxa_convidado">Taxa convidado (R$)</label><br>
+                    <input id="taxa_convidado" name="taxa_convidado" inputmode="decimal"
+                           value="{{ valores.taxa_convidado|default('') }}" placeholder="0,00"
+                           style="width:100%; padding:.6rem; font-size:1rem;">
+                </p>
+            </div>
+            <p>
+                <label for="situacao">Situação</label><br>
+                <select id="situacao" name="situacao" style="width:100%; padding:.6rem; font-size:1rem;">
+                    {% for s in situacoes %}
+                        <option value="{{ s.value }}" {{ valores.situacao|default('rascunho') == s.value ? 'selected' : '' }}>{{ s.rotulo }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p style="margin:0; color:#5a5f6a; font-size:.9rem;">
+                Só eventos <strong>publicados</strong> aparecem na página pública de divulgação e aceitam inscrição.
+            </p>
+
+            <p style="margin-top:1.25rem;">
+                <button type="submit"
+                        style="padding:.7rem 1.4rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+                    {{ edicao ? 'Salvar alterações' : 'Criar evento' }}
+                </button>
+                <a href="{{ edicao ? acao : '/gestao/eventos' }}" style="margin-left:1rem;">Cancelar</a>
+            </p>
+        </form>
+    </div>
+{% endblock %}
