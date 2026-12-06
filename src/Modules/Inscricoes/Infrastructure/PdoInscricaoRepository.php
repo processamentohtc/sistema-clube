@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\Inscricoes\Infrastructure;
+
+use Clube\Kernel\Database\Connection;
+use Clube\Modules\Eventos\Domain\Dinheiro;
+use Clube\Modules\Inscricoes\Domain\Inscricao;
+use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
+use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
+
+/**
+ * Repositório de Inscrição sobre PDO (data-mapper manual). Valor em centavos.
+ */
+final class PdoInscricaoRepository implements InscricaoRepository
+{
+    public function __construct(private readonly Connection $connection)
+    {
+    }
+
+    public function salvar(Inscricao $inscricao): int
+    {
+        $pdo = $this->connection->pdo();
+
+        if ($inscricao->id() === null) {
+            $stmt = $pdo->prepare(
+                'INSERT INTO inscricoes (evento_id, associado_id, valor, situacao)
+                 VALUES (:evento, :associado, :valor, :situacao)'
+            );
+            $stmt->execute([
+                'evento' => $inscricao->eventoId(),
+                'associado' => $inscricao->associadoId(),
+                'valor' => $inscricao->valor()->centavos(),
+                'situacao' => $inscricao->situacao()->value,
+            ]);
+            $id = (int) $pdo->lastInsertId();
+            $inscricao->defineId($id);
+
+            return $id;
+        }
+
+        $id = $inscricao->id();
+        $stmt = $pdo->prepare('UPDATE inscricoes SET situacao = :situacao WHERE id = :id');
+        $stmt->execute(['situacao' => $inscricao->situacao()->value, 'id' => $id]);
+
+        return $id;
+    }
+
+    public function porId(int $id): ?Inscricao
+    {
+        $stmt = $this->connection->pdo()->prepare('SELECT * FROM inscricoes WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : $this->hidratar($row);
+    }
+
+    public function doAssociado(int $associadoId): array
+    {
+        $stmt = $this->connection->pdo()
+            ->prepare('SELECT * FROM inscricoes WHERE associado_id = ? ORDER BY id DESC');
+        $stmt->execute([$associadoId]);
+        /** @var list<array<string,mixed>> $rows */
+        $rows = $stmt->fetchAll();
+
+        return array_map(fn (array $row): Inscricao => $this->hidratar($row), $rows);
+    }
+
+    public function doEvento(int $eventoId): array
+    {
+        $stmt = $this->connection->pdo()
+            ->prepare('SELECT * FROM inscricoes WHERE evento_id = ? ORDER BY id');
+        $stmt->execute([$eventoId]);
+        /** @var list<array<string,mixed>> $rows */
+        $rows = $stmt->fetchAll();
+
+        return array_map(fn (array $row): Inscricao => $this->hidratar($row), $rows);
+    }
+
+    public function existeAtivaDoAssociado(int $eventoId, int $associadoId): bool
+    {
+        $stmt = $this->connection->pdo()->prepare(
+            "SELECT 1 FROM inscricoes
+              WHERE evento_id = ? AND associado_id = ? AND situacao <> 'cancelada'
+              LIMIT 1"
+        );
+        $stmt->execute([$eventoId, $associadoId]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+
+    public function contarAtivasDoEvento(int $eventoId): int
+    {
+        $stmt = $this->connection->pdo()->prepare(
+            "SELECT COUNT(*) FROM inscricoes WHERE evento_id = ? AND situacao <> 'cancelada'"
+        );
+        $stmt->execute([$eventoId]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function cancelar(int $id): void
+    {
+        $stmt = $this->connection->pdo()->prepare(
+            "UPDATE inscricoes
+                SET situacao = 'cancelada', cancelado_em = datetime('now')
+              WHERE id = ? AND situacao <> 'cancelada'"
+        );
+        $stmt->execute([$id]);
+    }
+
+    /**
+     * @param array<string,mixed> $row
+     */
+    private function hidratar(array $row): Inscricao
+    {
+        return new Inscricao(
+            id: (int) $row['id'],
+            eventoId: (int) $row['evento_id'],
+            associadoId: $row['associado_id'] !== null ? (int) $row['associado_id'] : null,
+            valor: new Dinheiro((int) $row['valor']),
+            situacao: SituacaoInscricao::from((string) $row['situacao']),
+            criadoEm: $row['criado_em'] !== null ? (string) $row['criado_em'] : null,
+            canceladoEm: $row['cancelado_em'] !== null ? (string) $row['cancelado_em'] : null,
+        );
+    }
+}

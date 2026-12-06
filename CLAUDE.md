@@ -98,9 +98,19 @@ composer smoke    # fumaça: sobe o kernel e checa o básico
 **MVP COMPLETO e verificado** (core + Associados + Portal + Auditoria + API Bearer + LGPD mínimo +
 acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 
-**Fase 2 iniciada:** módulo **Eventos** no ar — cadastro interno (`/gestao/eventos`, permissões
-`eventos.*`) + **divulgação pública** (`/eventos`, só publicados), taxa por perfil (VO `Dinheiro` em
-centavos), exclusão lógica e auditoria. Ver `framework-docs/modulos/eventos.md`. **57 testes** + PHPStan limpo.
+**Fase 2 em andamento:**
+- Módulo **Eventos** — cadastro interno (`/gestao/eventos`, permissões `eventos.*`) + **divulgação
+  pública** (`/eventos`, só publicados), taxa por perfil (VO `Dinheiro` em centavos), exclusão lógica,
+  auditoria. Ver `framework-docs/modulos/eventos.md`.
+- Módulo **Inscrições** — associado logado se inscreve pelo portal (`/portal/eventos`,
+  `/portal/inscricoes`, área 'portal', **escopo por dono**): pendente (taxa > 0) / confirmada (gratuito) /
+  lista de espera (vagas), cancelamento do próprio; gestão vê inscritos (`/gestao/eventos/{id}/inscricoes`,
+  `inscricoes.ver`). Migration 0008. Ver `framework-docs/modulos/inscricoes.md`.
+
+**65 testes** + PHPStan limpo.
+
+> Padrão de controller: o dispatcher passa o array de *vars* da rota como **2º argumento** da ação —
+> métodos de rota recebem `array $vars = []`, não um outro tipo nessa posição.
 
 **Lacunas conhecidas (antes de "uso real"):**
 - UX de eficiência/offline (doc 14 §5) ainda em baseline (render no servidor, sem PWA/otimismo/skeleton).
@@ -109,10 +119,10 @@ centavos), exclusão lógica e auditoria. Ver `framework-docs/modulos/eventos.md
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
 
-**Próximos incrementos da Fase 2 (em ordem):** (1) **Inscrições** do associado logado (gera taxa, usa
-`Evento` + `Dinheiro` + escopo por dono do Portal); (2) **Inscrição de convidado por token** (página
-pública por token, sem conta, com LGPD — doc 10 §4); (3) **pagamento online** da taxa (gateway —
-**decisão de provedor pendente**, sandbox primeiro, nunca chaves reais no seed). Escopo em
+**Próximos incrementos da Fase 2 (em ordem):** (1) **Inscrição de convidado por token** (página
+pública por token, sem conta, com LGPD — doc 10 §4; `inscricoes.associado_id` já é anulável para isso);
+(2) **pagamento online** da taxa (gateway — **decisão de provedor pendente**, sandbox primeiro, nunca
+chaves reais no seed; ao confirmar o pagamento, a inscrição **pendente** vira **confirmada**). Escopo em
 `especificacao-sistema/docs/17` §3 e ordem em `docs/18`.
 
 ## 9. Segurança / operação

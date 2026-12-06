@@ -1,0 +1,41 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}Minhas inscrições · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1 style="margin-top:0;">Minhas inscrições</h1>
+
+        {% if erro %}
+            <p role="alert" style="color:#b00020; font-weight:600;">{{ erro }}</p>
+        {% endif %}
+
+        {% for linha in linhas %}
+            <article style="padding:1rem 0; border-top:1px solid #eef0f3;">
+                <h2 style="font-size:1.2rem; margin:0 0 .25rem;">
+                    {{ linha.evento ? linha.evento.titulo : 'Evento removido' }}
+                </h2>
+                <p style="margin:0 0 .5rem; color:#5a5f6a;">
+                    {% if linha.evento %}{{ linha.evento.inicioEm|date('d/m/Y H:i') }} · {% endif %}
+                    Taxa: {{ linha.inscricao.valor.formatado }}
+                    · Situação: <strong>{{ linha.inscricao.situacao.rotulo }}</strong>
+                </p>
+                {% if linha.inscricao.situacao.estaAtiva %}
+                    <form method="post" action="/portal/inscricoes/{{ linha.inscricao.id }}/cancelar" style="margin:0;"
+                          onsubmit="return confirm('Cancelar esta inscrição?');">
+                        <button type="submit"
+                                style="background:none; border:none; color:#b00020; cursor:pointer; font-size:1rem; padding:0;">
+                            Cancelar inscrição
+                        </button>
+                    </form>
+                {% endif %}
+            </article>
+        {% else %}
+            <p style="padding:1rem 0; color:#5a5f6a; border-top:1px solid #eef0f3;">
+                Você ainda não tem inscrições. <a href="/portal/eventos">Veja os próximos eventos.</a>
+            </p>
+        {% endfor %}
+    </div>
+{% endblock %}

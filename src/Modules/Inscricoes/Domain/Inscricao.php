@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\Inscricoes\Domain;
+
+use Clube\Modules\Eventos\Domain\Dinheiro;
+
+/**
+ * Agregado Inscrição: liga um associado a um evento, com o valor da taxa
+ * congelado no ato (snapshot) e a situação. O associado é anulável porque o
+ * próximo incremento acrescenta a inscrição de convidado (sem conta).
+ */
+final class Inscricao
+{
+    public function __construct(
+        private ?int $id,
+        private readonly int $eventoId,
+        private readonly ?int $associadoId,
+        private readonly Dinheiro $valor,
+        private SituacaoInscricao $situacao,
+        private ?string $criadoEm = null,
+        private ?string $canceladoEm = null,
+    ) {
+    }
+
+    public function id(): ?int
+    {
+        return $this->id;
+    }
+
+    public function defineId(int $id): void
+    {
+        $this->id = $id;
+    }
+
+    public function eventoId(): int
+    {
+        return $this->eventoId;
+    }
+
+    public function associadoId(): ?int
+    {
+        return $this->associadoId;
+    }
+
+    public function valor(): Dinheiro
+    {
+        return $this->valor;
+    }
+
+    public function situacao(): SituacaoInscricao
+    {
+        return $this->situacao;
+    }
+
+    public function criadoEm(): ?string
+    {
+        return $this->criadoEm;
+    }
+
+    public function canceladoEm(): ?string
+    {
+        return $this->canceladoEm;
+    }
+
+    /**
+     * Pertence a este associado? Base do escopo por dono (nunca cancelar a de
+     * outra pessoa).
+     */
+    public function pertenceA(int $associadoId): bool
+    {
+        return $this->associadoId === $associadoId;
+    }
+}

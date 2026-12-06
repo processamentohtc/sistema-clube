@@ -10,6 +10,8 @@ use Clube\Modules\Associados\Infrastructure\PdoAssociadoRepository;
 use Clube\Modules\Associados\Infrastructure\PdoCategoriaRepository;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Eventos\Infrastructure\PdoEventoRepository;
+use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
+use Clube\Modules\Inscricoes\Infrastructure\PdoInscricaoRepository;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -66,4 +68,5 @@ return [
     AssociadoRepository::class => autowire(PdoAssociadoRepository::class),
     CategoriaRepository::class => autowire(PdoCategoriaRepository::class),
     EventoRepository::class => autowire(PdoEventoRepository::class),
+    InscricaoRepository::class => autowire(PdoInscricaoRepository::class),
 ];

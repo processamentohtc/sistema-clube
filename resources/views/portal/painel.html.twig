@@ -2,13 +2,7 @@
 
 {% block titulo %}Meu cadastro · {{ app_nome }}{% endblock %}
 
-{% block topo %}
-    <nav style="max-width:720px; margin:0 auto 1.5rem; display:flex; gap:1.25rem; align-items:center;">
-        <strong style="margin-right:auto;">{{ app_nome }} · Portal</strong>
-        <span>{{ usuario.nome }}</span>
-        <a href="/sair">Sair</a>
-    </nav>
-{% endblock %}
+{% block topo %}{% include "_nav_portal.html.twig" %}{% endblock %}
 
 {% block conteudo %}
     <div class="cartao">
@@ -47,8 +41,9 @@
             </a>
         </p>
 
-        <p style="margin-top:1.5rem; color:#5a5f6a; font-size:.95rem;">
-            Em breve você poderá acompanhar inscrições em eventos e reservas por aqui.
+        <p style="margin-top:1.5rem;">
+            <a href="/portal/eventos">Ver eventos e inscrever-se</a> ·
+            <a href="/portal/inscricoes">Minhas inscrições</a>
         </p>
     </div>
 {% endblock %}
