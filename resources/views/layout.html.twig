@@ -20,7 +20,13 @@
         main { max-width: 720px; margin: 0 auto; }
         h1 { font-size: 2rem; }
         a { color: #0b5cab; }
-        a:focus, button:focus { outline: 3px solid #0b5cab; outline-offset: 2px; }
+        /* Foco sempre visível para quem navega por teclado (WCAG 2.4.7). */
+        a:focus-visible, button:focus-visible, input:focus-visible,
+        select:focus-visible, textarea:focus-visible, summary:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid #0b5cab;
+            outline-offset: 2px;
+        }
         .cartao {
             background: #fff;
             border: 1px solid #e2e5ea;
@@ -28,13 +34,40 @@
             padding: 1.5rem 1.75rem;
         }
         footer { max-width: 720px; margin: 2rem auto 0; color: #5a5f6a; font-size: 0.95rem; }
+        footer a { color: inherit; }
+        /* "Pular para o conteúdo": escondido até receber foco pelo teclado. */
+        .pular {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            background: #0b5cab;
+            color: #fff;
+            padding: .6rem 1rem;
+            border-radius: 0 0 8px 0;
+            z-index: 100;
+        }
+        .pular:focus { left: 0; }
+        main:focus { outline: none; }
+        /* Respeita quem pede menos animação (WCAG 2.3.3 / preferências do SO). */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .001ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
 </head>
 <body>
+    <a href="#conteudo" class="pular">Pular para o conteúdo</a>
     {% block topo %}{% endblock %}
-    <main>
+    <main id="conteudo" tabindex="-1">
         {% block conteudo %}{% endblock %}
     </main>
-    <footer>{{ app_nome }} · sistema interno</footer>
+    <footer>
+        {{ app_nome }} · sistema interno ·
+        <a href="/privacidade">Política de Privacidade</a>
+    </footer>
 </body>
 </html>

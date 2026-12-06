@@ -20,6 +20,7 @@ final readonly class NovoAssociado
         public ?string $telefone,
         public ?int $categoriaId,
         public array $dependentes = [],
+        public bool $consentimentoLgpd = false,
     ) {
     }
 }

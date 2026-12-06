@@ -119,8 +119,8 @@ final class Seeder
         }
 
         $stmt = $pdo->prepare(
-            'INSERT INTO associados (nome, cpf, email, telefone, categoria_id, situacao)
-             VALUES (:nome, :cpf, :email, NULL, :categoria, :situacao)'
+            "INSERT INTO associados (nome, cpf, email, telefone, categoria_id, situacao, consentimento_em)
+             VALUES (:nome, :cpf, :email, NULL, :categoria, :situacao, datetime('now'))"
         );
         $stmt->execute([
             'nome' => 'Carlos Andrade',

@@ -65,6 +65,14 @@ final class HttpKernelTest extends TestCase
         self::assertSame(401, $resposta->getStatusCode());
     }
 
+    public function testPaginaDePrivacidadeEhPublica(): void
+    {
+        $resposta = $this->kernel->handle(new ServerRequest('GET', '/privacidade'));
+
+        self::assertSame(200, $resposta->getStatusCode());
+        self::assertStringContainsString('Privacidade', (string) $resposta->getBody());
+    }
+
     public function testApiSemTokenRetorna401EmJson(): void
     {
         $resposta = $this->kernel->handle(new ServerRequest('GET', '/api/v1/associados'));

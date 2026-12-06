@@ -35,6 +35,18 @@
             </ul>
         {% endif %}
 
+        <h2 style="margin-top:1.5rem;">Seus dados e privacidade</h2>
+        <p style="color:#5a5f6a;">
+            {% if a.consentimentoEm %}Consentimento registrado em {{ a.consentimentoEm|date('d/m/Y') }}.{% endif %}
+            Você pode baixar uma cópia dos seus dados a qualquer momento (LGPD).
+        </p>
+        <p>
+            <a href="/portal/meus-dados.json"
+               style="display:inline-block; padding:.55rem 1.1rem; background:#0b5cab; color:#fff; border-radius:8px; text-decoration:none;">
+                Baixar meus dados
+            </a>
+        </p>
+
         <p style="margin-top:1.5rem; color:#5a5f6a; font-size:.95rem;">
             Em breve você poderá acompanhar inscrições em eventos e reservas por aqui.
         </p>

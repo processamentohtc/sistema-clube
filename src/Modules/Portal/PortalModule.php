@@ -28,5 +28,6 @@ final class PortalModule implements ModuleInterface
         ContainerInterface $container,
     ): void {
         $routes->get('/portal', [PortalController::class, 'painel'], ['area' => 'portal']);
+        $routes->get('/portal/meus-dados.json', [PortalController::class, 'exportar'], ['area' => 'portal']);
     }
 }

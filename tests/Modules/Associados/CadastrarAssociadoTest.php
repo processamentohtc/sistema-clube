@@ -50,6 +50,7 @@ final class CadastrarAssociadoTest extends TestCase
             telefone: null,
             categoriaId: null,
             dependentes: [['nome' => 'João Andrade', 'parentesco' => 'Filho']],
+            consentimentoLgpd: true,
         ));
 
         self::assertGreaterThan(0, $id);
@@ -58,15 +59,22 @@ final class CadastrarAssociadoTest extends TestCase
         self::assertNotNull($associado);
         self::assertSame('Carlos Andrade', $associado->nome());
         self::assertCount(1, $associado->dependentes());
+        self::assertNotNull($associado->consentimentoEm());
         self::assertInstanceOf(AssociadoCadastrado::class, $capturado);
     }
 
     public function testNaoPermiteCpfDuplicado(): void
     {
-        $dados = new NovoAssociado('Primeiro', '529.982.247-25', null, null, null);
+        $dados = new NovoAssociado('Primeiro', '529.982.247-25', null, null, null, consentimentoLgpd: true);
         $this->cadastrar->executar($dados);
 
         $this->expectException(DomainException::class);
-        $this->cadastrar->executar(new NovoAssociado('Segundo', '529.982.247-25', null, null, null));
+        $this->cadastrar->executar(new NovoAssociado('Segundo', '529.982.247-25', null, null, null, consentimentoLgpd: true));
+    }
+
+    public function testExigeConsentimentoLgpd(): void
+    {
+        $this->expectException(DomainException::class);
+        $this->cadastrar->executar(new NovoAssociado('Sem Consentimento', '529.982.247-25', null, null, null));
     }
 }

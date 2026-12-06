@@ -21,6 +21,7 @@ final class Associado
         private ?string $telefone = null,
         private ?int $categoriaId = null,
         private SituacaoAssociado $situacao = SituacaoAssociado::Ativo,
+        private ?string $consentimentoEm = null,
     ) {
         $nome = trim($nome);
         if ($nome === '') {
@@ -67,6 +68,14 @@ final class Associado
     public function situacao(): SituacaoAssociado
     {
         return $this->situacao;
+    }
+
+    /**
+     * Data/hora (ISO-8601) em que o consentimento LGPD foi registrado, ou null.
+     */
+    public function consentimentoEm(): ?string
+    {
+        return $this->consentimentoEm;
     }
 
     public function adicionarDependente(Dependente $dependente): void

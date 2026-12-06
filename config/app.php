@@ -8,6 +8,7 @@ use Clube\Modules\Auditoria\AuditoriaModule;
 use Clube\Modules\Hello\HelloModule;
 use Clube\Modules\Identidade\IdentidadeModule;
 use Clube\Modules\Portal\PortalModule;
+use Clube\Modules\Site\SiteModule;
 
 /**
  * Configuração geral da aplicação (data-driven: comportamento vem de dados).
@@ -23,6 +24,7 @@ return [
      * Remover da lista desativa o módulo sem afetar o núcleo nem os demais.
      */
     'modules' => [
+        SiteModule::class,
         IdentidadeModule::class,
         AssociadosModule::class,
         PortalModule::class,

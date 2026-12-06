@@ -15,6 +15,7 @@ Primeiro módulo de domínio e **referência** de como construir os demais (DDD 
 | GET | `/associados/novo` | `associados.criar` |
 | POST | `/associados` | `associados.criar` |
 | GET | `/associados/{id}` | `associados.ver` |
+| GET | `/associados/{id}/exportar` | `associados.ver` (exporta os dados em JSON — LGPD) |
 | GET | `/associados/{id}/editar` | `associados.editar` |
 | POST | `/associados/{id}` | `associados.editar` |
 | POST | `/associados/{id}/excluir` | `associados.excluir` |
@@ -31,6 +32,8 @@ As permissões são declaradas no namespace `associados.*` e semeadas (`db:seed`
 3. A **auditoria** registra o evento automaticamente (via `DomainEvent`), sem chamada manual.
 
 A edição (`EditarAssociado`) segue o mesmo desenho: valida, permite trocar a **situação** e os dependentes (substituídos em bloco), e dispara `AssociadoAtualizado`. A exclusão (`ExcluirAssociado`) dispara `AssociadoExcluido`. Os três eventos entram na auditoria com descrição legível.
+
+**Consentimento LGPD**: o cadastro exige aceite da Política de Privacidade (checkbox obrigatório + validação no servidor); guarda-se `consentimento_em` (migration 0006), preservado na edição. Ver [Acessibilidade e LGPD](../acessibilidade-e-lgpd.md).
 
 ## Fiação (container)
 As interfaces de repositório são ligadas às implementações PDO em `config/container.php`:

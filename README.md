@@ -6,7 +6,7 @@ Sistema de gestão do clube de tênis, construído sobre um **framework próprio
 > **Documentação técnica do framework**: [`framework-docs/`](framework-docs/README.md).
 
 ## Estado
-**Core + Associados + Portal + Auditoria + API de integração.** Funcionando de ponta a ponta: persistência (PDO + migrations), login por sessão **e token Bearer (API)**, **RBAC central em banco**, **auditoria obrigatória/automática/imutável em banco separado** (quem fez o quê, quando, de onde, com S.O./navegador/dispositivo e descrição legível) com **tela de consulta**, o **cadastro de associados** (titular + dependentes + categorias, com **edição** e **exclusão lógica**), o **portal do associado** (externo, isolado, escopo por dono) e a **API REST** (`/api/v1/associados`, token Bearer). Falta do MVP: itens de acessibilidade/LGPD. Mensalidades/financeiro ficam fora do escopo (sistema externo).
+**MVP completo: Core + Associados + Portal + Auditoria + API + LGPD/acessibilidade.** Funcionando de ponta a ponta: persistência (PDO + migrations), login por sessão **e token Bearer (API)**, **RBAC central em banco**, **auditoria obrigatória/automática/imutável em banco separado** com **tela de consulta**, o **cadastro de associados** (titular + dependentes + categorias, com **edição**, **exclusão lógica** e **consentimento LGPD**), o **portal do associado** (externo, isolado, escopo por dono, com **exportação dos próprios dados**), a **API REST** (`/api/v1/associados`, token Bearer), a página pública de **Privacidade** e um layout com **baseline de acessibilidade** (skip-link, foco visível, reduced-motion). Mensalidades/financeiro ficam fora do escopo (sistema externo).
 
 ## Requisitos
 - PHP 8.3+ (testado em 8.5) · Composer
@@ -24,7 +24,7 @@ php bin/console db:seed      # admin, papéis, permissões e categorias
 composer serve               # http://127.0.0.1:8080
 ```
 
-- Página pública: `/` e `/hello/{nome}`; login em `/entrar`.
+- Páginas públicas: `/`, `/privacidade` (Política de Privacidade); login em `/entrar`.
 - Área interna: `/associados` (exige login + acesso operacional + permissão).
 - Portal do associado: `/portal` (exige login vinculado a um associado).
 - Auditoria: `/auditoria` (interna, somente leitura, permissão `auditoria.ver`).

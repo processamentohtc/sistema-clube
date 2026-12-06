@@ -1,0 +1,50 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}Política de Privacidade · {{ app_nome }}{% endblock %}
+
+{% block conteudo %}
+    <article class="cartao">
+        <h1>Política de Privacidade</h1>
+        <p style="color:#5a5f6a;">
+            Esta página explica, em linguagem simples, como o {{ app_nome }} trata os
+            dados pessoais de associados, dependentes e convidados, em conformidade
+            com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).
+        </p>
+
+        <h2>Quais dados tratamos</h2>
+        <p>Dados de cadastro necessários à associação: nome, CPF, contato (e-mail e
+        telefone), categoria, situação e os dependentes vinculados. Registramos também
+        uma trilha de acesso (data/hora, IP e dispositivo) para segurança e auditoria.</p>
+
+        <h2>Para que usamos</h2>
+        <p>Para administrar o quadro de associados, permitir o acesso ao portal e
+        garantir a segurança do sistema. Não vendemos nem compartilhamos seus dados com
+        terceiros para fins de publicidade.</p>
+
+        <h2>Base legal e retenção</h2>
+        <p>O tratamento apoia-se na execução do vínculo associativo e no legítimo
+        interesse de segurança. Os dados são mantidos enquanto durar a associação e pelo
+        prazo legal aplicável; a trilha de auditoria tem retenção própria.</p>
+
+        <h2>Seus direitos</h2>
+        <ul>
+            <li><strong>Acesso e portabilidade:</strong> o associado pode baixar os
+            próprios dados, em formato aberto, pelo portal.</li>
+            <li><strong>Correção:</strong> pode solicitar a atualização de dados
+            incorretos à secretaria.</li>
+            <li><strong>Exclusão:</strong> pode solicitar a exclusão; por integridade e
+            obrigações legais, ela é feita de forma que preserva o histórico mínimo e a
+            trilha de auditoria.</li>
+        </ul>
+
+        <h2>Segurança</h2>
+        <p>O acesso é restrito por perfis (cada pessoa vê apenas o que seu papel permite)
+        e toda operação sobre dados pessoais fica registrada em auditoria separada.</p>
+
+        <h2>Contato</h2>
+        <p>Dúvidas ou solicitações sobre seus dados podem ser encaminhadas à secretaria
+        do clube.</p>
+
+        <p style="margin-top:1.5rem;"><a href="/">← Voltar ao início</a></p>
+    </article>
+{% endblock %}

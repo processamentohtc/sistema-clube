@@ -29,8 +29,8 @@ final class PdoAssociadoRepository implements AssociadoRepository
         try {
             if ($associado->id() === null) {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO associados (nome, cpf, email, telefone, categoria_id, situacao)
-                     VALUES (:nome, :cpf, :email, :telefone, :categoria, :situacao)'
+                    'INSERT INTO associados (nome, cpf, email, telefone, categoria_id, situacao, consentimento_em)
+                     VALUES (:nome, :cpf, :email, :telefone, :categoria, :situacao, :consentimento)'
                 );
                 $stmt->execute($this->parametros($associado));
                 $id = (int) $pdo->lastInsertId();
@@ -40,7 +40,7 @@ final class PdoAssociadoRepository implements AssociadoRepository
                 $stmt = $pdo->prepare(
                     'UPDATE associados
                         SET nome = :nome, cpf = :cpf, email = :email, telefone = :telefone,
-                            categoria_id = :categoria, situacao = :situacao
+                            categoria_id = :categoria, situacao = :situacao, consentimento_em = :consentimento
                       WHERE id = :id'
                 );
                 $stmt->execute($this->parametros($associado) + ['id' => $id]);
@@ -124,6 +124,7 @@ final class PdoAssociadoRepository implements AssociadoRepository
             'telefone' => $associado->telefone(),
             'categoria' => $associado->categoriaId(),
             'situacao' => $associado->situacao()->value,
+            'consentimento' => $associado->consentimentoEm(),
         ];
     }
 
@@ -141,6 +142,7 @@ final class PdoAssociadoRepository implements AssociadoRepository
             telefone: $row['telefone'] !== null ? (string) $row['telefone'] : null,
             categoriaId: $row['categoria_id'] !== null ? (int) $row['categoria_id'] : null,
             situacao: SituacaoAssociado::from((string) $row['situacao']),
+            consentimentoEm: $row['consentimento_em'] !== null ? (string) $row['consentimento_em'] : null,
         );
 
         foreach ($deps as $dep) {

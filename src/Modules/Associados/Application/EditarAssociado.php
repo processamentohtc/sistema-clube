@@ -25,7 +25,8 @@ final class EditarAssociado
 
     public function executar(int $id, AtualizacaoAssociado $dados): void
     {
-        if ($this->associados->porId($id) === null) {
+        $existente = $this->associados->porId($id);
+        if ($existente === null) {
             throw new \DomainException('Associado não encontrado.');
         }
 
@@ -43,6 +44,8 @@ final class EditarAssociado
             telefone: $dados->telefone,
             categoriaId: $dados->categoriaId,
             situacao: SituacaoAssociado::from($dados->situacao),
+            // Consentimento LGPD é preservado na edição (não se re-consente ao editar).
+            consentimentoEm: $existente->consentimentoEm(),
         );
 
         foreach ($dados->dependentes as $dependente) {

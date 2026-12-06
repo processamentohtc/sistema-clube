@@ -27,6 +27,10 @@ final class CadastrarAssociado
     {
         $cpf = new Cpf($dados->cpf); // lança se inválido
 
+        if (!$dados->consentimentoLgpd) {
+            throw new \DomainException('É necessário aceitar a Política de Privacidade para concluir o cadastro.');
+        }
+
         if ($this->associados->existeCpf($cpf->valor())) {
             throw new \DomainException('Já existe um associado com este CPF.');
         }
@@ -39,6 +43,7 @@ final class CadastrarAssociado
             telefone: $dados->telefone,
             categoriaId: $dados->categoriaId,
             situacao: SituacaoAssociado::Ativo,
+            consentimentoEm: (new \DateTimeImmutable('now'))->format(DATE_ATOM),
         );
 
         foreach ($dados->dependentes as $dependente) {

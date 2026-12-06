@@ -51,6 +51,7 @@ final class EditarExcluirAssociadoTest extends TestCase
             telefone: null,
             categoriaId: null,
             dependentes: [['nome' => 'João Andrade', 'parentesco' => 'Filho']],
+            consentimentoLgpd: true,
         ));
     }
 
@@ -113,6 +114,7 @@ final class EditarExcluirAssociadoTest extends TestCase
             email: null,
             telefone: null,
             categoriaId: null,
+            consentimentoLgpd: true,
         ));
 
         $this->expectException(DomainException::class);
@@ -126,6 +128,24 @@ final class EditarExcluirAssociadoTest extends TestCase
         ));
 
         self::assertNotSame($primeiro, $segundo);
+    }
+
+    public function testEdicaoPreservaOConsentimentoLgpd(): void
+    {
+        $id = $this->cadastrarDemo();
+        $antes = $this->repositorio->porId($id)?->consentimentoEm();
+        self::assertNotNull($antes);
+
+        $this->editarAssociado->executar($id, new AtualizacaoAssociado(
+            nome: 'Carlos Andrade',
+            cpf: '529.982.247-25',
+            email: null,
+            telefone: null,
+            categoriaId: null,
+            situacao: SituacaoAssociado::Ativo->value,
+        ));
+
+        self::assertSame($antes, $this->repositorio->porId($id)?->consentimentoEm());
     }
 
     public function testExclusaoEhLogicaEEmiteEvento(): void

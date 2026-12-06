@@ -30,6 +30,7 @@ final class AssociadosModule implements ModuleInterface
         $routes->get('/associados/novo', [AssociadoController::class, 'novo'], ['permission' => 'associados.criar']);
         $routes->post('/associados', [AssociadoController::class, 'salvar'], ['permission' => 'associados.criar']);
         $routes->get('/associados/{id:\d+}', [AssociadoController::class, 'ver'], ['permission' => 'associados.ver']);
+        $routes->get('/associados/{id:\d+}/exportar', [AssociadoController::class, 'exportar'], ['permission' => 'associados.ver']);
         $routes->get('/associados/{id:\d+}/editar', [AssociadoController::class, 'editar'], ['permission' => 'associados.editar']);
         $routes->post('/associados/{id:\d+}', [AssociadoController::class, 'atualizar'], ['permission' => 'associados.editar']);
         $routes->post('/associados/{id:\d+}/excluir', [AssociadoController::class, 'excluir'], ['permission' => 'associados.excluir']);

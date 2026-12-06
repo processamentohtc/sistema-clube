@@ -8,6 +8,10 @@
     <div class="cartao">
         <div style="display:flex; align-items:center; gap:1rem;">
             <h1 style="margin:0; margin-right:auto;">{{ a.nome }}</h1>
+            <a href="/associados/{{ a.id }}/exportar"
+               style="padding:.5rem 1rem; background:#fff; color:#0b5cab; border:1px solid #0b5cab; border-radius:8px; text-decoration:none;">
+                Exportar (LGPD)
+            </a>
             <a href="/associados/{{ a.id }}/editar"
                style="padding:.5rem 1rem; background:#0b5cab; color:#fff; border-radius:8px; text-decoration:none;">
                 Editar
@@ -26,6 +30,8 @@
             <dt><strong>Telefone</strong></dt><dd>{{ a.telefone|default('—') }}</dd>
             <dt><strong>Categoria</strong></dt><dd>{{ categoria|default('—') }}</dd>
             <dt><strong>Situação</strong></dt><dd>{{ a.situacao.rotulo }}</dd>
+            <dt><strong>Consentimento LGPD</strong></dt>
+            <dd>{% if a.consentimentoEm %}Registrado em {{ a.consentimentoEm|date('d/m/Y') }}{% else %}— (cadastro anterior ao registro de consentimento){% endif %}</dd>
         </dl>
 
         <h2 style="margin-top:1.5rem;">Dependentes</h2>

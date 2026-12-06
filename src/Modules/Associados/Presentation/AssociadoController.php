@@ -64,6 +64,7 @@ final class AssociadoController
                 telefone: ($dados['telefone'] ?? '') !== '' ? (string) $dados['telefone'] : null,
                 categoriaId: ($dados['categoria_id'] ?? '') !== '' ? (int) $dados['categoria_id'] : null,
                 dependentes: $this->extrairDependentes($dados),
+                consentimentoLgpd: ($dados['consentimento'] ?? '') !== '',
             );
 
             $id = $this->cadastrar->executar($dto);
@@ -157,6 +158,50 @@ final class AssociadoController
                 'valores' => $dados,
             ]);
         }
+    }
+
+    /**
+     * Exportação de dados pessoais (LGPD) de um associado, em JSON.
+     *
+     * @param array<string,string> $vars
+     */
+    public function exportar(ServerRequestInterface $request, array $vars): ResponseInterface
+    {
+        $associado = $this->associados->porId((int) $vars['id']);
+        if ($associado === null) {
+            return $this->naoEncontrado();
+        }
+
+        $categoria = $associado->categoriaId() !== null
+            ? $this->categorias->porId($associado->categoriaId())
+            : null;
+
+        $dependentes = [];
+        foreach ($associado->dependentes() as $d) {
+            $dependentes[] = ['nome' => $d->nome, 'parentesco' => $d->parentesco];
+        }
+
+        $dados = [
+            'exportado_em' => (new \DateTimeImmutable('now'))->format(DATE_ATOM),
+            'id' => $associado->id(),
+            'nome' => $associado->nome(),
+            'cpf' => $associado->cpf()->formatado(),
+            'email' => $associado->email(),
+            'telefone' => $associado->telefone(),
+            'categoria' => $categoria?->nome,
+            'situacao' => $associado->situacao()->rotulo(),
+            'consentimento_lgpd_em' => $associado->consentimentoEm(),
+            'dependentes' => $dependentes,
+        ];
+
+        $resposta = $this->psr17->createResponse(200)
+            ->withHeader('Content-Type', 'application/json; charset=utf-8')
+            ->withHeader('Content-Disposition', 'attachment; filename="associado-' . $associado->id() . '.json"');
+        $resposta->getBody()->write(
+            (string) json_encode($dados, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+        );
+
+        return $resposta;
     }
 
     /**
