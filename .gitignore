@@ -1,0 +1,8 @@
+/vendor/
+/.env
+/storage/logs/*.log
+/storage/cache/*
+!/storage/cache/.gitkeep
+/.php-cs-fixer.cache
+/.phpunit.result.cache
+/.phpunit.cache

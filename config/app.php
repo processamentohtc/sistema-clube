@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+use Clube\Modules\Hello\HelloModule;
+
+/**
+ * Configuração geral da aplicação (data-driven: comportamento vem de dados).
+ */
+return [
+    'name'  => env('APP_NAME', 'Clube de Tênis'),
+    'env'   => env('APP_ENV', 'production'),
+    'debug' => (bool) env('APP_DEBUG', false),
+
+    /**
+     * Módulos (bounded contexts) carregados. Adicionar um módulo aqui é tudo
+     * o que o núcleo precisa saber — ele nunca conhece o módulo pelo nome no código.
+     * Remover da lista desativa o módulo sem afetar o núcleo nem os demais.
+     */
+    'modules' => [
+        HelloModule::class,
+    ],
+];

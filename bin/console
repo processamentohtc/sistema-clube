@@ -1,0 +1,17 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Clube\Kernel\Application;
+use Clube\Kernel\Console\AboutCommand;
+use Symfony\Component\Console\Application as Console;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+// Linha de comando do sistema (migrations, workers, tarefas).
+$app = Application::bootstrap(dirname(__DIR__));
+
+$console = new Console('Clube — CLI', '0.1.0-dev');
+$console->add($app->get(AboutCommand::class));
+$console->run();

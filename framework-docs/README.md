@@ -1,0 +1,39 @@
+# Framework do Clube — documentação
+
+Framework próprio em **PHP** (PSR + DDD + data-driven) que sustenta o sistema do clube de tênis. Esta pasta documenta o **próprio framework** — necessário porque o sistema terá **integração com outro sistema** no futuro.
+
+> Especificação funcional do sistema (clube): repositório `processamentohtc/especificacao-sistema`. Aqui fica a parte **técnica/engenharia**.
+
+## Índice
+- [Convenções](convencoes.md) — estrutura de pastas, camadas DDD, como criar um módulo.
+- [Integração](integracao.md) — API, autenticação de máquina, eventos de integração (futuro).
+- [ADR](adr/) — registro de decisões de arquitetura.
+
+## Requisitos
+- PHP 8.3+ (testado em 8.5)
+- Composer
+
+## Começar
+```bash
+composer install
+cp .env.example .env          # ajuste conforme o ambiente
+composer serve                # sobe em http://127.0.0.1:8080
+```
+
+Verificações rápidas:
+```bash
+composer smoke                # testa o núcleo de ponta a ponta (sem servidor)
+composer test                 # PHPUnit
+php bin/console app:sobre     # mostra ambiente e módulos ativos
+```
+
+## Como o core funciona (resumo)
+1. `public/index.php` chama `Application::bootstrap()`: carrega `.env`, a configuração (`config/`), monta o **container** (PSR-11) e registra a **auditoria** e os **módulos**.
+2. Uma requisição vira objeto **PSR-7** e passa por um **pipeline de middlewares** (PSR-15): erros → roteamento → autenticação → **autorização (negar por padrão)** → **auditoria de acesso** → despacho.
+3. O **despacho** resolve o controller do módulo pelo container e o executa; a resposta volta pelo pipeline e é emitida.
+4. **Eventos** (PSR-14) desacoplam auditoria, notificações e a conversa entre módulos.
+
+## Estado atual (esqueleto/core)
+Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, auth, autorização *negar por padrão*, auditoria), base de RBAC e auditoria, módulo de exemplo `Hello`, CLI, testes e smoke test.
+
+A fazer (MVP): persistência (ORM data-mapper + migrations), login real (sessão + token), RBAC com papéis/permissões em banco, auditoria em banco separado, e o módulo **Associados**. Ver `adr/0001` e a especificação (docs 16 e 17).

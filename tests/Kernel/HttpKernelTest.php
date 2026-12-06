@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Tests\Kernel;
+
+use Clube\Kernel\Application;
+use Clube\Kernel\Http\HttpKernel;
+use Nyholm\Psr7\ServerRequest;
+use PHPUnit\Framework\TestCase;
+
+final class HttpKernelTest extends TestCase
+{
+    private HttpKernel $kernel;
+
+    protected function setUp(): void
+    {
+        $app = Application::bootstrap(dirname(__DIR__, 2));
+        $this->kernel = $app->get(HttpKernel::class);
+    }
+
+    public function testPaginaInicialEhPublicaERetorna200(): void
+    {
+        $resposta = $this->kernel->handle(new ServerRequest('GET', '/'));
+
+        self::assertSame(200, $resposta->getStatusCode());
+        self::assertStringContainsString('Olá', (string) $resposta->getBody());
+    }
+
+    public function testRotaComParametroDeCaminho(): void
+    {
+        $resposta = $this->kernel->handle(new ServerRequest('GET', '/hello/Maria'));
+
+        self::assertSame(200, $resposta->getStatusCode());
+        self::assertStringContainsString('Maria', (string) $resposta->getBody());
+    }
+
+    public function testRotaInexistenteRetorna404(): void
+    {
+        $resposta = $this->kernel->handle(new ServerRequest('GET', '/nao-existe'));
+
+        self::assertSame(404, $resposta->getStatusCode());
+    }
+}

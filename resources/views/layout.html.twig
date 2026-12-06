@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}{{ app_nome }}{% endblock %}</title>
+    <style>
+        /* Base acessível: fonte grande, bom contraste, foco visível (doc 14). */
+        :root { color-scheme: light dark; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font-size: 18px;
+            line-height: 1.6;
+            margin: 0;
+            padding: 2rem;
+            color: #1a1a1a;
+            background: #f6f7f9;
+        }
+        main { max-width: 720px; margin: 0 auto; }
+        h1 { font-size: 2rem; }
+        a { color: #0b5cab; }
+        a:focus, button:focus { outline: 3px solid #0b5cab; outline-offset: 2px; }
+        .cartao {
+            background: #fff;
+            border: 1px solid #e2e5ea;
+            border-radius: 12px;
+            padding: 1.5rem 1.75rem;
+        }
+        footer { max-width: 720px; margin: 2rem auto 0; color: #5a5f6a; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+    <main>
+        {% block conteudo %}{% endblock %}
+    </main>
+    <footer>{{ app_nome }} · sistema interno</footer>
+</body>
+</html>
