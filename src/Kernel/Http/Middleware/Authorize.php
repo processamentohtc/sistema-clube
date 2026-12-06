@@ -12,11 +12,15 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
 /**
- * Autorização com a regra NEGAR POR PADRÃO:
- *  - rota marcada 'public' => passa;
- *  - sem usuário => 401;
- *  - rota com 'permission' => exige a permissão no motor central (RBAC);
- *  - na dúvida, nega.
+ * Autorização com NEGAR POR PADRÃO e separação interno × portal.
+ *
+ * Ordem (ver doc 08):
+ *  1. rota 'public' => passa;
+ *  2. sem usuário => 401;
+ *  3. área 'portal' => exige usuário de portal (vinculado a um associado);
+ *  4. área 'interno' (padrão) => exige ACESSO OPERACIONAL e, se declarada,
+ *     a permissão específica no motor central (RBAC);
+ *  5. na dúvida, nega.
  */
 final class Authorize implements MiddlewareInterface
 {
@@ -37,9 +41,25 @@ final class Authorize implements MiddlewareInterface
             return $handler->handle($request);
         }
 
+        /** @var array<string,mixed>|null $user */
         $user = $request->getAttribute('user');
         if ($user === null) {
             return $this->deny(401, 'É necessário entrar para acessar esta página.');
+        }
+
+        $area = $opts['area'] ?? 'interno';
+
+        if ($area === 'portal') {
+            if (($user['associado_id'] ?? null) === null) {
+                return $this->deny(403, 'Área exclusiva de associados.');
+            }
+
+            return $handler->handle($request);
+        }
+
+        // Área interna: exige acesso operacional (barra usuários de portal).
+        if (($user['operacional'] ?? false) !== true) {
+            return $this->deny(403, 'Você não tem acesso à área interna.');
         }
 
         $permission = $opts['permission'] ?? null;

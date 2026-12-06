@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Clube\Modules\Associados\AssociadosModule;
 use Clube\Modules\Hello\HelloModule;
 use Clube\Modules\Identidade\IdentidadeModule;
+use Clube\Modules\Portal\PortalModule;
 
 /**
  * Configuração geral da aplicação (data-driven: comportamento vem de dados).
@@ -22,6 +23,7 @@ return [
     'modules' => [
         IdentidadeModule::class,
         AssociadosModule::class,
+        PortalModule::class,
         HelloModule::class,
     ],
 ];

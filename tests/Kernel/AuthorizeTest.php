@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Tests\Kernel;
+
+use Clube\Kernel\Config\Config;
+use Clube\Kernel\Database\Connection;
+use Clube\Kernel\Http\Middleware\Authorize;
+use Clube\Kernel\Rbac\AccessControl;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Nyholm\Psr7\ServerRequest;
+use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+
+final class AuthorizeTest extends TestCase
+{
+    private Authorize $authorize;
+    private RequestHandlerInterface $ok;
+
+    protected function setUp(): void
+    {
+        $psr17 = new Psr17Factory();
+        $rbac = new AccessControl(new Connection(new Config(['database' => ['dsn' => 'sqlite::memory:']], __DIR__)));
+        $this->authorize = new Authorize($rbac, $psr17);
+
+        $this->ok = new class ($psr17) implements RequestHandlerInterface {
+            public function __construct(private Psr17Factory $psr17)
+            {
+            }
+
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return $this->psr17->createResponse(200);
+            }
+        };
+    }
+
+    /**
+     * @param array<string,mixed> $opts
+     * @param array<string,mixed>|null $user
+     */
+    private function statusDe(array $opts, ?array $user): int
+    {
+        $request = (new ServerRequest('GET', '/x'))
+            ->withAttribute('route', ['opts' => $opts])
+            ->withAttribute('user', $user);
+
+        return $this->authorize->process($request, $this->ok)->getStatusCode();
+    }
+
+    public function testAnonimoNaRotaInternaRecebe401(): void
+    {
+        self::assertSame(401, $this->statusDe(['area' => 'interno'], null));
+    }
+
+    public function testUsuarioDePortalNaoEntraNaAreaInterna(): void
+    {
+        $portal = ['operacional' => false, 'associado_id' => 7];
+        self::assertSame(403, $this->statusDe(['area' => 'interno'], $portal));
+    }
+
+    public function testUsuarioInternoNaoEntraNoPortal(): void
+    {
+        $interno = ['operacional' => true, 'associado_id' => null];
+        self::assertSame(403, $this->statusDe(['area' => 'portal'], $interno));
+    }
+
+    public function testAssociadoEntraNoPortal(): void
+    {
+        $portal = ['operacional' => false, 'associado_id' => 7];
+        self::assertSame(200, $this->statusDe(['area' => 'portal'], $portal));
+    }
+
+    public function testUsuarioOperacionalSemPermissaoExplicitaEntraNaAreaInterna(): void
+    {
+        $interno = ['operacional' => true, 'associado_id' => null];
+        self::assertSame(200, $this->statusDe(['area' => 'interno'], $interno));
+    }
+}

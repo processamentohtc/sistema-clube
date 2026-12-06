@@ -18,6 +18,10 @@ final class Seeder
     private const ADMIN_SENHA = 'admin123';
     private const ADMIN_NOME = 'Administrador';
 
+    // Usuário de portal de demonstração (associado externo), para testar o portal.
+    private const PORTAL_EMAIL = 'carlos@clube.test';
+    private const PORTAL_SENHA = 'portal123';
+
     /** @var array<string,string> permissão => descrição */
     private const PERMISSOES = [
         'associados.ver' => 'Ver associados',
@@ -56,7 +60,54 @@ final class Seeder
         }
         $mensagens[] = 'Categorias de associação garantidas (Titular, Familiar, Temporário).';
 
+        $associadoId = $this->garantirAssociadoDemo($pdo, $this->idPor($pdo, 'categorias_associacao', 'nome', 'Titular'));
+        $mensagens[] = $this->garantirUsuarioPortal($pdo, $associadoId);
+
         return $mensagens;
+    }
+
+    private function garantirAssociadoDemo(PDO $pdo, ?int $categoriaId): int
+    {
+        $id = $this->idPor($pdo, 'associados', 'cpf', '52998224725');
+        if ($id !== null) {
+            return $id;
+        }
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO associados (nome, cpf, email, telefone, categoria_id, situacao)
+             VALUES (:nome, :cpf, :email, NULL, :categoria, :situacao)'
+        );
+        $stmt->execute([
+            'nome' => 'Carlos Andrade',
+            'cpf' => '52998224725',
+            'email' => 'carlos@exemplo.com',
+            'categoria' => $categoriaId,
+            'situacao' => 'ativo',
+        ]);
+
+        return (int) $pdo->lastInsertId();
+    }
+
+    private function garantirUsuarioPortal(PDO $pdo, int $associadoId): string
+    {
+        $id = $this->idPor($pdo, 'usuarios', 'email', self::PORTAL_EMAIL);
+        if ($id === null) {
+            $stmt = $pdo->prepare(
+                'INSERT INTO usuarios (nome, email, senha_hash, is_admin, operacional, associado_id, ativo)
+                 VALUES (:nome, :email, :hash, 0, 0, :associado, 1)'
+            );
+            $stmt->execute([
+                'nome' => 'Carlos Andrade',
+                'email' => self::PORTAL_EMAIL,
+                'hash' => password_hash(self::PORTAL_SENHA, PASSWORD_ARGON2ID),
+                'associado' => $associadoId,
+            ]);
+        } else {
+            $pdo->prepare('UPDATE usuarios SET associado_id = :associado, operacional = 0 WHERE id = :id')
+                ->execute(['associado' => $associadoId, 'id' => $id]);
+        }
+
+        return sprintf('Usuário de portal garantido (%s).', self::PORTAL_EMAIL);
     }
 
     /**
@@ -106,8 +157,8 @@ final class Seeder
         $id = $this->idPor($pdo, 'usuarios', 'email', self::ADMIN_EMAIL);
         if ($id === null) {
             $stmt = $pdo->prepare(
-                'INSERT INTO usuarios (nome, email, senha_hash, is_admin, ativo)
-                 VALUES (:nome, :email, :hash, 1, 1)'
+                'INSERT INTO usuarios (nome, email, senha_hash, is_admin, operacional, ativo)
+                 VALUES (:nome, :email, :hash, 1, 1, 1)'
             );
             $stmt->execute([
                 'nome' => self::ADMIN_NOME,

@@ -21,8 +21,9 @@ final class LoginController
 
     public function mostrar(ServerRequestInterface $request): string|ResponseInterface
     {
-        if ($this->auth->usuarioAtual() !== null) {
-            return $this->redirecionar('/associados');
+        $usuario = $this->auth->usuarioAtual();
+        if ($usuario !== null) {
+            return $this->redirecionar($this->destino($usuario));
         }
 
         return $this->twig->render('identidade/entrar.html.twig', ['erro' => null]);
@@ -36,12 +37,22 @@ final class LoginController
         $senha = (string) ($dados['senha'] ?? '');
 
         if ($this->auth->entrar($email, $senha)) {
-            return $this->redirecionar('/associados');
+            return $this->redirecionar($this->destino($this->auth->usuarioAtual()));
         }
 
         return $this->twig->render('identidade/entrar.html.twig', [
             'erro' => 'E-mail ou senha incorretos.',
         ]);
+    }
+
+    /**
+     * Usuário operacional vai para a área interna; usuário de portal, para o portal.
+     *
+     * @param array{operacional:bool}|null $usuario
+     */
+    private function destino(?array $usuario): string
+    {
+        return ($usuario !== null && $usuario['operacional']) ? '/associados' : '/portal';
     }
 
     public function sair(ServerRequestInterface $request): ResponseInterface

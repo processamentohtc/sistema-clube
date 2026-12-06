@@ -57,4 +57,11 @@ final class HttpKernelTest extends TestCase
 
         self::assertSame(401, $resposta->getStatusCode());
     }
+
+    public function testPortalExigeLogin(): void
+    {
+        $resposta = $this->kernel->handle(new ServerRequest('GET', '/portal'));
+
+        self::assertSame(401, $resposta->getStatusCode());
+    }
 }

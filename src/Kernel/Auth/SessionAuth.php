@@ -24,7 +24,7 @@ final class SessionAuth
     }
 
     /**
-     * @return array{id:int, nome:string, email:string, is_admin:bool}|null
+     * @return array{id:int, nome:string, email:string, is_admin:bool, operacional:bool, associado_id:?int}|null
      */
     public function usuarioAtual(): ?array
     {
@@ -35,7 +35,8 @@ final class SessionAuth
         }
 
         $stmt = $this->connection->pdo()->prepare(
-            'SELECT id, nome, email, is_admin FROM usuarios WHERE id = ? AND ativo = 1 LIMIT 1'
+            'SELECT id, nome, email, is_admin, operacional, associado_id
+               FROM usuarios WHERE id = ? AND ativo = 1 LIMIT 1'
         );
         $stmt->execute([$id]);
         $row = $stmt->fetch();
@@ -48,6 +49,8 @@ final class SessionAuth
             'nome' => (string) $row['nome'],
             'email' => (string) $row['email'],
             'is_admin' => (bool) $row['is_admin'],
+            'operacional' => (bool) $row['operacional'],
+            'associado_id' => $row['associado_id'] !== null ? (int) $row['associado_id'] : null,
         ];
     }
 

@@ -8,6 +8,7 @@ Framework próprio em **PHP** (PSR + DDD + data-driven) que sustenta o sistema d
 - [Convenções](convencoes.md) — estrutura de pastas, camadas DDD, como criar um módulo.
 - [Integração](integracao.md) — API, autenticação de máquina, eventos de integração (futuro).
 - [Módulo Associados](modulos/associados.md) — primeiro módulo de domínio (referência).
+- [Módulo Portal](modulos/portal.md) — área externa do associado (escopo por dono, isolamento interno × portal).
 - [ADR](adr/) — registro de decisões de arquitetura.
 
 ## Requisitos
@@ -35,6 +36,6 @@ php bin/console app:sobre     # mostra ambiente e módulos ativos
 4. **Eventos** (PSR-14) desacoplam auditoria, notificações e a conversa entre módulos.
 
 ## Estado atual
-Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, autenticação por sessão, autorização *negar por padrão*, auditoria), **persistência** (PDO + migrations + seed), **RBAC central em banco**, **auditoria automática** (acessos + eventos de domínio), CLI (`db:migrate`, `db:seed`, `app:sobre`), módulo de exemplo `Hello`, módulo **Identidade** (login) e módulo **Associados** (cadastro). Testes (PHPUnit) e smoke test cobrindo o fluxo.
+Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, autenticação por sessão, autorização *negar por padrão* com separação **interno × portal**, auditoria), **persistência** (PDO + migrations + seed), **RBAC central em banco**, **auditoria automática** (acessos + eventos de domínio), CLI (`db:migrate`, `db:seed`, `app:sobre`), módulo de exemplo `Hello`, módulo **Identidade** (login com redirecionamento por tipo de usuário), módulo **Associados** (cadastro) e módulo **Portal** (área externa do associado, isolada e com escopo por dono). Testes (PHPUnit, 18) e smoke test cobrindo o fluxo.
 
-A fazer (MVP): **portal do associado**, edição/exclusão de associado, token Bearer para API, e **auditoria em banco separado** (hoje em arquivo). Depois, Fase 2 (Eventos/Inscrições/Convidados). Ver `adr/` e a especificação (docs 16 e 17).
+A fazer (MVP): edição/exclusão de associado, token Bearer para API, e **auditoria em banco separado** (hoje em arquivo). Depois, Fase 2 (Eventos/Inscrições/Convidados). Ver `adr/` e a especificação (docs 16 e 17).
