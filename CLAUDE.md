@@ -1,0 +1,124 @@
+# CLAUDE.md — Sistema de Gestão do Clube de Tênis
+
+Este arquivo orienta qualquer sessão do Claude Code (em qualquer máquina com acesso a este
+repositório) a continuar o projeto **no mesmo padrão**, sem depender de memória local.
+
+> **Leia também, neste repo:** `README.md`, `framework-docs/README.md`, `framework-docs/convencoes.md`
+> e os ADRs em `framework-docs/adr/`. O *o que* construir vem da especificação funcional, no repo
+> separado `processamentohtc/especificacao-sistema` (privado) — em especial `docs/17-mvp.md` (§3 = Fase 2)
+> e `docs/18-ordem-de-construcao.md`.
+
+---
+
+## 1. O que é
+
+Sistema de gestão de um **clube de tênis**: uso interno (secretaria/diretoria) + acesso externo de
+associados, parceiros e convidados. Construído **do zero**, em **clean-room** a partir do estudo do ERP
+**LivreOS** (AGPL-3.0) — **nenhum código copiado**. Este repositório é **MIT** e **privado**.
+
+## 2. Diretrizes NÃO-NEGOCIÁVEIS (tratar como requisito de primeira classe)
+
+1. **Tudo privado por padrão** — negar por omissão. Acesso só com permissão explícita (RBAC central no banco).
+2. **Auditoria obrigatória, automática e imutável** — em **banco separado**, append-only, com **descrição
+   legível para leigos**. Nenhuma operação sensível fica de fora, e não depende de o programador "lembrar".
+3. **Arquitetura modular real** — desligar um módulo **não** pode afetar o núcleo.
+4. **UX para público leigo e idoso** (meta **WCAG 2.1 AA**) e **linguagem refinada** (público classe A):
+   sem jargão de TI para o usuário final; mensagens que ajudam, não culpam; feedback de estado sempre.
+5. **Eficiência/offline com feedback** — ver `especificacao-sistema/docs/14` §5 (ainda em baseline; ver §8 aqui).
+6. **Mensalidades/financeiro estão FORA do escopo** — ficam no sistema atual + banco. No futuro, só **integração** de consulta.
+
+## 3. Stack e arquitetura
+
+- **PHP 8.3+**, **framework próprio e enxuto** sobre bibliotecas consagradas (Composer). Monolito **modular**.
+- **DDD** por módulo: `Domain / Application / Infrastructure / Presentation`.
+- **PSRs:** PSR-4, PSR-7/15/17 (nyholm), PSR-11 (PHP-DI, autowiring), PSR-14 (eventos), PSR-3 (Monolog), PSR-12.
+- **Libs:** nikic/fast-route, php-di/php-di, nyholm/psr7, twig/twig, monolog, vlucas/phpdotenv, symfony/console.
+- **Persistência:** PDO **data-mapper** (sem ORM); **SQLite** em dev/testes; migrations `.sql` versionadas.
+- **Pipeline HTTP:** ErrorHandler → Routing → Authenticate → Authorize → AuditAccess → Dispatcher.
+- **Autenticação:** sessão (argon2id) **e** token **Bearer** para API (hash SHA-256, revogável).
+- **Autorização:** middleware `Authorize`, áreas `interno` × `portal` × `api`, "negar por padrão".
+  A separação interno × portal vive no **acesso operacional** (coluna `operacional` em `usuarios`).
+
+## 4. Estrutura do repositório
+
+```
+bin/            console (symfony/console) e smoke.php
+config/         app.php (lista de módulos), auditoria.php (banco separado), etc.
+database/       migrations .sql
+public/         front controller
+resources/views twig (layout acessível, telas)
+src/Kernel/     núcleo: Http, Auth, Audit, Database, Console, Support
+src/Modules/    Site, Identidade, Associados, Portal, Auditoria, Api, Hello
+tests/          PHPUnit
+framework-docs/ guia, convenções, ADRs, docs por módulo
+```
+
+Cada módulo é registrado em `config/app.php`. **Módulo desligado não afeta o núcleo** (diretriz 3).
+
+## 5. Como rodar
+
+```
+composer install
+php bin/console db:migrate      # aplica migrations + garante o esquema de auditoria
+php bin/console db:seed         # RBAC, usuários de dev, associado demo, token de integração
+composer serve                  # http://127.0.0.1:8080
+```
+
+Comandos do console: `db:migrate`, `db:seed`, `api:token <email> "<rótulo>"`, `app:sobre`.
+
+> **Ambiente Windows / PHP 8.5 (observação desta base):** o CLI pode subir sem `openssl`/`curl`.
+> O **Composer** precisa das duas (`curl` é obrigatório no 8.5) e os **testes** precisam de `openssl`.
+> Se o `php.ini` do CLI não as habilita, passe na linha de comando, ex.:
+> `php -d extension=openssl -d extension=curl <composer.phar> install` e `php -d extension=openssl vendor/bin/phpunit`.
+> Em outro ambiente, apenas garanta `ext-openssl` e `ext-curl` habilitadas.
+
+## 6. Portões de qualidade (rodar antes de entregar)
+
+```
+composer test     # PHPUnit  (deve passar 100%)
+composer stan     # PHPStan  (deve ficar LIMPO)
+composer smoke    # fumaça: sobe o kernel e checa o básico
+```
+
+- **PHPStan sem supressões:** proibido `@phpstan-ignore`, baseline ou casts só para calar o analisador — `phpstan.neon` força o nível. Corrija a causa.
+- **Validar ponta a ponta** (navegador + curl) as mudanças com efeito de acesso/segurança/LGPD.
+
+## 7. Regras de auditoria (ao criar/alterar comportamento)
+
+- Escrita de dados e acesso a dado pessoal/sensível **devem** gerar registro — isso já acontece
+  automaticamente via `AuditAccess` (acessos) e eventos de domínio (`DomainEvent` + `AuditSubscriber`).
+  **Não** espalhe gravação de auditoria manual pelas telas.
+- Todo novo `DomainEvent` relevante entra na trilha sozinho; dê a ele uma **descrição legível**.
+- A auditoria grava em **banco separado** (`config/auditoria.php` / `AUDIT_DB_DSN`) e **nunca** pode
+  derrubar a requisição (há espelho em arquivo como rede de segurança). Ver ADR `0003`.
+- A aplicação só **lê** a trilha (tela `/auditoria`, permissão `auditoria.ver`, só Administrador).
+
+## 8. Estado atual e próximos passos
+
+**MVP COMPLETO e verificado** (core + Associados + Portal + Auditoria + API Bearer + LGPD mínimo +
+acessibilidade baseline). 44 testes + PHPStan limpo. Detalhes em `especificacao-sistema/docs/17`.
+
+**Lacunas conhecidas (antes de "uso real"):**
+- UX de eficiência/offline (doc 14 §5) ainda em baseline (render no servidor, sem PWA/otimismo/skeleton).
+- Acessibilidade: falta **QA tela a tela** de WCAG AA (contraste medido, zoom, leitor de tela, alvos ≥44px).
+- Responsividade mobile a refinar (portal é "celular em primeiro lugar").
+- Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
+- API só leitura, um recurso; auditoria síncrona (fila é refinamento).
+
+**Próximo (Fase 2 — "coração" do pedido original):** Eventos + Inscrições (associado logado **e**
+convidado por **token**) + **gateway de pagamento online** da taxa de evento; páginas públicas de
+divulgação. Escopo em `especificacao-sistema/docs/17` §3 e ordem em `docs/18`.
+
+## 9. Segurança / operação
+
+- **`src/Kernel/Database/Seeder.php` tem credenciais e um token FIXOS de dev** (ex.: `admin@clube.test`,
+  token `clube_devtoken_...`). São **só para desenvolvimento** — o seed de produção deve ser condicionado
+  por ambiente; esses valores **não podem** ir para produção.
+- Produção ainda não exercitada (dev é SQLite; `Connection` aceita qualquer DSN). Sem rate-limiting ainda.
+- Nunca enfraquecer os controles acima para "fazer funcionar": corrija a causa.
+
+## 10. Fluxo de trabalho (padrão do projeto)
+
+Ao concluir cada tarefa, **documentar tudo no GitHub**: atualizar `framework-docs/` (guia/convenções/ADR
+e doc do módulo afetado), os READMEs, e a especificação no repo `especificacao-sistema` quando o
+comportamento mudar. Depois **commitar e dar push nos dois repositórios**.
