@@ -42,7 +42,7 @@ final class CadastrarAssociado
         );
 
         foreach ($dados->dependentes as $dependente) {
-            $nome = trim($dependente['nome'] ?? '');
+            $nome = trim($dependente['nome']);
             if ($nome === '') {
                 continue;
             }

@@ -12,15 +12,17 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
 /**
- * Autorização com NEGAR POR PADRÃO e separação interno × portal.
+ * Autorização com NEGAR POR PADRÃO e separação por área.
  *
  * Ordem (ver doc 08):
  *  1. rota 'public' => passa;
  *  2. sem usuário => 401;
  *  3. área 'portal' => exige usuário de portal (vinculado a um associado);
- *  4. área 'interno' (padrão) => exige ACESSO OPERACIONAL e, se declarada,
- *     a permissão específica no motor central (RBAC);
+ *  4. área 'interno' (padrão) ou 'api' => exige ACESSO OPERACIONAL e, se
+ *     declarada, a permissão específica no motor central (RBAC);
  *  5. na dúvida, nega.
+ *
+ * Na área 'api' as respostas de negação saem em JSON (cliente de máquina).
  */
 final class Authorize implements MiddlewareInterface
 {
@@ -41,39 +43,48 @@ final class Authorize implements MiddlewareInterface
             return $handler->handle($request);
         }
 
+        $area = $opts['area'] ?? 'interno';
+        $api = $area === 'api';
+
         /** @var array<string,mixed>|null $user */
         $user = $request->getAttribute('user');
         if ($user === null) {
-            return $this->deny(401, 'É necessário entrar para acessar esta página.');
+            return $this->deny(401, 'É necessário autenticar para acessar este recurso.', $api);
         }
-
-        $area = $opts['area'] ?? 'interno';
 
         if ($area === 'portal') {
             if (($user['associado_id'] ?? null) === null) {
-                return $this->deny(403, 'Área exclusiva de associados.');
+                return $this->deny(403, 'Área exclusiva de associados.', false);
             }
 
             return $handler->handle($request);
         }
 
-        // Área interna: exige acesso operacional (barra usuários de portal).
+        // Área interna/api: exige acesso operacional (barra usuários de portal).
         if (($user['operacional'] ?? false) !== true) {
-            return $this->deny(403, 'Você não tem acesso à área interna.');
+            return $this->deny(403, 'Você não tem acesso à área interna.', $api);
         }
 
         $permission = $opts['permission'] ?? null;
         if (is_string($permission) && !$this->rbac->allows($user, $permission)) {
-            return $this->deny(403, 'Você não tem permissão para esta ação.');
+            return $this->deny(403, 'Você não tem permissão para esta ação.', $api);
         }
 
         return $handler->handle($request);
     }
 
-    private function deny(int $status, string $message): ResponseInterface
+    private function deny(int $status, string $message, bool $json): ResponseInterface
     {
-        $response = $this->psr17->createResponse($status)
-            ->withHeader('Content-Type', 'text/html; charset=utf-8');
+        $response = $this->psr17->createResponse($status);
+
+        if ($json) {
+            $response = $response->withHeader('Content-Type', 'application/json; charset=utf-8');
+            $response->getBody()->write((string) json_encode(['erro' => $message], JSON_UNESCAPED_UNICODE));
+
+            return $response;
+        }
+
+        $response = $response->withHeader('Content-Type', 'text/html; charset=utf-8');
         $response->getBody()->write($message);
 
         return $response;

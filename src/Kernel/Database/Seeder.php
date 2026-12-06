@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Database;
 
+use Clube\Kernel\Auth\TokenAuth;
 use PDO;
 
 /**
@@ -22,6 +23,12 @@ final class Seeder
     private const PORTAL_EMAIL = 'carlos@clube.test';
     private const PORTAL_SENHA = 'portal123';
 
+    // Conta de serviço para a API (integração máquina-a-máquina) e um token
+    // de DESENVOLVIMENTO conhecido, para testar a API sem gerar um na hora.
+    // Em produção, NUNCA use um token fixo: gere com `php bin/console api:token`.
+    private const INTEGRACAO_EMAIL = 'integracao@clube.test';
+    private const INTEGRACAO_TOKEN = 'clube_devtoken_000000000000000000000000000000';
+
     /** @var array<string,string> permissão => descrição */
     private const PERMISSOES = [
         'associados.ver' => 'Ver associados',
@@ -30,8 +37,10 @@ final class Seeder
         'associados.excluir' => 'Excluir associados',
     ];
 
-    public function __construct(private readonly Connection $connection)
-    {
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly TokenAuth $tokens,
+    ) {
     }
 
     /**
@@ -67,7 +76,39 @@ final class Seeder
         $associadoId = $this->garantirAssociadoDemo($pdo, $this->idPor($pdo, 'categorias_associacao', 'nome', 'Titular'));
         $mensagens[] = $this->garantirUsuarioPortal($pdo, $associadoId);
 
+        $mensagens[] = $this->garantirIntegracaoApi($pdo);
+
         return $mensagens;
+    }
+
+    private function garantirIntegracaoApi(PDO $pdo): string
+    {
+        // Papel "Integração": só leitura de associados (ajuste conforme a necessidade).
+        $papelId = $this->garantirPapel($pdo, 'Integração', 'Conta de serviço para a API (somente leitura)');
+        $this->vincularPermissaoAoPapel($pdo, $papelId, 'associados.ver');
+
+        // Usuário de serviço: operacional (acessa a área interna via API), sem senha útil.
+        $id = $this->idPor($pdo, 'usuarios', 'email', self::INTEGRACAO_EMAIL);
+        if ($id === null) {
+            $stmt = $pdo->prepare(
+                'INSERT INTO usuarios (nome, email, senha_hash, is_admin, operacional, ativo)
+                 VALUES (:nome, :email, :hash, 0, 1, 1)'
+            );
+            $stmt->execute([
+                'nome' => 'Integração (API)',
+                'email' => self::INTEGRACAO_EMAIL,
+                // Sem login por senha: random forte, nunca usado para entrar.
+                'hash' => password_hash(bin2hex(random_bytes(16)), PASSWORD_ARGON2ID),
+            ]);
+            $id = (int) $pdo->lastInsertId();
+        }
+        $pdo->prepare('INSERT OR IGNORE INTO papel_usuario (papel_id, usuario_id) VALUES (?, ?)')
+            ->execute([$papelId, $id]);
+
+        // Token de DESENVOLVIMENTO conhecido (idempotente). Troque/gere em produção.
+        $this->tokens->registrarComValor($id, 'Token de desenvolvimento', self::INTEGRACAO_TOKEN);
+
+        return sprintf('Conta e token de integração (API) garantidos (%s).', self::INTEGRACAO_EMAIL);
     }
 
     private function garantirAssociadoDemo(PDO $pdo, ?int $categoriaId): int

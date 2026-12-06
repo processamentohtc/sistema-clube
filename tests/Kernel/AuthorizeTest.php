@@ -79,4 +79,21 @@ final class AuthorizeTest extends TestCase
         $interno = ['operacional' => true, 'associado_id' => null];
         self::assertSame(200, $this->statusDe(['area' => 'interno'], $interno));
     }
+
+    public function testApiSemUsuarioRecebe401(): void
+    {
+        self::assertSame(401, $this->statusDe(['area' => 'api'], null));
+    }
+
+    public function testApiComUsuarioOperacionalEntra(): void
+    {
+        $integracao = ['operacional' => true, 'associado_id' => null];
+        self::assertSame(200, $this->statusDe(['area' => 'api'], $integracao));
+    }
+
+    public function testApiNegaUsuarioDePortal(): void
+    {
+        $portal = ['operacional' => false, 'associado_id' => 7];
+        self::assertSame(403, $this->statusDe(['area' => 'api'], $portal));
+    }
 }

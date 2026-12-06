@@ -64,4 +64,13 @@ final class HttpKernelTest extends TestCase
 
         self::assertSame(401, $resposta->getStatusCode());
     }
+
+    public function testApiSemTokenRetorna401EmJson(): void
+    {
+        $resposta = $this->kernel->handle(new ServerRequest('GET', '/api/v1/associados'));
+
+        self::assertSame(401, $resposta->getStatusCode());
+        self::assertStringContainsString('application/json', $resposta->getHeaderLine('Content-Type'));
+        self::assertStringContainsString('erro', (string) $resposta->getBody());
+    }
 }

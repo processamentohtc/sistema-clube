@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Clube\Modules\Api\ApiModule;
 use Clube\Modules\Associados\AssociadosModule;
 use Clube\Modules\Auditoria\AuditoriaModule;
 use Clube\Modules\Hello\HelloModule;
@@ -26,6 +27,7 @@ return [
         AssociadosModule::class,
         PortalModule::class,
         AuditoriaModule::class,
+        ApiModule::class,
         HelloModule::class,
     ],
 ];

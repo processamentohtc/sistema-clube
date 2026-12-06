@@ -204,7 +204,7 @@ final class AuditStore
     {
         $segmento = strtok(ltrim($caminho, '/'), '/');
 
-        return $segmento === false || $segmento === '' ? 'Site' : ucfirst($segmento);
+        return $segmento === false ? 'Site' : ucfirst($segmento);
     }
 
     private function moduloDoNamespace(string $classe): string
