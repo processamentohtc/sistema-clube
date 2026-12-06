@@ -67,7 +67,7 @@ final class PdoAssociadoRepository implements AssociadoRepository
     public function porId(int $id): ?Associado
     {
         $pdo = $this->connection->pdo();
-        $stmt = $pdo->prepare('SELECT * FROM associados WHERE id = ? LIMIT 1');
+        $stmt = $pdo->prepare('SELECT * FROM associados WHERE id = ? AND excluido_em IS NULL LIMIT 1');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         if ($row === false) {
@@ -85,16 +85,29 @@ final class PdoAssociadoRepository implements AssociadoRepository
     public function todos(): array
     {
         $rows = $this->connection->pdo()
-            ->query('SELECT * FROM associados ORDER BY nome')
+            ->query('SELECT * FROM associados WHERE excluido_em IS NULL ORDER BY nome')
             ->fetchAll();
 
         return array_map(fn (array $row): Associado => $this->hidratar($row, []), $rows);
     }
 
-    public function existeCpf(string $cpf): bool
+    public function excluir(int $id): void
     {
-        $stmt = $this->connection->pdo()->prepare('SELECT 1 FROM associados WHERE cpf = ? LIMIT 1');
-        $stmt->execute([$cpf]);
+        $stmt = $this->connection->pdo()
+            ->prepare("UPDATE associados SET excluido_em = datetime('now') WHERE id = ? AND excluido_em IS NULL");
+        $stmt->execute([$id]);
+    }
+
+    public function existeCpf(string $cpf, ?int $ignorarId = null): bool
+    {
+        $sql = 'SELECT 1 FROM associados WHERE cpf = ?';
+        $parametros = [$cpf];
+        if ($ignorarId !== null) {
+            $sql .= ' AND id <> ?';
+            $parametros[] = $ignorarId;
+        }
+        $stmt = $this->connection->pdo()->prepare($sql . ' LIMIT 1');
+        $stmt->execute($parametros);
 
         return $stmt->fetchColumn() !== false;
     }

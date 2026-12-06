@@ -6,7 +6,7 @@ Sistema de gestão do clube de tênis, construído sobre um **framework próprio
 > **Documentação técnica do framework**: [`framework-docs/`](framework-docs/README.md).
 
 ## Estado
-**Core + Associados + Portal do associado.** Funcionando de ponta a ponta: persistência (PDO + migrations), login por sessão, **RBAC central em banco**, **auditoria automática**, o **cadastro de associados** (titular + dependentes + categorias) e o **portal do associado** — área externa autenticada, isolada da área interna e com **escopo por dono** (cada associado vê só os próprios dados). Falta do MVP: edição/exclusão de associado e auditoria em banco separado. Mensalidades/financeiro ficam fora do escopo (sistema externo).
+**Core + Associados + Portal do associado.** Funcionando de ponta a ponta: persistência (PDO + migrations), login por sessão, **RBAC central em banco**, **auditoria automática**, o **cadastro de associados** (titular + dependentes + categorias, com **edição** e **exclusão lógica**) e o **portal do associado** — área externa autenticada, isolada da área interna e com **escopo por dono** (cada associado vê só os próprios dados). Falta do MVP: auditoria em banco separado e token Bearer para API. Mensalidades/financeiro ficam fora do escopo (sistema externo).
 
 ## Requisitos
 - PHP 8.3+ (testado em 8.5) · Composer

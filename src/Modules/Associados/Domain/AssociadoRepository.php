@@ -19,5 +19,13 @@ interface AssociadoRepository
      */
     public function todos(): array;
 
-    public function existeCpf(string $cpf): bool;
+    /**
+     * Marca o associado como excluído (exclusão lógica): o dado é preservado.
+     */
+    public function excluir(int $id): void;
+
+    /**
+     * @param int|null $ignorarId id a desconsiderar (o próprio, ao editar).
+     */
+    public function existeCpf(string $cpf, ?int $ignorarId = null): bool;
 }

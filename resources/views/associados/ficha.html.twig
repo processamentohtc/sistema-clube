@@ -6,8 +6,21 @@
 
 {% block conteudo %}
     <div class="cartao">
-        <h1>{{ a.nome }}</h1>
-        <dl style="display:grid; grid-template-columns:160px 1fr; gap:.5rem 1rem;">
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <h1 style="margin:0; margin-right:auto;">{{ a.nome }}</h1>
+            <a href="/associados/{{ a.id }}/editar"
+               style="padding:.5rem 1rem; background:#0b5cab; color:#fff; border-radius:8px; text-decoration:none;">
+                Editar
+            </a>
+            <form method="post" action="/associados/{{ a.id }}/excluir" style="margin:0;"
+                  onsubmit="return confirm('Excluir {{ a.nome }}? O associado sai da lista, mas o histórico é preservado e a ação fica registrada na auditoria.');">
+                <button type="submit"
+                        style="padding:.5rem 1rem; background:#fff; color:#b00020; border:1px solid #b00020; border-radius:8px; cursor:pointer;">
+                    Excluir
+                </button>
+            </form>
+        </div>
+        <dl style="display:grid; grid-template-columns:160px 1fr; gap:.5rem 1rem; margin-top:1.25rem;">
             <dt><strong>CPF</strong></dt><dd>{{ a.cpf.formatado }}</dd>
             <dt><strong>E-mail</strong></dt><dd>{{ a.email|default('—') }}</dd>
             <dt><strong>Telefone</strong></dt><dd>{{ a.telefone|default('—') }}</dd>

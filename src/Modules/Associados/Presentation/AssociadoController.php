@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Associados\Presentation;
 
+use Clube\Modules\Associados\Application\AtualizacaoAssociado;
 use Clube\Modules\Associados\Application\CadastrarAssociado;
+use Clube\Modules\Associados\Application\EditarAssociado;
+use Clube\Modules\Associados\Application\ExcluirAssociado;
 use Clube\Modules\Associados\Application\NovoAssociado;
+use Clube\Modules\Associados\Domain\Associado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\CategoriaRepository;
+use Clube\Modules\Associados\Domain\SituacaoAssociado;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -20,6 +25,8 @@ final class AssociadoController
         private readonly AssociadoRepository $associados,
         private readonly CategoriaRepository $categorias,
         private readonly CadastrarAssociado $cadastrar,
+        private readonly EditarAssociado $editar,
+        private readonly ExcluirAssociado $excluir,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -35,7 +42,10 @@ final class AssociadoController
     public function novo(ServerRequestInterface $request): string
     {
         return $this->twig->render('associados/form.html.twig', [
+            'modo' => 'novo',
+            'acao' => '/associados',
             'categorias' => $this->categorias->ativas(),
+            'situacoes' => $this->situacoes(),
             'erro' => null,
             'valores' => [],
         ]);
@@ -58,10 +68,13 @@ final class AssociadoController
 
             $id = $this->cadastrar->executar($dto);
 
-            return $this->psr17->createResponse(302)->withHeader('Location', '/associados/' . $id);
+            return $this->redirecionar('/associados/' . $id);
         } catch (\DomainException | \InvalidArgumentException $e) {
             return $this->twig->render('associados/form.html.twig', [
+                'modo' => 'novo',
+                'acao' => '/associados',
                 'categorias' => $this->categorias->ativas(),
+                'situacoes' => $this->situacoes(),
                 'erro' => $e->getMessage(),
                 'valores' => $dados,
             ]);
@@ -75,11 +88,7 @@ final class AssociadoController
     {
         $associado = $this->associados->porId((int) $vars['id']);
         if ($associado === null) {
-            $resposta = $this->psr17->createResponse(404)
-                ->withHeader('Content-Type', 'text/html; charset=utf-8');
-            $resposta->getBody()->write('Associado não encontrado.');
-
-            return $resposta;
+            return $this->naoEncontrado();
         }
 
         $categoria = $associado->categoriaId() !== null
@@ -90,6 +99,78 @@ final class AssociadoController
             'a' => $associado,
             'categoria' => $categoria?->nome,
         ]);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function editar(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    {
+        $id = (int) $vars['id'];
+        $associado = $this->associados->porId($id);
+        if ($associado === null) {
+            return $this->naoEncontrado();
+        }
+
+        return $this->twig->render('associados/form.html.twig', [
+            'modo' => 'editar',
+            'acao' => '/associados/' . $id,
+            'categorias' => $this->categorias->ativas(),
+            'situacoes' => $this->situacoes(),
+            'erro' => null,
+            'valores' => $this->valoresDe($associado),
+        ]);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function atualizar(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    {
+        $id = (int) $vars['id'];
+        /** @var array<string,mixed> $dados */
+        $dados = (array) $request->getParsedBody();
+
+        try {
+            $dto = new AtualizacaoAssociado(
+                nome: trim((string) ($dados['nome'] ?? '')),
+                cpf: (string) ($dados['cpf'] ?? ''),
+                email: ($dados['email'] ?? '') !== '' ? (string) $dados['email'] : null,
+                telefone: ($dados['telefone'] ?? '') !== '' ? (string) $dados['telefone'] : null,
+                categoriaId: ($dados['categoria_id'] ?? '') !== '' ? (int) $dados['categoria_id'] : null,
+                situacao: (string) ($dados['situacao'] ?? SituacaoAssociado::Ativo->value),
+                dependentes: $this->extrairDependentes($dados),
+            );
+
+            $this->editar->executar($id, $dto);
+
+            return $this->redirecionar('/associados/' . $id);
+        } catch (\DomainException | \InvalidArgumentException | \ValueError $e) {
+            $dados['dependentes'] = $this->extrairDependentes($dados);
+
+            return $this->twig->render('associados/form.html.twig', [
+                'modo' => 'editar',
+                'acao' => '/associados/' . $id,
+                'categorias' => $this->categorias->ativas(),
+                'situacoes' => $this->situacoes(),
+                'erro' => $e->getMessage(),
+                'valores' => $dados,
+            ]);
+        }
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function excluir(ServerRequestInterface $request, array $vars): ResponseInterface
+    {
+        try {
+            $this->excluir->executar((int) $vars['id']);
+        } catch (\DomainException $e) {
+            return $this->naoEncontrado();
+        }
+
+        return $this->redirecionar('/associados');
     }
 
     /**
@@ -105,6 +186,52 @@ final class AssociadoController
         }
 
         return $mapa;
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function valoresDe(Associado $a): array
+    {
+        $dependentes = [];
+        foreach ($a->dependentes() as $d) {
+            $dependentes[] = ['nome' => $d->nome, 'parentesco' => $d->parentesco];
+        }
+
+        return [
+            'nome' => $a->nome(),
+            'cpf' => $a->cpf()->formatado(),
+            'email' => $a->email(),
+            'telefone' => $a->telefone(),
+            'categoria_id' => $a->categoriaId(),
+            'situacao' => $a->situacao()->value,
+            'dependentes' => $dependentes,
+        ];
+    }
+
+    /**
+     * @return list<array{value:string, rotulo:string}>
+     */
+    private function situacoes(): array
+    {
+        return array_map(
+            static fn (SituacaoAssociado $s): array => ['value' => $s->value, 'rotulo' => $s->rotulo()],
+            SituacaoAssociado::cases(),
+        );
+    }
+
+    private function redirecionar(string $destino): ResponseInterface
+    {
+        return $this->psr17->createResponse(302)->withHeader('Location', $destino);
+    }
+
+    private function naoEncontrado(): ResponseInterface
+    {
+        $resposta = $this->psr17->createResponse(404)
+            ->withHeader('Content-Type', 'text/html; charset=utf-8');
+        $resposta->getBody()->write('Associado não encontrado.');
+
+        return $resposta;
     }
 
     /**

@@ -1,18 +1,21 @@
 {% extends "layout.html.twig" %}
 
-{% block titulo %}Novo associado · {{ app_nome }}{% endblock %}
+{% set edicao = modo == 'editar' %}
+{% set titulo_pagina = edicao ? 'Editar associado' : 'Novo associado' %}
+
+{% block titulo %}{{ titulo_pagina }} · {{ app_nome }}{% endblock %}
 
 {% block topo %}{% include "_nav.html.twig" %}{% endblock %}
 
 {% block conteudo %}
     <div class="cartao">
-        <h1>Novo associado</h1>
+        <h1>{{ titulo_pagina }}</h1>
 
         {% if erro %}
             <p role="alert" style="color:#b00020; font-weight:600;">{{ erro }}</p>
         {% endif %}
 
-        <form method="post" action="/associados">
+        <form method="post" action="{{ acao }}">
             <p>
                 <label for="nome">Nome completo *</label><br>
                 <input id="nome" name="nome" required value="{{ valores.nome|default('') }}"
@@ -43,8 +46,27 @@
                 </select>
             </p>
 
+            {% if edicao %}
+                <p>
+                    <label for="situacao">Situação</label><br>
+                    <select id="situacao" name="situacao" style="width:100%; padding:.6rem; font-size:1rem;">
+                        {% for s in situacoes %}
+                            <option value="{{ s.value }}" {{ valores.situacao|default('ativo') == s.value ? 'selected' : '' }}>{{ s.rotulo }}</option>
+                        {% endfor %}
+                    </select>
+                </p>
+            {% endif %}
+
             <fieldset style="border:1px solid #e2e5ea; border-radius:8px; padding:1rem;">
                 <legend>Dependentes (opcional)</legend>
+                {% for d in valores.dependentes|default([]) %}
+                    <div style="display:flex; gap:.75rem; margin-bottom:.5rem;">
+                        <input name="dep_nome[]" value="{{ d.nome }}" placeholder="Nome do dependente"
+                               style="flex:2; padding:.5rem;">
+                        <input name="dep_parentesco[]" value="{{ d.parentesco|default('') }}" placeholder="Parentesco"
+                               style="flex:1; padding:.5rem;">
+                    </div>
+                {% endfor %}
                 {% for i in 1..3 %}
                     <div style="display:flex; gap:.75rem; margin-bottom:.5rem;">
                         <input name="dep_nome[]" placeholder="Nome do dependente"
@@ -53,14 +75,17 @@
                                style="flex:1; padding:.5rem;">
                     </div>
                 {% endfor %}
+                <p style="margin:0; color:#5a5f6a; font-size:.9rem;">
+                    {% if edicao %}Linhas em branco são ignoradas. Apague o nome para remover um dependente.{% else %}Preencha quantos precisar; linhas em branco são ignoradas.{% endif %}
+                </p>
             </fieldset>
 
             <p style="margin-top:1.25rem;">
                 <button type="submit"
                         style="padding:.7rem 1.4rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
-                    Cadastrar
+                    {{ edicao ? 'Salvar alterações' : 'Cadastrar' }}
                 </button>
-                <a href="/associados" style="margin-left:1rem;">Cancelar</a>
+                <a href="{{ edicao ? acao : '/associados' }}" style="margin-left:1rem;">Cancelar</a>
             </p>
         </form>
     </div>
