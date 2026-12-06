@@ -1,0 +1,31 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}{{ a.nome }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ a.nome }}</h1>
+        <dl style="display:grid; grid-template-columns:160px 1fr; gap:.5rem 1rem;">
+            <dt><strong>CPF</strong></dt><dd>{{ a.cpf.formatado }}</dd>
+            <dt><strong>E-mail</strong></dt><dd>{{ a.email|default('—') }}</dd>
+            <dt><strong>Telefone</strong></dt><dd>{{ a.telefone|default('—') }}</dd>
+            <dt><strong>Categoria</strong></dt><dd>{{ categoria|default('—') }}</dd>
+            <dt><strong>Situação</strong></dt><dd>{{ a.situacao.rotulo }}</dd>
+        </dl>
+
+        <h2 style="margin-top:1.5rem;">Dependentes</h2>
+        {% if a.dependentes is empty %}
+            <p style="color:#5a5f6a;">Nenhum dependente.</p>
+        {% else %}
+            <ul>
+                {% for d in a.dependentes %}
+                    <li>{{ d.nome }}{% if d.parentesco %} — {{ d.parentesco }}{% endif %}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <p style="margin-top:1.5rem;"><a href="/associados">← Voltar à lista</a></p>
+    </div>
+{% endblock %}

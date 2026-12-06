@@ -6,19 +6,27 @@ Sistema de gestão do clube de tênis, construído sobre um **framework próprio
 > **Documentação técnica do framework**: [`framework-docs/`](framework-docs/README.md).
 
 ## Estado
-**Esqueleto (core) do framework** — kernel funcionando de ponta a ponta com um módulo de exemplo. Ainda sem persistência e sem login real (próximos passos do MVP: módulo Associados, RBAC em banco, auditoria em banco separado).
+**Core + módulo Associados (1ª fatia vertical do MVP).** Funcionando de ponta a ponta: persistência (PDO + migrations), login por sessão, **RBAC central em banco**, **auditoria automática** e o **cadastro de associados** (titular + dependentes + categorias). Falta do MVP: portal do associado e edição/exclusão. Mensalidades/financeiro ficam fora do escopo (sistema externo).
 
 ## Requisitos
 - PHP 8.3+ (testado em 8.5) · Composer
+- Dev/testes usam **SQLite** (zero setup). Produção: PostgreSQL/MySQL via `DB_DSN`.
+
+> No Windows, se o PHP CLI não tiver `openssl`/`curl`, rode o Composer como
+> `php -d extension=openssl -d extension=curl C:/composer/composer.phar install`.
 
 ## Rodar
 ```bash
 composer install
 cp .env.example .env
-composer serve      # http://127.0.0.1:8080
+php bin/console db:migrate   # cria as tabelas
+php bin/console db:seed      # admin, papéis, permissões e categorias
+composer serve               # http://127.0.0.1:8080
 ```
 
-Páginas de exemplo: `/` e `/hello/{nome}` (públicas).
+- Página pública: `/` e `/hello/{nome}`; login em `/entrar`.
+- Área interna: `/associados` (exige login + permissão).
+- **Credenciais de dev** do admin: ver `src/Kernel/Database/Seeder.php` (troque em produção).
 
 ## Verificar
 ```bash

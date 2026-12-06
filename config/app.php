@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Clube\Modules\Associados\AssociadosModule;
 use Clube\Modules\Hello\HelloModule;
+use Clube\Modules\Identidade\IdentidadeModule;
 
 /**
  * Configuração geral da aplicação (data-driven: comportamento vem de dados).
@@ -18,6 +20,8 @@ return [
      * Remover da lista desativa o módulo sem afetar o núcleo nem os demais.
      */
     'modules' => [
+        IdentidadeModule::class,
+        AssociadosModule::class,
         HelloModule::class,
     ],
 ];

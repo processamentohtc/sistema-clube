@@ -41,4 +41,20 @@ final class HttpKernelTest extends TestCase
 
         self::assertSame(404, $resposta->getStatusCode());
     }
+
+    public function testPaginaDeLoginEhPublica(): void
+    {
+        $resposta = $this->kernel->handle(new ServerRequest('GET', '/entrar'));
+
+        self::assertSame(200, $resposta->getStatusCode());
+        self::assertStringContainsString('Entrar', (string) $resposta->getBody());
+    }
+
+    public function testAreaInternaExigeLogin(): void
+    {
+        // Negar por padrão: sem sessão, a rota privada responde 401.
+        $resposta = $this->kernel->handle(new ServerRequest('GET', '/associados'));
+
+        self::assertSame(401, $resposta->getStatusCode());
+    }
 }

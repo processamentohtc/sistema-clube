@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 use Clube\Kernel\Audit\AuditLogger;
 use Clube\Kernel\Config\Config;
+use Clube\Modules\Associados\Domain\AssociadoRepository;
+use Clube\Modules\Associados\Domain\CategoriaRepository;
+use Clube\Modules\Associados\Infrastructure\PdoAssociadoRepository;
+use Clube\Modules\Associados\Infrastructure\PdoCategoriaRepository;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+
+use function DI\autowire;
 
 /**
  * Definições de infraestrutura para o container (PSR-11).
@@ -52,4 +58,8 @@ return [
 
         return $twig;
     },
+
+    // Contratos de domínio -> implementações de infraestrutura (data-mapper PDO).
+    AssociadoRepository::class => autowire(PdoAssociadoRepository::class),
+    CategoriaRepository::class => autowire(PdoCategoriaRepository::class),
 ];

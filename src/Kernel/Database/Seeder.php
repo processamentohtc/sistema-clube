@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Kernel\Database;
+
+use PDO;
+
+/**
+ * Popula dados iniciais, de forma idempotente (pode rodar várias vezes).
+ *
+ * Credenciais de DESENVOLVIMENTO do admin ficam nas constantes abaixo —
+ * registradas aqui (não em conversa) de propósito. Troque em produção.
+ */
+final class Seeder
+{
+    private const ADMIN_EMAIL = 'admin@clube.test';
+    private const ADMIN_SENHA = 'admin123';
+    private const ADMIN_NOME = 'Administrador';
+
+    /** @var array<string,string> permissão => descrição */
+    private const PERMISSOES = [
+        'associados.ver' => 'Ver associados',
+        'associados.criar' => 'Cadastrar associados',
+        'associados.editar' => 'Editar associados',
+        'associados.excluir' => 'Excluir associados',
+    ];
+
+    public function __construct(private readonly Connection $connection)
+    {
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function run(): array
+    {
+        $pdo = $this->connection->pdo();
+        $mensagens = [];
+
+        foreach (self::PERMISSOES as $nome => $descricao) {
+            $this->garantirLinha($pdo, 'permissoes', 'nome', $nome, ['descricao' => $descricao]);
+        }
+
+        $admPapelId = $this->garantirPapel($pdo, 'Administrador', 'Acesso total ao sistema');
+        $secPapelId = $this->garantirPapel($pdo, 'Secretaria', 'Atendimento e cadastro de associados');
+        foreach (array_keys(self::PERMISSOES) as $permissao) {
+            $this->vincularPermissaoAoPapel($pdo, $secPapelId, $permissao);
+        }
+        $mensagens[] = 'Permissões e papéis garantidos.';
+
+        $mensagens[] = $this->garantirAdmin($pdo, $admPapelId);
+
+        foreach (['Titular', 'Familiar', 'Temporário'] as $categoria) {
+            $this->garantirLinha($pdo, 'categorias_associacao', 'nome', $categoria, []);
+        }
+        $mensagens[] = 'Categorias de associação garantidas (Titular, Familiar, Temporário).';
+
+        return $mensagens;
+    }
+
+    /**
+     * @param array<string,mixed> $extras
+     */
+    private function garantirLinha(PDO $pdo, string $tabela, string $coluna, string $valor, array $extras): int
+    {
+        $id = $this->idPor($pdo, $tabela, $coluna, $valor);
+        if ($id !== null) {
+            return $id;
+        }
+
+        $colunas = array_merge([$coluna], array_keys($extras));
+        $placeholders = array_map(static fn (string $c): string => ':' . $c, $colunas);
+        $sql = sprintf(
+            'INSERT INTO %s (%s) VALUES (%s)',
+            $tabela,
+            implode(', ', $colunas),
+            implode(', ', $placeholders),
+        );
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(array_merge([$coluna => $valor], $extras));
+
+        return (int) $pdo->lastInsertId();
+    }
+
+    private function garantirPapel(PDO $pdo, string $nome, string $descricao): int
+    {
+        return $this->garantirLinha($pdo, 'papeis', 'nome', $nome, ['descricao' => $descricao]);
+    }
+
+    private function vincularPermissaoAoPapel(PDO $pdo, int $papelId, string $permissao): void
+    {
+        $permissaoId = $this->idPor($pdo, 'permissoes', 'nome', $permissao);
+        if ($permissaoId === null) {
+            return;
+        }
+
+        $stmt = $pdo->prepare(
+            'INSERT OR IGNORE INTO permissao_papel (permissao_id, papel_id) VALUES (?, ?)'
+        );
+        $stmt->execute([$permissaoId, $papelId]);
+    }
+
+    private function garantirAdmin(PDO $pdo, int $papelId): string
+    {
+        $id = $this->idPor($pdo, 'usuarios', 'email', self::ADMIN_EMAIL);
+        if ($id === null) {
+            $stmt = $pdo->prepare(
+                'INSERT INTO usuarios (nome, email, senha_hash, is_admin, ativo)
+                 VALUES (:nome, :email, :hash, 1, 1)'
+            );
+            $stmt->execute([
+                'nome' => self::ADMIN_NOME,
+                'email' => self::ADMIN_EMAIL,
+                'hash' => password_hash(self::ADMIN_SENHA, PASSWORD_ARGON2ID),
+            ]);
+            $id = (int) $pdo->lastInsertId();
+        }
+
+        $vinculo = $pdo->prepare(
+            'INSERT OR IGNORE INTO papel_usuario (papel_id, usuario_id) VALUES (?, ?)'
+        );
+        $vinculo->execute([$papelId, $id]);
+
+        return sprintf('Usuário admin garantido (%s).', self::ADMIN_EMAIL);
+    }
+
+    private function idPor(PDO $pdo, string $tabela, string $coluna, string $valor): ?int
+    {
+        $stmt = $pdo->prepare(sprintf('SELECT id FROM %s WHERE %s = ? LIMIT 1', $tabela, $coluna));
+        $stmt->execute([$valor]);
+        $id = $stmt->fetchColumn();
+
+        return $id === false ? null : (int) $id;
+    }
+}

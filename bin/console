@@ -5,13 +5,17 @@ declare(strict_types=1);
 
 use Clube\Kernel\Application;
 use Clube\Kernel\Console\AboutCommand;
+use Clube\Kernel\Console\DbMigrateCommand;
+use Clube\Kernel\Console\DbSeedCommand;
 use Symfony\Component\Console\Application as Console;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-// Linha de comando do sistema (migrations, workers, tarefas).
+// Linha de comando do sistema (migrations, seed, tarefas).
 $app = Application::bootstrap(dirname(__DIR__));
 
 $console = new Console('Clube — CLI', '0.1.0-dev');
 $console->add($app->get(AboutCommand::class));
+$console->add($app->get(DbMigrateCommand::class));
+$console->add($app->get(DbSeedCommand::class));
 $console->run();

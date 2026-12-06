@@ -3,6 +3,7 @@
 /storage/logs/*.log
 /storage/cache/*
 !/storage/cache/.gitkeep
+/storage/*.sqlite
 /.php-cs-fixer.cache
 /.phpunit.result.cache
-/.phpunit.cache
+/.phpunit.cache/

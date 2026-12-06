@@ -1,0 +1,44 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}Associados · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <h1 style="margin:0; margin-right:auto;">Associados</h1>
+            <a href="/associados/novo"
+               style="padding:.6rem 1.1rem; background:#0b5cab; color:#fff; border-radius:8px; text-decoration:none;">
+                + Novo associado
+            </a>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-top:1.25rem;">
+            <thead>
+                <tr style="text-align:left; border-bottom:2px solid #e2e5ea;">
+                    <th style="padding:.5rem;">Nome</th>
+                    <th style="padding:.5rem;">CPF</th>
+                    <th style="padding:.5rem;">Categoria</th>
+                    <th style="padding:.5rem;">Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in associados %}
+                    <tr style="border-bottom:1px solid #eef0f3;">
+                        <td style="padding:.5rem;"><a href="/associados/{{ a.id }}">{{ a.nome }}</a></td>
+                        <td style="padding:.5rem;">{{ a.cpf.formatado }}</td>
+                        <td style="padding:.5rem;">{{ categorias[a.categoriaId]|default('—') }}</td>
+                        <td style="padding:.5rem;">{{ a.situacao.rotulo }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" style="padding:1rem; color:#5a5f6a;">
+                            Nenhum associado cadastrado ainda. Comece cadastrando o primeiro.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

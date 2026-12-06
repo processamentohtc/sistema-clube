@@ -7,6 +7,7 @@ Framework próprio em **PHP** (PSR + DDD + data-driven) que sustenta o sistema d
 ## Índice
 - [Convenções](convencoes.md) — estrutura de pastas, camadas DDD, como criar um módulo.
 - [Integração](integracao.md) — API, autenticação de máquina, eventos de integração (futuro).
+- [Módulo Associados](modulos/associados.md) — primeiro módulo de domínio (referência).
 - [ADR](adr/) — registro de decisões de arquitetura.
 
 ## Requisitos
@@ -33,7 +34,7 @@ php bin/console app:sobre     # mostra ambiente e módulos ativos
 3. O **despacho** resolve o controller do módulo pelo container e o executa; a resposta volta pelo pipeline e é emitida.
 4. **Eventos** (PSR-14) desacoplam auditoria, notificações e a conversa entre módulos.
 
-## Estado atual (esqueleto/core)
-Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, auth, autorização *negar por padrão*, auditoria), base de RBAC e auditoria, módulo de exemplo `Hello`, CLI, testes e smoke test.
+## Estado atual
+Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, autenticação por sessão, autorização *negar por padrão*, auditoria), **persistência** (PDO + migrations + seed), **RBAC central em banco**, **auditoria automática** (acessos + eventos de domínio), CLI (`db:migrate`, `db:seed`, `app:sobre`), módulo de exemplo `Hello`, módulo **Identidade** (login) e módulo **Associados** (cadastro). Testes (PHPUnit) e smoke test cobrindo o fluxo.
 
-A fazer (MVP): persistência (ORM data-mapper + migrations), login real (sessão + token), RBAC com papéis/permissões em banco, auditoria em banco separado, e o módulo **Associados**. Ver `adr/0001` e a especificação (docs 16 e 17).
+A fazer (MVP): **portal do associado**, edição/exclusão de associado, token Bearer para API, e **auditoria em banco separado** (hoje em arquivo). Depois, Fase 2 (Eventos/Inscrições/Convidados). Ver `adr/` e a especificação (docs 16 e 17).
