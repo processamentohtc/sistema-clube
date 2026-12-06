@@ -6,6 +6,7 @@ namespace Clube\Modules\Inscricoes\Infrastructure;
 
 use Clube\Kernel\Database\Connection;
 use Clube\Modules\Eventos\Domain\Dinheiro;
+use Clube\Modules\Inscricoes\Domain\DadosConvidado;
 use Clube\Modules\Inscricoes\Domain\Inscricao;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
@@ -24,15 +25,23 @@ final class PdoInscricaoRepository implements InscricaoRepository
         $pdo = $this->connection->pdo();
 
         if ($inscricao->id() === null) {
+            $convidado = $inscricao->convidado();
             $stmt = $pdo->prepare(
-                'INSERT INTO inscricoes (evento_id, associado_id, valor, situacao)
-                 VALUES (:evento, :associado, :valor, :situacao)'
+                'INSERT INTO inscricoes
+                    (evento_id, associado_id, valor, situacao,
+                     convidado_nome, convidado_email, convidado_telefone, consentimento_em)
+                 VALUES (:evento, :associado, :valor, :situacao,
+                     :conv_nome, :conv_email, :conv_tel, :consentimento)'
             );
             $stmt->execute([
                 'evento' => $inscricao->eventoId(),
                 'associado' => $inscricao->associadoId(),
                 'valor' => $inscricao->valor()->centavos(),
                 'situacao' => $inscricao->situacao()->value,
+                'conv_nome' => $convidado?->nome,
+                'conv_email' => $convidado?->email,
+                'conv_tel' => $convidado?->telefone,
+                'consentimento' => $inscricao->consentimentoEm(),
             ]);
             $id = (int) $pdo->lastInsertId();
             $inscricao->defineId($id);
@@ -115,6 +124,14 @@ final class PdoInscricaoRepository implements InscricaoRepository
      */
     private function hidratar(array $row): Inscricao
     {
+        $convidado = ($row['convidado_nome'] ?? null) !== null
+            ? new DadosConvidado(
+                nome: (string) $row['convidado_nome'],
+                email: ($row['convidado_email'] ?? null) !== null ? (string) $row['convidado_email'] : null,
+                telefone: ($row['convidado_telefone'] ?? null) !== null ? (string) $row['convidado_telefone'] : null,
+            )
+            : null;
+
         return new Inscricao(
             id: (int) $row['id'],
             eventoId: (int) $row['evento_id'],
@@ -123,6 +140,8 @@ final class PdoInscricaoRepository implements InscricaoRepository
             situacao: SituacaoInscricao::from((string) $row['situacao']),
             criadoEm: $row['criado_em'] !== null ? (string) $row['criado_em'] : null,
             canceladoEm: $row['cancelado_em'] !== null ? (string) $row['cancelado_em'] : null,
+            convidado: $convidado,
+            consentimentoEm: ($row['consentimento_em'] ?? null) !== null ? (string) $row['consentimento_em'] : null,
         );
     }
 }

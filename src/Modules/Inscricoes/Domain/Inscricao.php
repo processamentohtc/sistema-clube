@@ -21,6 +21,8 @@ final class Inscricao
         private SituacaoInscricao $situacao,
         private ?string $criadoEm = null,
         private ?string $canceladoEm = null,
+        private ?DadosConvidado $convidado = null,
+        private ?string $consentimentoEm = null,
     ) {
     }
 
@@ -62,6 +64,32 @@ final class Inscricao
     public function canceladoEm(): ?string
     {
         return $this->canceladoEm;
+    }
+
+    public function convidado(): ?DadosConvidado
+    {
+        return $this->convidado;
+    }
+
+    public function consentimentoEm(): ?string
+    {
+        return $this->consentimentoEm;
+    }
+
+    /**
+     * É uma inscrição de convidado (sem conta)?
+     */
+    public function ehConvidado(): bool
+    {
+        return $this->associadoId === null;
+    }
+
+    /**
+     * Nome para exibição: do associado quem tem conta, senão do convidado.
+     */
+    public function nomeConvidado(): ?string
+    {
+        return $this->convidado?->nome;
     }
 
     /**

@@ -66,6 +66,23 @@ final class PdoEventoRepository implements EventoRepository
         return $this->hidratar($row);
     }
 
+    public function porToken(string $token): ?Evento
+    {
+        $stmt = $this->connection->pdo()
+            ->prepare('SELECT * FROM eventos WHERE token_convite = ? AND excluido_em IS NULL LIMIT 1');
+        $stmt->execute([$token]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : $this->hidratar($row);
+    }
+
+    public function definirTokenConvite(int $eventoId, ?string $token): void
+    {
+        $stmt = $this->connection->pdo()
+            ->prepare('UPDATE eventos SET token_convite = :token WHERE id = :id AND excluido_em IS NULL');
+        $stmt->execute(['token' => $token, 'id' => $eventoId]);
+    }
+
     public function todos(): array
     {
         $rows = $this->connection->pdo()
@@ -133,6 +150,7 @@ final class PdoEventoRepository implements EventoRepository
             vagas: $row['vagas'] !== null ? (int) $row['vagas'] : null,
             situacao: SituacaoEvento::from((string) $row['situacao']),
             excluidoEm: $row['excluido_em'] !== null ? (string) $row['excluido_em'] : null,
+            tokenConvite: ($row['token_convite'] ?? null) !== null ? (string) $row['token_convite'] : null,
         );
     }
 }

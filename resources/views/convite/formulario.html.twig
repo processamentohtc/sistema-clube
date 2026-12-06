@@ -1,0 +1,60 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}Inscrição · {{ evento.titulo }} · {{ app_nome }}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1 style="margin-top:0;">Inscrição — {{ evento.titulo }}</h1>
+        <p style="color:#5a5f6a;">
+            {{ evento.inicioEm|date('d/m/Y') }} às {{ evento.inicioEm|date('H:i') }}
+            {% if evento.local %} · {{ evento.local }}{% endif %}
+            · Taxa: {{ evento.taxaConvidado.formatado }}
+        </p>
+
+        {% if not aberto %}
+            <div style="margin-top:1rem; padding:1rem; background:#fdecea; border-radius:8px;">
+                <strong>Inscrições encerradas.</strong>
+                <p style="margin:.4rem 0 0; color:#30363d;">O prazo de inscrição deste evento não está aberto.</p>
+            </div>
+        {% else %}
+            {% if erro %}
+                <p role="alert" style="color:#b00020; font-weight:600;">{{ erro }}</p>
+            {% endif %}
+
+            <p style="color:#5a5f6a;">Preencha seus dados para se inscrever como convidado.</p>
+            <form method="post" action="/convite/{{ token }}">
+                <p>
+                    <label for="nome">Nome completo *</label><br>
+                    <input id="nome" name="nome" required value="{{ valores.nome|default('') }}"
+                           style="width:100%; padding:.6rem; font-size:1rem;">
+                </p>
+                <p>
+                    <label for="email">E-mail</label><br>
+                    <input id="email" name="email" type="email" value="{{ valores.email|default('') }}"
+                           style="width:100%; padding:.6rem; font-size:1rem;">
+                </p>
+                <p>
+                    <label for="telefone">Telefone</label><br>
+                    <input id="telefone" name="telefone" value="{{ valores.telefone|default('') }}"
+                           style="width:100%; padding:.6rem; font-size:1rem;">
+                </p>
+                <p style="margin-top:1rem;">
+                    <label style="display:flex; gap:.6rem; align-items:flex-start;">
+                        <input type="checkbox" name="consentimento" value="1" required
+                               {{ valores.consentimento|default('') ? 'checked' : '' }}
+                               style="margin-top:.35rem; width:1.15rem; height:1.15rem;">
+                        <span>Li e concordo com a
+                            <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
+                            e autorizo o tratamento dos meus dados para esta inscrição (LGPD). *</span>
+                    </label>
+                </p>
+                <p style="margin-top:1.25rem;">
+                    <button type="submit"
+                            style="padding:.7rem 1.4rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+                        Confirmar inscrição
+                    </button>
+                </p>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

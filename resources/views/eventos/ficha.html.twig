@@ -38,6 +38,31 @@
             <p style="margin-top:.25rem;">{{ e.descricao|nl2br }}</p>
         {% endif %}
 
+        <h2 style="font-size:1.1rem; margin-top:1.5rem;">Link de convidados</h2>
+        {% if e.tokenConvite %}
+            <p style="margin:.25rem 0; color:#5a5f6a;">
+                Compartilhe este link para convidados (sem conta) se inscreverem:
+            </p>
+            <p style="word-break:break-all;">
+                <a href="/convite/{{ e.tokenConvite }}">/convite/{{ e.tokenConvite }}</a>
+            </p>
+            <form method="post" action="/gestao/eventos/{{ e.id }}/convite" style="margin:0;"
+                  onsubmit="return confirm('Gerar um novo link? O link atual deixará de funcionar.');">
+                <button type="submit"
+                        style="background:none; border:1px solid #c7ccd4; border-radius:8px; padding:.4rem .9rem; cursor:pointer; font-size:.95rem;">
+                    Gerar novo link
+                </button>
+            </form>
+        {% else %}
+            <p style="margin:.25rem 0; color:#5a5f6a;">Nenhum link de convite gerado ainda.</p>
+            <form method="post" action="/gestao/eventos/{{ e.id }}/convite" style="margin:0;">
+                <button type="submit"
+                        style="background:#0b5cab; color:#fff; border:none; border-radius:8px; padding:.55rem 1.1rem; cursor:pointer; font-size:1rem;">
+                    Gerar link de convidados
+                </button>
+            </form>
+        {% endif %}
+
         <p style="margin-top:1.5rem;"><a href="/gestao/eventos">← Voltar aos eventos</a></p>
     </div>
 {% endblock %}

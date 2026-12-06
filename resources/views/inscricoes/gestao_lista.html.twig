@@ -15,7 +15,8 @@
         <table style="width:100%; border-collapse:collapse; margin-top:1rem;">
             <thead>
                 <tr style="text-align:left; border-bottom:2px solid #e2e5ea;">
-                    <th style="padding:.5rem;">Associado</th>
+                    <th style="padding:.5rem;">Nome</th>
+                    <th style="padding:.5rem;">Tipo</th>
                     <th style="padding:.5rem;">Valor</th>
                     <th style="padding:.5rem;">Situação</th>
                 </tr>
@@ -24,12 +25,13 @@
                 {% for linha in linhas %}
                     <tr style="border-bottom:1px solid #eef0f3;">
                         <td style="padding:.5rem;">{{ linha.nome }}</td>
+                        <td style="padding:.5rem;">{{ linha.tipo }}</td>
                         <td style="padding:.5rem;">{{ linha.inscricao.valor.formatado }}</td>
                         <td style="padding:.5rem;">{{ linha.inscricao.situacao.rotulo }}</td>
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="3" style="padding:1rem; color:#5a5f6a;">
+                        <td colspan="4" style="padding:1rem; color:#5a5f6a;">
                             Nenhuma inscrição neste evento ainda.
                         </td>
                     </tr>

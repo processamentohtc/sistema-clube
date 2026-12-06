@@ -1,29 +1,35 @@
 # Módulo Inscrições (Fase 2)
 
-Segundo incremento da **Fase 2**: o **associado logado** se inscreve em eventos pelo portal, e a **gestão** vê os inscritos de cada evento. Assenta sobre o módulo **Eventos** (usa `Evento` e o VO `Dinheiro`) e sobre **Associados** — sem reimplementar nada.
+Inscrições em eventos pelo **associado logado** (portal) e pelo **convidado por token** (público, sem conta), mais a **visão de gestão** dos inscritos. Assenta sobre o módulo **Eventos** (usa `Evento` e o VO `Dinheiro`) e sobre **Associados** — sem reimplementar nada.
 
-## O que entra neste incremento
+## O que entra
 - **Portal do associado** (área externa, escopo por dono): lista de eventos abertos, **inscrever-se**, **minhas inscrições** e **cancelar** a própria inscrição.
-- **Gestão interna**: lista de inscritos de um evento (permissão `inscricoes.ver`).
-- Fica para o **próximo incremento**: inscrição de **convidado por token** (sem conta) e **pagamento online** da taxa.
+- **Convidado por token** (página **pública** por token, sem conta): o evento gera um link compartilhável; o convidado preenche nome/contato + **consentimento LGPD** e recebe um comprovante.
+- **Gestão interna**: lista de inscritos de um evento (associados e convidados) + **gerar/regenerar** o link de convite.
+- Fica para o **próximo incremento**: **pagamento online** da taxa (converte a inscrição *pendente* em *confirmada*).
 
 ## Domínio (DDD)
-- **`Inscricao`** (agregado): liga `eventoId` a `associadoId` (anulável — o convidado chega depois), com o **valor congelado** (snapshot da taxa no ato) e a situação. `pertenceA(associadoId)` sustenta o escopo por dono.
+- **`Inscricao`** (agregado): liga `eventoId` a `associadoId` (**anulável** — nulo em inscrição de convidado) ou a um `DadosConvidado`, com o **valor congelado** (snapshot da taxa no ato), a situação e o consentimento LGPD do convidado. `pertenceA(associadoId)` sustenta o escopo por dono; `ehConvidado()` distingue os dois.
+- **`DadosConvidado`** (VO): nome (obrigatório) + e-mail/telefone (opcionais) do convidado sem conta.
 - **`SituacaoInscricao`** (enum): `pendente | confirmada | cancelada | lista_espera`. `estaAtiva()` = não cancelada (conta vaga).
 - **Eventos de domínio**: `InscricaoRealizada` e `InscricaoCancelada` — auditados automaticamente (dado pessoal/cancelamento são sensíveis, doc 15 §5).
 - **`InscricaoRepository`** (contrato): `salvar`, `porId`, `doAssociado`, `doEvento`, `existeAtivaDoAssociado`, `contarAtivasDoEvento`, `cancelar`.
+- O **token de convite** vive no `Evento` (coluna `token_convite`), gerenciado **fora** do `salvar()` do evento (`EventoRepository::porToken` / `definirTokenConvite`) — assim editar o evento nunca apaga o link já compartilhado.
 
 ## Aplicação (regras de negócio)
-- **`InscreverAssociado`**: exige evento existente e **com inscrições abertas** (`Evento::inscricoesAbertas`); recusa **duplicidade** (inscrição ativa do mesmo associado); esgotadas as **vagas**, entra em **lista de espera**; taxa **gratuita confirma na hora**, taxa paga fica **pendente** (aguardando o pagamento do próximo incremento). Congela o valor.
-- **`CancelarInscricao`**: **escopo por dono** — recusa cancelar inscrição de outro associado (posse verificada no domínio, não só na URL); recusa recancelar.
+- **`InscreverAssociado`**: evento existente e **com inscrições abertas** (`Evento::inscricoesAbertas`); recusa **duplicidade** (inscrição ativa do mesmo associado); **vagas** esgotadas → **lista de espera**; taxa **gratuita confirma**, taxa paga fica **pendente**. Congela o valor (taxa de associado).
+- **`InscreverConvidado`**: idem para convidado (sem conta), com a **taxa de convidado**; **consentimento LGPD obrigatório** (dado pessoal coletado no formulário público). Registra o momento do consentimento.
+- **`GerarTokenConvite`** (gestão): gera/regenera um token de alta entropia (`cvt_` + 32 hex); regenerar **invalida** o link anterior.
+- **`CancelarInscricao`**: **escopo por dono** — recusa cancelar inscrição de outro associado (posse no domínio, não só na URL); recusa recancelar.
 
 ## Infraestrutura
-`PdoInscricaoRepository` (data-mapper). Migration **0008_inscricoes** (tabela `inscricoes`, `associado_id` já **anulável** para acomodar o convidado sem reconstruir a tabela; valor em centavos; `cancelado_em`). FKs para `eventos` e `associados` (SQLite com `foreign_keys` ligado).
+`PdoInscricaoRepository` (data-mapper). Migrations **0008_inscricoes** (tabela, `associado_id` anulável, valor em centavos, `cancelado_em`; FKs para `eventos`/`associados`, SQLite com `foreign_keys` ligado) e **0009_convidados** (`eventos.token_convite` com índice único parcial; colunas de convidado + `consentimento_em` em `inscricoes`).
 
 ## Apresentação
 - `PortalInscricaoController` (área `portal`): `/portal/eventos`, `POST /portal/eventos/{id}/inscrever`, `/portal/inscricoes`, `POST /portal/inscricoes/{id}/cancelar`. Usa **sempre** o associado do usuário logado.
-- `InscricaoGestaoController` (área interna, `inscricoes.ver`): `GET /gestao/eventos/{id}/inscricoes`.
-- Views: `inscricoes/portal_eventos`, `portal_minhas` (navegação de portal compartilhada em `_nav_portal`) e `gestao_lista`; link "Ver inscritos" na ficha do evento.
+- `ConviteController` (**público** por token): `GET /convite/{token}` (formulário) e `POST /convite/{token}` (inscreve → comprovante). Link inválido → página "Convite indisponível" (404).
+- `InscricaoGestaoController` (área interna, `inscricoes.ver`): `GET /gestao/eventos/{id}/inscricoes`; `POST /gestao/eventos/{id}/convite` gera o link (permissão `eventos.editar`).
+- Views: `inscricoes/portal_eventos`, `portal_minhas`, `gestao_lista` (coluna Tipo: Associado/Convidado) e `convite/{formulario,comprovante,indisponivel}`; seção "Link de convidados" na ficha do evento.
 
 > **Nota de padrão:** o dispatcher passa o array de *vars* da rota como 2º argumento da ação. Métodos de rota recebem `array $vars = []`; mensagens de erro de re-render vão por métodos privados (`renderEventos`/`renderMinhas`).
 
@@ -31,8 +37,7 @@ Segundo incremento da **Fase 2**: o **associado logado** se inscreve em eventos 
 Inscrição e cancelamento geram eventos de domínio auditados no **banco separado** (ex.: *"Inscrição no evento 'Torneio de Verão' foi realizada (situação: Pendente)."*), atribuídos ao associado. Acessos às telas também entram na trilha.
 
 ## Verificado
-Portal: inscrição por **POST real** (ficou **Pendente**, pois a taxa > 0), **"já inscrito"** barra a duplicidade, "minhas inscrições" com cancelar. Gestão: inscritos do evento ("1 de 32 vagas", Carlos, Pendente). Auditoria registrou a inscrição no banco separado, como Carlos. Testes: `InscricaoTest` (pendente/confirmada/lista de espera, duplicidade, prazo encerrado, cancelar próprio, recusa cancelar de outro e recancelar) — suíte total **65 testes**, PHPStan limpo, smoke OK.
+Portal: inscrição por **POST real** (Pendente, taxa > 0), **"já inscrito"** barra duplicidade, cancelar. Convidado: link gerado na gestão → página pública por token (anônimo) → formulário com LGPD → **comprovante** (Roberto Lima, R$ 80, Pendente); link inválido → "Convite indisponível" (404). Gestão: "2 de 32 vagas" com Carlos (Associado) e Roberto (Convidado). Auditoria registrou as duas inscrições no banco separado (a do convidado como **anônimo**). Testes: `InscricaoTest` + `ConviteTest` (token resolve/regenera-invalida, convidado com/sem consentimento, gratuito/pago, prazo, lista de espera) — suíte total **73 testes**, PHPStan limpo, smoke OK.
 
-## Próximos incrementos (Fase 2)
-1. **Inscrição de convidado por token** (página pública por token, sem conta; LGPD — doc 10 §4).
-2. **Pagamento online** da taxa (gateway — **decisão de provedor pendente**; sandbox primeiro, nunca chaves reais no seed). Ao confirmar o pagamento, a inscrição **pendente** vira **confirmada**.
+## Próximo incremento (Fase 2)
+**Pagamento online** da taxa (gateway — **decisão de provedor pendente**; sandbox primeiro, nunca chaves reais no seed). Ao confirmar o pagamento, a inscrição **pendente** vira **confirmada**.

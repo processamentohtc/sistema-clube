@@ -1,0 +1,33 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}Inscrição confirmada · {{ app_nome }}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1 style="margin-top:0;">Inscrição recebida ✓</h1>
+        <p>Obrigado! Sua inscrição no evento <strong>{{ evento.titulo }}</strong> foi registrada.</p>
+
+        {% if inscricao %}
+            <dl style="display:grid; grid-template-columns:auto 1fr; gap:.5rem 1.5rem; margin:1rem 0;">
+                <dt style="font-weight:600;">Convidado</dt>
+                <dd style="margin:0;">{{ inscricao.nomeConvidado|default('—') }}</dd>
+                <dt style="font-weight:600;">Quando</dt>
+                <dd style="margin:0;">{{ evento.inicioEm|date('d/m/Y H:i') }}</dd>
+                <dt style="font-weight:600;">Valor</dt>
+                <dd style="margin:0;">{{ inscricao.valor.formatado }}</dd>
+                <dt style="font-weight:600;">Situação</dt>
+                <dd style="margin:0;"><strong>{{ inscricao.situacao.rotulo }}</strong></dd>
+            </dl>
+
+            {% if inscricao.situacao.value == 'pendente' %}
+                <div style="padding:1rem; background:#eef4fb; border-radius:8px;">
+                    O pagamento online da taxa será habilitado aqui em breve. Guarde este comprovante.
+                </div>
+            {% elseif inscricao.situacao.value == 'lista_espera' %}
+                <div style="padding:1rem; background:#fff4e5; border-radius:8px;">
+                    As vagas se esgotaram — você entrou na <strong>lista de espera</strong> e será avisado se abrir vaga.
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -15,6 +15,17 @@ interface EventoRepository
     public function porId(int $id): ?Evento;
 
     /**
+     * Resolve um evento pelo token do link público de convite (ou null).
+     */
+    public function porToken(string $token): ?Evento;
+
+    /**
+     * Define (ou limpa, com null) o token do link de convite do evento. Fora do
+     * salvar() para que editar o evento nunca apague o link já compartilhado.
+     */
+    public function definirTokenConvite(int $eventoId, ?string $token): void;
+
+    /**
      * Todos os eventos não-excluídos (visão interna de gestão).
      *
      * @return list<Evento>

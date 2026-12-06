@@ -23,6 +23,7 @@ final class Evento
         private ?int $vagas = null,
         private SituacaoEvento $situacao = SituacaoEvento::Rascunho,
         private ?string $excluidoEm = null,
+        private ?string $tokenConvite = null,
     ) {
         $titulo = trim($titulo);
         if ($titulo === '') {
@@ -92,6 +93,15 @@ final class Evento
     public function excluidoEm(): ?string
     {
         return $this->excluidoEm;
+    }
+
+    /**
+     * Token do link público de convite (convidados), ou null se ainda não gerado.
+     * Gerenciado fora do fluxo de edição do evento (ver EventoRepository).
+     */
+    public function tokenConvite(): ?string
+    {
+        return $this->tokenConvite;
     }
 
     /**

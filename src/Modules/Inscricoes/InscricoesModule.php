@@ -7,6 +7,7 @@ namespace Clube\Modules\Inscricoes;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
+use Clube\Modules\Inscricoes\Presentation\ConviteController;
 use Clube\Modules\Inscricoes\Presentation\InscricaoGestaoController;
 use Clube\Modules\Inscricoes\Presentation\PortalInscricaoController;
 use Psr\Container\ContainerInterface;
@@ -36,7 +37,12 @@ final class InscricoesModule implements ModuleInterface
         $routes->get('/portal/inscricoes', [PortalInscricaoController::class, 'minhas'], ['area' => 'portal']);
         $routes->post('/portal/inscricoes/{id:\d+}/cancelar', [PortalInscricaoController::class, 'cancelarInscricao'], ['area' => 'portal']);
 
-        // Gestão interna: inscritos de um evento.
+        // Gestão interna: inscritos de um evento + gerar link de convite.
         $routes->get('/gestao/eventos/{id:\d+}/inscricoes', [InscricaoGestaoController::class, 'doEvento'], ['permission' => 'inscricoes.ver']);
+        $routes->post('/gestao/eventos/{id:\d+}/convite', [InscricaoGestaoController::class, 'gerarConvite'], ['permission' => 'eventos.editar']);
+
+        // Página PÚBLICA por token: inscrição de convidado (sem conta).
+        $routes->get('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'abrir'], ['public' => true]);
+        $routes->post('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'inscrever'], ['public' => true]);
     }
 }
