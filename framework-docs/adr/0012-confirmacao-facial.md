@@ -32,5 +32,5 @@ No celular da própria pessoa, a **chave de acesso (passkey)** já usa o rosto o
 - Avaliação jurídica e relatório de impacto (LGPD, art. 38).
 - Conferir a licença da biblioteca **e a do modelo treinado**: são licenças separadas, e há modelos que proíbem uso comercial.
 - Medir erros com pessoas reais do clube, inclusive idosos, e definir o limite de semelhança.
-- Câmera no navegador exige HTTPS (ver ADR 0013).
+- Câmera no navegador exige HTTPS (ver ADR 0013) e liberação no cabeçalho `Permissions-Policy`, hoje fechado.
 - Dependentes hoje não têm conta: será preciso identificá-los individualmente.

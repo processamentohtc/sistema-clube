@@ -24,4 +24,5 @@ A taxa de evento precisa ser paga online por associados e convidados (especifica
 2. `$caminhoRetorno` é relativo: o adaptador precisa completar com o endereço público do sistema.
 3. Incluir o caso na `GatewayFactory`. Credenciais **somente** em variáveis de ambiente, começando pelas de *sandbox*.
 4. Cadastrar `POST /pagamentos/aviso` como endereço de avisos no provedor.
-5. Atualizar a Política de Privacidade com o compartilhamento de dados com o provedor.
+5. Incluir o site do provedor em `destinos_de_formulario` (`config/seguranca.php`). Sem isso, o navegador bloqueia a ida do botão “Pagar” para a página dele.
+6. Atualizar a Política de Privacidade com o compartilhamento de dados com o provedor.

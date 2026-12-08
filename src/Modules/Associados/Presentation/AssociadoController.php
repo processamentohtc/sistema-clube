@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Associados\Presentation;
 
+use Clube\Kernel\Entrada\Aceito;
+use Clube\Kernel\Entrada\Entrada;
+use Clube\Kernel\Entrada\Leitor;
 use Clube\Modules\Associados\Application\AtualizacaoAssociado;
 use Clube\Modules\Associados\Application\CadastrarAssociado;
 use Clube\Modules\Associados\Application\EditarAssociado;
@@ -13,6 +16,10 @@ use Clube\Modules\Associados\Domain\Associado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\CategoriaRepository;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
+use Clube\Shared\Cpf;
+use Clube\Shared\Email;
+use Clube\Shared\NomeDePessoa;
+use Clube\Shared\Telefone;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -41,44 +48,22 @@ final class AssociadoController
 
     public function novo(ServerRequestInterface $request): string
     {
-        return $this->twig->render('associados/form.html.twig', [
-            'modo' => 'novo',
-            'acao' => '/associados',
-            'categorias' => $this->categorias->ativas(),
-            'situacoes' => $this->situacoes(),
-            'erro' => null,
-            'valores' => [],
-        ]);
+        return $this->formulario(null, []);
     }
 
     public function salvar(ServerRequestInterface $request): string|ResponseInterface
     {
-        /** @var array<string,mixed> $dados */
-        $dados = (array) $request->getParsedBody();
+        $entrada = Entrada::doFormulario($request);
 
         try {
-            $dto = new NovoAssociado(
-                nome: trim((string) ($dados['nome'] ?? '')),
-                cpf: (string) ($dados['cpf'] ?? ''),
-                email: ($dados['email'] ?? '') !== '' ? (string) $dados['email'] : null,
-                telefone: ($dados['telefone'] ?? '') !== '' ? (string) $dados['telefone'] : null,
-                categoriaId: ($dados['categoria_id'] ?? '') !== '' ? (int) $dados['categoria_id'] : null,
-                dependentes: $this->extrairDependentes($dados),
-                consentimentoLgpd: ($dados['consentimento'] ?? '') !== '',
-            );
-
-            $id = $this->cadastrar->executar($dto);
+            $id = $this->cadastrar->executar($entrada->ler(fn (Leitor $l): NovoAssociado => new NovoAssociado(
+                ...$this->campos($l),
+                consentimentoLgpd: $l->marcado('consentimento'),
+            )));
 
             return $this->redirecionar('/associados/' . $id);
         } catch (\DomainException | \InvalidArgumentException $e) {
-            return $this->twig->render('associados/form.html.twig', [
-                'modo' => 'novo',
-                'acao' => '/associados',
-                'categorias' => $this->categorias->ativas(),
-                'situacoes' => $this->situacoes(),
-                'erro' => $e->getMessage(),
-                'valores' => $dados,
-            ]);
+            return $this->formulario(null, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
     }
 
@@ -113,14 +98,7 @@ final class AssociadoController
             return $this->naoEncontrado();
         }
 
-        return $this->twig->render('associados/form.html.twig', [
-            'modo' => 'editar',
-            'acao' => '/associados/' . $id,
-            'categorias' => $this->categorias->ativas(),
-            'situacoes' => $this->situacoes(),
-            'erro' => null,
-            'valores' => $this->valoresDe($associado),
-        ]);
+        return $this->formulario($id, $this->valoresDe($associado));
     }
 
     /**
@@ -129,34 +107,25 @@ final class AssociadoController
     public function atualizar(ServerRequestInterface $request, array $vars): string|ResponseInterface
     {
         $id = (int) $vars['id'];
-        /** @var array<string,mixed> $dados */
-        $dados = (array) $request->getParsedBody();
+        if ($this->associados->porId($id) === null) {
+            return $this->naoEncontrado();
+        }
+        $entrada = Entrada::doFormulario($request);
 
         try {
-            $dto = new AtualizacaoAssociado(
-                nome: trim((string) ($dados['nome'] ?? '')),
-                cpf: (string) ($dados['cpf'] ?? ''),
-                email: ($dados['email'] ?? '') !== '' ? (string) $dados['email'] : null,
-                telefone: ($dados['telefone'] ?? '') !== '' ? (string) $dados['telefone'] : null,
-                categoriaId: ($dados['categoria_id'] ?? '') !== '' ? (int) $dados['categoria_id'] : null,
-                situacao: (string) ($dados['situacao'] ?? SituacaoAssociado::Ativo->value),
-                dependentes: $this->extrairDependentes($dados),
-            );
-
-            $this->editar->executar($id, $dto);
+            $this->editar->executar($id, $entrada->ler(fn (Leitor $l): AtualizacaoAssociado => new AtualizacaoAssociado(
+                ...$this->campos($l),
+                situacao: $l->opcao(
+                    'situacao',
+                    'Situação',
+                    array_column(SituacaoAssociado::cases(), 'value'),
+                    SituacaoAssociado::Ativo->value,
+                ),
+            )));
 
             return $this->redirecionar('/associados/' . $id);
-        } catch (\DomainException | \InvalidArgumentException | \ValueError $e) {
-            $dados['dependentes'] = $this->extrairDependentes($dados);
-
-            return $this->twig->render('associados/form.html.twig', [
-                'modo' => 'editar',
-                'acao' => '/associados/' . $id,
-                'categorias' => $this->categorias->ativas(),
-                'situacoes' => $this->situacoes(),
-                'erro' => $e->getMessage(),
-                'valores' => $dados,
-            ]);
+        } catch (\DomainException | \InvalidArgumentException $e) {
+            return $this->formulario($id, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
     }
 
@@ -280,30 +249,50 @@ final class AssociadoController
     }
 
     /**
-     * @param array<string,mixed> $dados
-     * @return list<array{nome:string, parentesco:?string, nascimento:?string}>
+     * Os campos comuns ao cadastro e à edição.
+     *
+     * @return array{nome:string, cpf:string, email:?string, telefone:?string, categoriaId:?int,
+     *               dependentes:list<array{nome:string, parentesco:?string}>}
      */
-    private function extrairDependentes(array $dados): array
+    private function campos(Leitor $l): array
     {
-        /** @var list<mixed> $nomes */
-        $nomes = (array) ($dados['dep_nome'] ?? []);
-        /** @var list<mixed> $parentescos */
-        $parentescos = (array) ($dados['dep_parentesco'] ?? []);
+        $categorias = array_map('strval', array_keys($this->mapaCategorias()));
+        $categoria = $l->opcaoOpcional('categoria_id', 'Categoria', $categorias);
 
-        $dependentes = [];
-        foreach ($nomes as $i => $nome) {
-            $nome = trim((string) $nome);
-            if ($nome === '') {
-                continue;
-            }
-            $parentesco = trim((string) ($parentescos[$i] ?? ''));
-            $dependentes[] = [
-                'nome' => $nome,
-                'parentesco' => $parentesco !== '' ? $parentesco : null,
-                'nascimento' => null,
-            ];
-        }
+        return [
+            'nome' => $l->texto('nome', 'Nome completo', NomeDePessoa::TAMANHO_MAXIMO, new Aceito(
+                static fn (string $v): NomeDePessoa => new NomeDePessoa($v)
+            )),
+            'cpf' => $l->texto('cpf', 'CPF', 20, new Aceito(static fn (string $v): Cpf => new Cpf($v))),
+            'email' => $l->textoOpcional('email', 'E-mail', 254, new Aceito(static fn (string $v): Email => new Email($v))),
+            'telefone' => $l->textoOpcional('telefone', 'Telefone', 30, new Aceito(
+                static fn (string $v): Telefone => new Telefone($v)
+            )),
+            'categoriaId' => $categoria !== null ? (int) $categoria : null,
+            'dependentes' => array_map(
+                static fn (array $d): array => [
+                    'nome' => $d['nome'],
+                    'parentesco' => $d['parentesco'] !== '' ? $d['parentesco'] : null,
+                ],
+                $l->linhas('dependentes', 'Dependentes', ['nome' => 'dep_nome', 'parentesco' => 'dep_parentesco'], 30),
+            ),
+        ];
+    }
 
-        return $dependentes;
+    /**
+     * @param array<string,mixed> $valores
+     * @param array<string,string> $erros
+     */
+    private function formulario(?int $id, array $valores, ?string $erro = null, array $erros = []): string
+    {
+        return $this->twig->render('associados/form.html.twig', [
+            'modo' => $id === null ? 'novo' : 'editar',
+            'acao' => '/associados' . ($id === null ? '' : '/' . $id),
+            'categorias' => $this->categorias->ativas(),
+            'situacoes' => $this->situacoes(),
+            'erro' => $erro,
+            'erros' => $erros,
+            'valores' => $valores,
+        ]);
     }
 }

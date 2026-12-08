@@ -6,6 +6,7 @@ namespace Clube\Kernel\Http\Middleware;
 
 use Clube\Kernel\Audit\AccessOccurred;
 use Clube\Kernel\Audit\AuditContext;
+use Clube\Kernel\Entrada\Texto;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\IpDoCliente;
 use Psr\Http\Message\ResponseInterface;
@@ -36,7 +37,7 @@ final class AuditAccess implements MiddlewareInterface
         $usuarioId = is_array($user) && isset($user['id']) ? (int) $user['id'] : null;
 
         $ip = $this->ipDoCliente->de($request);
-        $userAgent = $request->getHeaderLine('User-Agent') ?: 'desconhecido';
+        $userAgent = Texto::paraRegistro($request->getHeaderLine('User-Agent'), 400) ?: 'desconhecido';
 
         // Contexto para os eventos de domínio que ocorrerão ao processar a requisição.
         $this->contexto->definir((string) $nome, $usuarioId, $ip, $userAgent);
@@ -50,7 +51,7 @@ final class AuditAccess implements MiddlewareInterface
         } finally {
             $this->events->dispatch(new AccessOccurred(
                 metodo: $request->getMethod(),
-                caminho: $request->getUri()->getPath(),
+                caminho: Texto::paraRegistro($request->getUri()->getPath(), 400),
                 status: $status,
                 usuario: (string) $nome,
                 ip: $ip,

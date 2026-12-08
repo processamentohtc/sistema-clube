@@ -17,7 +17,7 @@ final class Cpf
     {
         $digitos = preg_replace('/\D/', '', $valor) ?? '';
         if (!self::ehValido($digitos)) {
-            throw new InvalidArgumentException('CPF inválido.');
+            throw new InvalidArgumentException('Confira o CPF: os números não conferem.');
         }
         $this->valor = $digitos;
     }

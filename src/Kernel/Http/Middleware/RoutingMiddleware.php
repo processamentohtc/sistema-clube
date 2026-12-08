@@ -25,10 +25,12 @@ final class RoutingMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        [$status, $route, $vars] = $this->router->match(
-            $request->getMethod(),
-            $request->getUri()->getPath(),
-        );
+        $caminho = $request->getUri()->getPath();
+        if (preg_match('/^[^\p{Cc}]*$/u', rawurldecode($caminho)) !== 1) {
+            return $this->plain(404, 'Página não encontrada.'); // não é texto válido
+        }
+
+        [$status, $route, $vars] = $this->router->match($request->getMethod(), $caminho);
 
         if ($status === Router::NOT_FOUND) {
             return $this->plain(404, 'Página não encontrada.');

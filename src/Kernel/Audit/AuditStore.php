@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Clube\Kernel\Audit;
 
 use Clube\Kernel\Events\DomainEvent;
-use PDO;
 use Throwable;
 
 /**

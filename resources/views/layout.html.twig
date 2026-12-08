@@ -6,7 +6,7 @@
     <title>{% block titulo %}{{ app_nome }}{% endblock %}</title>
     <style>
         /* Base acessível: fonte grande, bom contraste, foco visível (doc 14). */
-        :root { color-scheme: light dark; }
+        :root { color-scheme: light; } /* tema claro único por enquanto (ADR 0010) */
         * { box-sizing: border-box; }
         body {
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

@@ -29,7 +29,7 @@ Presentation/    controllers (web/api), rotas, permissões declaradas
 3. Adicione a classe em `config/app.php` na lista `modules`.
 4. Pronto — o núcleo carrega. Remover da lista desativa sem afetar nada.
 
-**Módulo de referência: `Pagamentos`.** É o mais recente e completo: domínio puro, porta e adaptadores, caso de uso com transação, eventos auditados, funcionamento com o módulo desligado e testes pela porta HTTP. Na dúvida, copie o jeito dele. Exceção: a leitura da requisição vai mudar na fase E2.
+**Módulo de referência: `Pagamentos`.** É o mais recente e completo: domínio puro, porta e adaptadores, caso de uso com transação, eventos auditados, funcionamento com o módulo desligado e testes pela porta HTTP. Na dúvida, copie o jeito dele. Para **formulário**, copie `EventoController` e `eventos/form.html.twig`.
 
 ## Regras que viraram teste
 Ficam em `tests/Arquitetura` e rodam com `composer test`. Se uma falhar, **corrija o código, não o teste**; a mensagem diz o que fazer.
@@ -38,13 +38,15 @@ Ficam em `tests/Arquitetura` e rodam com `composer test`. Se uma falhar, **corri
 |---|---|
 | Núcleo não cita módulos; domínio só conhece domínio e `src/Shared`; caso de uso não conhece banco, HTTP nem telas | `CamadasTest` |
 | Um módulo usa do outro **só o `Domain`**, e nunca em círculo | `CamadasTest` |
-| Ninguém novo lê a requisição direto nem usa SQL exclusivo do SQLite | `RegrasDeCodigoTest` (listas que só diminuem) |
+| Só `Entrada` lê a requisição | `RegrasDeCodigoTest` |
+| Nenhuma rota de escrita cai, revela avisos ou devolve código ativo diante de conteúdo malicioso | `EntradasHostisTest` (rota nova exige um exemplo válido) |
+| Nenhum SQL novo exclusivo do SQLite | `RegrasDeCodigoTest` (lista que só diminui) |
 | Sem `\|raw`, sem arquivos de terceiros nas telas, sem caminho de uma máquina | `RegrasDeCodigoTest` |
 | Rota interna exige permissão cadastrada no `Seeder` | `RotasTest` |
 | Toda tela abre sem erro e **nenhum `GET` altera dados** | `RotasTest`, que visita todas as rotas |
 | Desligar qualquer módulo não quebra os outros | `RotasTest` |
 
-Rota nova entra no percurso sozinha. Se tiver um parâmetro com nome inédito, acrescente um exemplo em `RotasTest::preencher()`.
+Rota nova entra no percurso sozinha. Se tiver um parâmetro com nome inédito, acrescente um exemplo em `SistemaCompletoTestCase::preencher()`.
 
 ## Rotas
 Declaradas no `register()` do módulo via `RouteCollector`:
@@ -57,6 +59,27 @@ $routes->get('/evento/{slug}', [EventoPublicoController::class, 'show'], ['publi
 - `['permission' => '<modulo>.<acao>']` ⇒ exige a permissão no RBAC central.
 - `['origem_externa' => true]` ⇒ dispensa a verificação de origem (CSRF). Só para rotas de máquina que conferem a autenticidade por outro meio ([ADR 0005](adr/0005-csrf-por-verificacao-de-origem.md)).
 - Alteração de dados **nunca** em rota `GET`: a proteção contra CSRF só age em métodos de escrita.
+
+## Ler dados de fora
+Toda entrada é hostil ([ADR 0006](adr/0006-entrada-hostil.md)). Um só jeito de ler:
+```php
+$entrada = Entrada::doFormulario($request);   // ou doEndereco($request), ou de($json)
+
+try {
+    $id = $this->cadastrar->executar($entrada->ler(static fn (Leitor $l): NovoEvento => new NovoEvento(
+        titulo: $l->texto('titulo', 'Título', 150),
+        vagas: $l->inteiroOpcional('vagas', 'Vagas', 0, 100000),
+        taxa: $l->textoOpcional('taxa', 'Taxa', 20, new Aceito(Dinheiro::deTexto(...))) ?? '',
+    )));
+} catch (\DomainException | \InvalidArgumentException $e) {
+    return $this->formulario($entrada->valores(), $e->getMessage(), $entrada->erros());
+}
+```
+- A regra de negócio mora no **objeto de valor**; `Aceito` a reaproveita no campo. O caso de uso confere de novo, porque também atende API, CLI e integrações.
+- Senha se lê com `segredo()`: não é alterada nem volta para a tela.
+- Não "limpe" o conteúdo: `<`, `'` e `"` são legítimos, e o Twig os neutraliza na saída.
+- Texto externo que vai para log ou auditoria passa por `Texto::paraRegistro()`.
+- Na tela, use `componentes/formulario.html.twig`: liga rótulo, campo e erro para leitores de tela.
 
 ## Datas e fuso
 - O fuso do clube vem de `APP_TIMEZONE` (padrão `America/Sao_Paulo`) e é aplicado na inicialização, qualquer que seja o do servidor.

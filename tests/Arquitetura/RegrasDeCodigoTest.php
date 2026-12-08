@@ -9,19 +9,17 @@ use PHPUnit\Framework\TestCase;
 /**
  * Regras que valem arquivo a arquivo (ADRs 0006, 0007, 0010 e 0011).
  *
- * As listas "PENDENTES" são catracas: só podem diminuir. Ao corrigir um arquivo,
+ * A lista "PENDENTES" é uma catraca: só pode diminuir. Ao corrigir um arquivo,
  * retire-o da lista. Nunca acrescente um.
  */
 final class RegrasDeCodigoTest extends TestCase
 {
-    /** Leem a requisição direto; a fase E2 cria o leitor único e zera a lista. */
-    private const array ENTRADA_DIRETA_PENDENTES = [
-        'src/Modules/Associados/Presentation/AssociadoController.php',
-        'src/Modules/Auditoria/Presentation/AuditoriaController.php',
-        'src/Modules/Eventos/Presentation/EventoController.php',
-        'src/Modules/Identidade/Presentation/LoginController.php',
-        'src/Modules/Inscricoes/Presentation/ConviteController.php',
-        'src/Modules/Pagamentos/Presentation/PagamentoSimuladoController.php',
+    /** Únicos que podem tocar a requisição crua ou as variáveis globais do PHP. */
+    private const array PODEM_LER_A_REQUISICAO = [
+        'src/Kernel/Auth/SessionAuth.php',
+        'src/Kernel/Entrada/Entrada.php',
+        'src/Kernel/Http/IpDoCliente.php',
+        'src/Kernel/Support/helpers.php',
     ];
 
     /** Usam recursos exclusivos do SQLite; a fase E3 zera a lista. */
@@ -42,15 +40,16 @@ final class RegrasDeCodigoTest extends TestCase
         'src/Modules/Pagamentos/Infrastructure/PdoPagamentoRepository.php',
     ];
 
-    public function testNinguemNovoLeARequisicaoDireto(): void
+    public function testSoALeituraUnicaTocaARequisicao(): void
     {
         self::assertSame(
-            self::ENTRADA_DIRETA_PENDENTES,
+            self::PODEM_LER_A_REQUISICAO,
             CodigoFonte::queContem(
-                '#getParsedBody|getQueryParams|getUploadedFiles|\$_(GET|POST|COOKIE|REQUEST|FILES|SERVER|SESSION|ENV)\b#',
-                CodigoFonte::arquivos('src/Modules', '.php'),
+                '#getParsedBody|getQueryParams|getUploadedFiles|getCookieParams|getServerParams|filter_input'
+                . '|php://input|\$_(GET|POST|COOKIE|REQUEST|FILES|SERVER|SESSION|ENV)\b#',
+                CodigoFonte::arquivos('src', '.php'),
             ),
-            'Toda entrada é hostil (ADR 0006). A lista de pendentes só pode diminuir.',
+            'Toda entrada é hostil (ADR 0006): leia com Entrada::doFormulario() ou Entrada::doEndereco().',
         );
     }
 

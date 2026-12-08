@@ -7,11 +7,12 @@ namespace Clube\Kernel\Container;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Events\EventDispatcher;
 use DI\ContainerBuilder;
+
+use function DI\get;
+
 use Psr\Container\ContainerInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
-
-use function DI\get;
 
 /**
  * Monta o container de injeção de dependência (PSR-11, via PHP-DI).

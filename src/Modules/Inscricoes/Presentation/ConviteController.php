@@ -4,11 +4,20 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Inscricoes\Presentation;
 
+use Clube\Kernel\Auth\LimiteDeTentativas;
+use Clube\Kernel\Config\Config;
+use Clube\Kernel\Entrada\Aceito;
+use Clube\Kernel\Entrada\Entrada;
+use Clube\Kernel\Entrada\Leitor;
+use Clube\Kernel\Http\IpDoCliente;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Inscricoes\Application\InscreverConvidado;
 use Clube\Modules\Inscricoes\Domain\DadosConvidado;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
+use Clube\Shared\Email;
+use Clube\Shared\NomeDePessoa;
+use Clube\Shared\Telefone;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -26,6 +35,9 @@ final class ConviteController
         private readonly EventoRepository $eventos,
         private readonly InscricaoRepository $inscricoes,
         private readonly InscreverConvidado $inscrever,
+        private readonly LimiteDeTentativas $limite,
+        private readonly IpDoCliente $ip,
+        private readonly Config $config,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -40,13 +52,7 @@ final class ConviteController
             return $this->indisponivel('Este link de convite é inválido ou foi desativado.');
         }
 
-        return $this->twig->render('convite/formulario.html.twig', [
-            'evento' => $evento,
-            'token' => (string) $vars['token'],
-            'aberto' => $evento->inscricoesAbertas(new \DateTimeImmutable('now')),
-            'erro' => null,
-            'valores' => [],
-        ]);
+        return $this->formulario($evento, $vars['token'], []);
     }
 
     /**
@@ -65,25 +71,35 @@ final class ConviteController
             return $this->indisponivel('Este evento não está disponível.');
         }
 
-        /** @var array<string,mixed> $dados */
-        $dados = (array) $request->getParsedBody();
+        $entrada = Entrada::doFormulario($request);
 
         try {
-            $convidado = new DadosConvidado(
-                nome: trim((string) ($dados['nome'] ?? '')),
-                email: ($dados['email'] ?? '') !== '' ? (string) $dados['email'] : null,
-                telefone: ($dados['telefone'] ?? '') !== '' ? (string) $dados['telefone'] : null,
-            );
-
-            $id = $this->inscrever->executar($eventoId, $convidado, ($dados['consentimento'] ?? '') !== '');
-        } catch (\DomainException $e) {
-            return $this->twig->render('convite/formulario.html.twig', [
-                'evento' => $evento,
-                'token' => $token,
-                'aberto' => $evento->inscricoesAbertas(new \DateTimeImmutable('now')),
-                'erro' => $e->getMessage(),
-                'valores' => $dados,
+            [$convidado, $consentimento] = $entrada->ler(static fn (Leitor $l): array => [
+                [
+                    $l->texto('nome', 'Nome completo', NomeDePessoa::TAMANHO_MAXIMO, new Aceito(
+                        static fn (string $v): NomeDePessoa => new NomeDePessoa($v)
+                    )),
+                    $l->textoOpcional('email', 'E-mail', 254, new Aceito(static fn (string $v): Email => new Email($v))),
+                    $l->textoOpcional('telefone', 'Telefone', 30, new Aceito(
+                        static fn (string $v): Telefone => new Telefone($v)
+                    )),
+                ],
+                $l->marcado('consentimento'),
             ]);
+
+            $espera = $this->limite->tentar(
+                'convite:' . $this->ip->de($request),
+                bin2hex(random_bytes(16)),
+                (int) $this->config->get('seguranca.inscricoes_publicas.limite', 30),
+                (int) $this->config->get('seguranca.inscricoes_publicas.janela_segundos', 3600),
+            );
+            if ($espera > 0) {
+                return $this->muitosEnvios($evento, $token, $entrada->valores(), $espera);
+            }
+
+            $id = $this->inscrever->executar($eventoId, DadosConvidado::informado(...$convidado), $consentimento);
+        } catch (\DomainException | \InvalidArgumentException $e) {
+            return $this->formulario($evento, $token, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
 
         // Endereço próprio do comprovante: pode ser guardado, e recarregar a
@@ -107,6 +123,45 @@ final class ConviteController
         return $this->twig->render('convite/comprovante.html.twig', [
             'inscricao' => $inscricao,
             'evento' => $this->eventos->porId($inscricao->eventoId()),
+        ]);
+    }
+
+    /**
+     * @param array<string,mixed> $valores
+     */
+    private function muitosEnvios(Evento $evento, string $token, array $valores, int $segundos): ResponseInterface
+    {
+        $resposta = $this->psr17->createResponse(429)
+            ->withHeader('Content-Type', 'text/html; charset=utf-8')
+            ->withHeader('Retry-After', (string) $segundos);
+        $resposta->getBody()->write($this->formulario(
+            $evento,
+            $token,
+            $valores,
+            'Recebemos muitas inscrições deste endereço em pouco tempo. Aguarde alguns minutos ou procure a secretaria.',
+        ));
+
+        return $resposta;
+    }
+
+    /**
+     * @param array<string,mixed> $valores
+     * @param array<string,string> $erros
+     */
+    private function formulario(
+        Evento $evento,
+        string $token,
+        array $valores,
+        ?string $erro = null,
+        array $erros = [],
+    ): string {
+        return $this->twig->render('convite/formulario.html.twig', [
+            'evento' => $evento,
+            'token' => $token,
+            'aberto' => $evento->inscricoesAbertas(new \DateTimeImmutable('now')),
+            'erro' => $erro,
+            'erros' => $erros,
+            'valores' => $valores,
         ]);
     }
 

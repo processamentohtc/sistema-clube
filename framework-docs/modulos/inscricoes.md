@@ -18,7 +18,7 @@ Inscrições em eventos pelo **associado logado** (portal) e pelo **convidado po
 
 ## Aplicação (regras de negócio)
 - **`InscreverAssociado`**: evento existente e **com inscrições abertas** (`Evento::inscricoesAbertas`); recusa **duplicidade** (inscrição ativa do mesmo associado); **vagas** esgotadas → **lista de espera**; taxa **gratuita confirma**, taxa paga fica **pendente**. Congela o valor (taxa de associado).
-- **`InscreverConvidado`**: idem para convidado (sem conta), com a **taxa de convidado**; **consentimento LGPD obrigatório** (dado pessoal coletado no formulário público). Registra o momento do consentimento.
+- **`InscreverConvidado`**: idem para convidado (sem conta), com a **taxa de convidado**; **consentimento LGPD obrigatório** (dado pessoal coletado no formulário público). Registra o momento do consentimento. Há um limite de inscrições por endereço de internet (`config/seguranca.php`).
 - **`GerarTokenConvite`** (gestão): gera/regenera um token de alta entropia (`cvt_` + 32 hex); regenerar **invalida** o link anterior.
 - **`CancelarInscricao`**: **escopo por dono** — recusa cancelar inscrição de outro associado (posse no domínio, não só na URL); recusa recancelar.
 

@@ -11,6 +11,9 @@ use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\Dependente;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
 use Clube\Shared\Cpf;
+use Clube\Shared\Email;
+use Clube\Shared\NomeDePessoa;
+use Clube\Shared\Telefone;
 
 /**
  * Caso de uso: cadastrar um associado. Valida, persiste e anuncia o fato.
@@ -37,10 +40,10 @@ final class CadastrarAssociado
 
         $associado = new Associado(
             id: null,
-            nome: $dados->nome,
+            nome: (new NomeDePessoa($dados->nome))->valor(),
             cpf: $cpf,
-            email: $dados->email,
-            telefone: $dados->telefone,
+            email: Email::opcional($dados->email)?->valor(),
+            telefone: Telefone::opcional($dados->telefone)?->valor(),
             categoriaId: $dados->categoriaId,
             situacao: SituacaoAssociado::Ativo,
             consentimentoEm: (new \DateTimeImmutable('now'))->format(DATE_ATOM),

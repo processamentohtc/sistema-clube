@@ -44,12 +44,19 @@ final class EntradaEvento
 
     private static function interpretarData(string $valor): \DateTimeImmutable
     {
-        // Aceita tanto "Y-m-d H:i" quanto o formato do campo datetime-local ("Y-m-dTH:i").
-        $normalizado = str_replace('T', ' ', $valor);
-        try {
-            return new \DateTimeImmutable($normalizado);
-        } catch (\Exception) {
-            throw new \InvalidArgumentException('Informe uma data e hora válidas.');
+        // Aceita "Y-m-d H:i" e o formato do campo datetime-local ("Y-m-dTH:i"). Nada de
+        // texto livre: o PHP entenderia "tomorrow", e transformaria 31/02 em 03/03.
+        if (preg_match('/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2})?$/', $valor, $m) === 1) {
+            $data = \DateTimeImmutable::createFromFormat('!Y-m-d H:i', $m[1] . ' ' . $m[2]);
+            if (
+                $data !== false
+                && $data->format('Y-m-d H:i') === $m[1] . ' ' . $m[2]
+                && $data->format('Y') >= '2000' && $data->format('Y') <= '2100'
+            ) {
+                return $data;
+            }
         }
+
+        throw new \InvalidArgumentException('Informe uma data e hora válidas.');
     }
 }

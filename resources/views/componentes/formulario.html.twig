@@ -1,0 +1,22 @@
+{# Componentes de formulário: rótulo, campo e erro sempre ligados entre si (leitor de tela). #}
+
+{% macro campo(nome, rotulo, valores, erros, atributos = {}) %}
+    <p>
+        <label for="{{ nome }}">{{ rotulo }}</label><br>
+        <input id="{{ nome }}" name="{{ nome }}" value="{{ valores[nome]|default('') }}"
+               {% for atributo, valor in atributos %}{% if valor is same as(true) %}{{ atributo }} {% else %}{{ atributo }}="{{ valor }}" {% endif %}{% endfor %}
+               {{ _self.atributos_de_erro(nome, erros) }}
+               style="width:100%; padding:.6rem; font-size:1rem;">
+        {{ _self.erro(nome, erros) }}
+    </p>
+{% endmacro %}
+
+{% macro atributos_de_erro(nome, erros) %}
+    {% if erros[nome] is defined %}aria-invalid="true" aria-describedby="{{ nome }}-erro"{% endif %}
+{% endmacro %}
+
+{% macro erro(nome, erros) %}
+    {% if erros[nome] is defined %}
+        <span id="{{ nome }}-erro" style="display:block; margin-top:.25rem; color:#b00020; font-weight:600;">{{ erros[nome] }}</span>
+    {% endif %}
+{% endmacro %}

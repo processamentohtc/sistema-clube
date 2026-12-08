@@ -1,4 +1,5 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/formulario.html.twig" as f %}
 
 {% set edicao = modo == 'editar' %}
 {% set titulo_pagina = edicao ? 'Editar associado' : 'Novo associado' %}
@@ -16,34 +17,20 @@
         {% endif %}
 
         <form method="post" action="{{ acao }}">
-            <p>
-                <label for="nome">Nome completo *</label><br>
-                <input id="nome" name="nome" required value="{{ valores.nome|default('') }}"
-                       style="width:100%; padding:.6rem; font-size:1rem;">
-            </p>
-            <p>
-                <label for="cpf">CPF *</label><br>
-                <input id="cpf" name="cpf" required value="{{ valores.cpf|default('') }}"
-                       placeholder="000.000.000-00" style="width:100%; padding:.6rem; font-size:1rem;">
-            </p>
-            <p>
-                <label for="email">E-mail</label><br>
-                <input id="email" name="email" type="email" value="{{ valores.email|default('') }}"
-                       style="width:100%; padding:.6rem; font-size:1rem;">
-            </p>
-            <p>
-                <label for="telefone">Telefone</label><br>
-                <input id="telefone" name="telefone" value="{{ valores.telefone|default('') }}"
-                       style="width:100%; padding:.6rem; font-size:1rem;">
-            </p>
+            {{ f.campo('nome', 'Nome completo *', valores, erros, {required: true, maxlength: 120, autocomplete: 'off'}) }}
+            {{ f.campo('cpf', 'CPF *', valores, erros, {required: true, maxlength: 20, inputmode: 'numeric', placeholder: '000.000.000-00'}) }}
+            {{ f.campo('email', 'E-mail', valores, erros, {type: 'email', maxlength: 254}) }}
+            {{ f.campo('telefone', 'Telefone', valores, erros, {type: 'tel', maxlength: 30, placeholder: '(00) 00000-0000'}) }}
             <p>
                 <label for="categoria_id">Categoria</label><br>
-                <select id="categoria_id" name="categoria_id" style="width:100%; padding:.6rem; font-size:1rem;">
+                <select id="categoria_id" name="categoria_id" style="width:100%; padding:.6rem; font-size:1rem;"
+                        {{ f.atributos_de_erro('categoria_id', erros) }}>
                     <option value="">— selecione —</option>
                     {% for c in categorias %}
                         <option value="{{ c.id }}" {{ valores.categoria_id|default('') == c.id ? 'selected' : '' }}>{{ c.nome }}</option>
                     {% endfor %}
                 </select>
+                {{ f.erro('categoria_id', erros) }}
             </p>
 
             {% if edicao %}
@@ -59,19 +46,20 @@
 
             <fieldset style="border:1px solid #e2e5ea; border-radius:8px; padding:1rem;">
                 <legend>Dependentes (opcional)</legend>
+                {{ f.erro('dependentes', erros) }}
                 {% for d in valores.dependentes|default([]) %}
                     <div style="display:flex; gap:.75rem; margin-bottom:.5rem;">
-                        <input name="dep_nome[]" value="{{ d.nome }}" placeholder="Nome do dependente"
+                        <input name="dep_nome[]" maxlength="120" aria-label="Nome do dependente" value="{{ d.nome }}" placeholder="Nome do dependente"
                                style="flex:2; padding:.5rem;">
-                        <input name="dep_parentesco[]" value="{{ d.parentesco|default('') }}" placeholder="Parentesco"
+                        <input name="dep_parentesco[]" maxlength="120" aria-label="Parentesco" value="{{ d.parentesco|default('') }}" placeholder="Parentesco"
                                style="flex:1; padding:.5rem;">
                     </div>
                 {% endfor %}
                 {% for i in 1..3 %}
                     <div style="display:flex; gap:.75rem; margin-bottom:.5rem;">
-                        <input name="dep_nome[]" placeholder="Nome do dependente"
+                        <input name="dep_nome[]" maxlength="120" aria-label="Nome do dependente" placeholder="Nome do dependente"
                                style="flex:2; padding:.5rem;">
-                        <input name="dep_parentesco[]" placeholder="Parentesco"
+                        <input name="dep_parentesco[]" maxlength="120" aria-label="Parentesco" placeholder="Parentesco"
                                style="flex:1; padding:.5rem;">
                     </div>
                 {% endfor %}

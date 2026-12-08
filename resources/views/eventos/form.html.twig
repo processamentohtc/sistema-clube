@@ -1,4 +1,5 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/formulario.html.twig" as f %}
 
 {% set edicao = modo == 'editar' %}
 {% set titulo_pagina = edicao ? 'Editar evento' : 'Novo evento' %}
@@ -16,54 +17,22 @@
         {% endif %}
 
         <form method="post" action="{{ acao }}">
-            <p>
-                <label for="titulo">Título *</label><br>
-                <input id="titulo" name="titulo" required value="{{ valores.titulo|default('') }}"
-                       style="width:100%; padding:.6rem; font-size:1rem;">
-            </p>
+            {{ f.campo('titulo', 'Título *', valores, erros, {required: true, maxlength: 150}) }}
             <p>
                 <label for="descricao">Descrição</label><br>
-                <textarea id="descricao" name="descricao" rows="3"
+                <textarea id="descricao" name="descricao" rows="3" maxlength="5000" {{ f.atributos_de_erro('descricao', erros) }}
                           style="width:100%; padding:.6rem; font-size:1rem;">{{ valores.descricao|default('') }}</textarea>
+                {{ f.erro('descricao', erros) }}
             </p>
-            <p>
-                <label for="local">Local</label><br>
-                <input id="local" name="local" value="{{ valores.local|default('') }}"
-                       style="width:100%; padding:.6rem; font-size:1rem;">
-            </p>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-                <p style="flex:1; min-width:220px;">
-                    <label for="inicio_em">Início *</label><br>
-                    <input id="inicio_em" name="inicio_em" type="datetime-local" required
-                           value="{{ valores.inicio_em|default('') }}"
-                           style="width:100%; padding:.6rem; font-size:1rem;">
-                </p>
-                <p style="flex:1; min-width:220px;">
-                    <label for="inscricoes_ate">Inscrições até</label><br>
-                    <input id="inscricoes_ate" name="inscricoes_ate" type="datetime-local"
-                           value="{{ valores.inscricoes_ate|default('') }}"
-                           style="width:100%; padding:.6rem; font-size:1rem;">
-                </p>
+            {{ f.campo('local', 'Local', valores, erros, {maxlength: 150}) }}
+            <div style="display:flex; gap:0 1rem; flex-wrap:wrap;">
+                <div style="flex:1; min-width:220px;">{{ f.campo('inicio_em', 'Início *', valores, erros, {type: 'datetime-local', required: true}) }}</div>
+                <div style="flex:1; min-width:220px;">{{ f.campo('inscricoes_ate', 'Inscrições até', valores, erros, {type: 'datetime-local'}) }}</div>
             </div>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-                <p style="flex:1; min-width:160px;">
-                    <label for="vagas">Vagas</label><br>
-                    <input id="vagas" name="vagas" type="number" min="0" inputmode="numeric"
-                           value="{{ valores.vagas|default('') }}" placeholder="sem limite"
-                           style="width:100%; padding:.6rem; font-size:1rem;">
-                </p>
-                <p style="flex:1; min-width:160px;">
-                    <label for="taxa_associado">Taxa associado (R$)</label><br>
-                    <input id="taxa_associado" name="taxa_associado" inputmode="decimal"
-                           value="{{ valores.taxa_associado|default('') }}" placeholder="0,00"
-                           style="width:100%; padding:.6rem; font-size:1rem;">
-                </p>
-                <p style="flex:1; min-width:160px;">
-                    <label for="taxa_convidado">Taxa convidado (R$)</label><br>
-                    <input id="taxa_convidado" name="taxa_convidado" inputmode="decimal"
-                           value="{{ valores.taxa_convidado|default('') }}" placeholder="0,00"
-                           style="width:100%; padding:.6rem; font-size:1rem;">
-                </p>
+            <div style="display:flex; gap:0 1rem; flex-wrap:wrap;">
+                <div style="flex:1; min-width:160px;">{{ f.campo('vagas', 'Vagas', valores, erros, {type: 'number', min: 0, max: 100000, inputmode: 'numeric', placeholder: 'sem limite'}) }}</div>
+                <div style="flex:1; min-width:160px;">{{ f.campo('taxa_associado', 'Taxa associado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}</div>
+                <div style="flex:1; min-width:160px;">{{ f.campo('taxa_convidado', 'Taxa convidado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}</div>
             </div>
             <p>
                 <label for="situacao">Situação</label><br>

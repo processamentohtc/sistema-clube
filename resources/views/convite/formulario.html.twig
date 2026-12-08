@@ -1,4 +1,5 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/formulario.html.twig" as f %}
 
 {% block titulo %}Inscrição · {{ evento.titulo }} · {{ app_nome }}{% endblock %}
 
@@ -23,21 +24,9 @@
 
             <p style="color:#5a5f6a;">Preencha seus dados para se inscrever como convidado.</p>
             <form method="post" action="/convite/{{ token }}">
-                <p>
-                    <label for="nome">Nome completo *</label><br>
-                    <input id="nome" name="nome" required value="{{ valores.nome|default('') }}"
-                           style="width:100%; padding:.6rem; font-size:1rem;">
-                </p>
-                <p>
-                    <label for="email">E-mail</label><br>
-                    <input id="email" name="email" type="email" value="{{ valores.email|default('') }}"
-                           style="width:100%; padding:.6rem; font-size:1rem;">
-                </p>
-                <p>
-                    <label for="telefone">Telefone</label><br>
-                    <input id="telefone" name="telefone" value="{{ valores.telefone|default('') }}"
-                           style="width:100%; padding:.6rem; font-size:1rem;">
-                </p>
+                {{ f.campo('nome', 'Nome completo *', valores, erros, {required: true, maxlength: 120, autocomplete: 'name'}) }}
+                {{ f.campo('email', 'E-mail', valores, erros, {type: 'email', maxlength: 254, autocomplete: 'email'}) }}
+                {{ f.campo('telefone', 'Telefone', valores, erros, {type: 'tel', maxlength: 30, autocomplete: 'tel', placeholder: '(00) 00000-0000'}) }}
                 <p style="margin-top:1rem;">
                     <label style="display:flex; gap:.6rem; align-items:flex-start;">
                         <input type="checkbox" name="consentimento" value="1" required

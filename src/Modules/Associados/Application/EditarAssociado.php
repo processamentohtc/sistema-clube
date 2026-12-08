@@ -11,6 +11,9 @@ use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\Dependente;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
 use Clube\Shared\Cpf;
+use Clube\Shared\Email;
+use Clube\Shared\NomeDePessoa;
+use Clube\Shared\Telefone;
 
 /**
  * Caso de uso: editar um associado existente. Valida, persiste e anuncia o fato.
@@ -38,12 +41,13 @@ final class EditarAssociado
 
         $associado = new Associado(
             id: $id,
-            nome: $dados->nome,
+            nome: (new NomeDePessoa($dados->nome))->valor(),
             cpf: $cpf,
-            email: $dados->email,
-            telefone: $dados->telefone,
+            email: Email::opcional($dados->email)?->valor(),
+            telefone: Telefone::opcional($dados->telefone)?->valor(),
             categoriaId: $dados->categoriaId,
-            situacao: SituacaoAssociado::from($dados->situacao),
+            situacao: SituacaoAssociado::tryFrom($dados->situacao)
+                ?? throw new \DomainException('Situação de associado inválida.'),
             // Consentimento LGPD é preservado na edição (não se re-consente ao editar).
             consentimentoEm: $existente->consentimentoEm(),
         );

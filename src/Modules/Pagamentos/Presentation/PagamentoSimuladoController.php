@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Pagamentos\Presentation;
 
+use Clube\Kernel\Entrada\Entrada;
+use Clube\Kernel\Entrada\EntradaInvalida;
+use Clube\Kernel\Entrada\Leitor;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Pagamentos\Application\ProcessarAviso;
 use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
@@ -57,10 +60,14 @@ final class PagamentoSimuladoController
             return $this->psr17->createResponse(404);
         }
 
-        $dados = (array) $request->getParsedBody();
+        try {
+            $resultado = Entrada::doFormulario($request)->ler(static fn (Leitor $l): string => $l->texto('resultado', 'Resultado', 20));
+        } catch (EntradaInvalida) {
+            return $this->psr17->createResponse(400);
+        }
         $aviso = $this->gateway->montarAviso(
             $pagamento->referencia,
-            ($dados['resultado'] ?? '') === 'aprovado',
+            $resultado === 'aprovado',
             $pagamento->valor->centavos(),
         );
         $this->processar->executar($aviso['corpo'], $aviso['cabecalhos']);

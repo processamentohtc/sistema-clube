@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Auditoria\Presentation;
 
+use Clube\Kernel\Entrada\Entrada;
+use Clube\Kernel\Entrada\EntradaInvalida;
+use Clube\Kernel\Entrada\Leitor;
 use Clube\Modules\Auditoria\Infrastructure\ConsultaAuditoria;
 use Psr\Http\Message\ServerRequestInterface;
 use Twig\Environment;
@@ -23,17 +26,21 @@ final class AuditoriaController
 
     public function index(ServerRequestInterface $request): string
     {
-        /** @var array<string,mixed> $q */
-        $q = $request->getQueryParams();
-        $filtros = [
-            'usuario' => trim((string) ($q['usuario'] ?? '')),
-            'modulo' => trim((string) ($q['modulo'] ?? '')),
-            'tipo' => trim((string) ($q['tipo'] ?? '')),
-        ];
+        $modulos = $this->consulta->modulos();
+
+        try {
+            $filtros = Entrada::doEndereco($request)->ler(static fn (Leitor $l): array => [
+                'usuario' => $l->textoOpcional('usuario', 'Usuário', 120) ?? '',
+                'modulo' => $l->opcaoOpcional('modulo', 'Módulo', $modulos) ?? '',
+                'tipo' => $l->opcaoOpcional('tipo', 'Tipo', ['acesso', 'dominio']) ?? '',
+            ]);
+        } catch (EntradaInvalida) {
+            $filtros = ['usuario' => '', 'modulo' => '', 'tipo' => ''];
+        }
 
         return $this->twig->render('auditoria/lista.html.twig', [
             'registros' => $this->consulta->recentes($filtros),
-            'modulos' => $this->consulta->modulos(),
+            'modulos' => $modulos,
             'filtros' => $filtros,
         ]);
     }

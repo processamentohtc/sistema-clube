@@ -8,7 +8,6 @@ use Clube\Kernel\Auth\TokenAuth;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Database\Migrator;
-use PDO;
 use PHPUnit\Framework\TestCase;
 
 final class TokenAuthTest extends TestCase

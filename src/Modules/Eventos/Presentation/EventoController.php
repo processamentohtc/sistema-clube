@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Eventos\Presentation;
 
+use Clube\Kernel\Entrada\Aceito;
+use Clube\Kernel\Entrada\Entrada;
+use Clube\Kernel\Entrada\Leitor;
 use Clube\Modules\Eventos\Application\AtualizacaoEvento;
 use Clube\Modules\Eventos\Application\CadastrarEvento;
 use Clube\Modules\Eventos\Application\EditarEvento;
+use Clube\Modules\Eventos\Application\EntradaEvento;
 use Clube\Modules\Eventos\Application\ExcluirEvento;
 use Clube\Modules\Eventos\Application\NovoEvento;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
+use Clube\Shared\Dinheiro;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -41,32 +46,21 @@ final class EventoController
 
     public function novo(ServerRequestInterface $request): string
     {
-        return $this->twig->render('eventos/form.html.twig', [
-            'modo' => 'novo',
-            'acao' => '/gestao/eventos',
-            'situacoes' => $this->situacoes(),
-            'erro' => null,
-            'valores' => [],
-        ]);
+        return $this->formulario(null, []);
     }
 
     public function salvar(ServerRequestInterface $request): string|ResponseInterface
     {
-        /** @var array<string,mixed> $dados */
-        $dados = (array) $request->getParsedBody();
+        $entrada = Entrada::doFormulario($request);
 
         try {
-            $id = $this->cadastrar->executar($this->novoDto($dados));
+            $id = $this->cadastrar->executar($entrada->ler(static fn (Leitor $l): NovoEvento => new NovoEvento(
+                ...self::campos($l)
+            )));
 
             return $this->redirecionar('/gestao/eventos/' . $id);
-        } catch (\DomainException | \InvalidArgumentException | \ValueError $e) {
-            return $this->twig->render('eventos/form.html.twig', [
-                'modo' => 'novo',
-                'acao' => '/gestao/eventos',
-                'situacoes' => $this->situacoes(),
-                'erro' => $e->getMessage(),
-                'valores' => $dados,
-            ]);
+        } catch (\DomainException | \InvalidArgumentException $e) {
+            return $this->formulario(null, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
     }
 
@@ -94,13 +88,7 @@ final class EventoController
             return $this->naoEncontrado();
         }
 
-        return $this->twig->render('eventos/form.html.twig', [
-            'modo' => 'editar',
-            'acao' => '/gestao/eventos/' . $id,
-            'situacoes' => $this->situacoes(),
-            'erro' => null,
-            'valores' => $this->valoresDe($evento),
-        ]);
+        return $this->formulario($id, $this->valoresDe($evento));
     }
 
     /**
@@ -109,33 +97,19 @@ final class EventoController
     public function atualizar(ServerRequestInterface $request, array $vars): string|ResponseInterface
     {
         $id = (int) $vars['id'];
-        /** @var array<string,mixed> $dados */
-        $dados = (array) $request->getParsedBody();
+        if ($this->eventos->porId($id) === null) {
+            return $this->naoEncontrado();
+        }
+        $entrada = Entrada::doFormulario($request);
 
         try {
-            $dto = new AtualizacaoEvento(
-                titulo: trim((string) ($dados['titulo'] ?? '')),
-                inicioEm: (string) ($dados['inicio_em'] ?? ''),
-                taxaAssociado: (string) ($dados['taxa_associado'] ?? ''),
-                taxaConvidado: (string) ($dados['taxa_convidado'] ?? ''),
-                descricao: (string) ($dados['descricao'] ?? ''),
-                local: (string) ($dados['local'] ?? ''),
-                inscricoesAte: (string) ($dados['inscricoes_ate'] ?? ''),
-                vagas: $this->vagas($dados),
-                situacao: (string) ($dados['situacao'] ?? SituacaoEvento::Rascunho->value),
-            );
-
-            $this->editar->executar($id, $dto);
+            $this->editar->executar($id, $entrada->ler(static fn (Leitor $l): AtualizacaoEvento => new AtualizacaoEvento(
+                ...self::campos($l)
+            )));
 
             return $this->redirecionar('/gestao/eventos/' . $id);
-        } catch (\DomainException | \InvalidArgumentException | \ValueError $e) {
-            return $this->twig->render('eventos/form.html.twig', [
-                'modo' => 'editar',
-                'acao' => '/gestao/eventos/' . $id,
-                'situacoes' => $this->situacoes(),
-                'erro' => $e->getMessage(),
-                'valores' => $dados,
-            ]);
+        } catch (\DomainException | \InvalidArgumentException $e) {
+            return $this->formulario($id, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
     }
 
@@ -154,31 +128,48 @@ final class EventoController
     }
 
     /**
-     * @param array<string,mixed> $dados
+     * Os campos do formulário, iguais ao criar e ao editar.
+     *
+     * @return array{titulo:string, inicioEm:string, taxaAssociado:string, taxaConvidado:string, descricao:?string,
+     *               local:?string, inscricoesAte:?string, vagas:?int, situacao:string}
      */
-    private function novoDto(array $dados): NovoEvento
+    private static function campos(Leitor $l): array
     {
-        return new NovoEvento(
-            titulo: trim((string) ($dados['titulo'] ?? '')),
-            inicioEm: (string) ($dados['inicio_em'] ?? ''),
-            taxaAssociado: (string) ($dados['taxa_associado'] ?? ''),
-            taxaConvidado: (string) ($dados['taxa_convidado'] ?? ''),
-            descricao: (string) ($dados['descricao'] ?? ''),
-            local: (string) ($dados['local'] ?? ''),
-            inscricoesAte: (string) ($dados['inscricoes_ate'] ?? ''),
-            vagas: $this->vagas($dados),
-            situacao: (string) ($dados['situacao'] ?? SituacaoEvento::Rascunho->value),
-        );
+        $data = new Aceito(EntradaEvento::dataObrigatoria(...));
+        $valor = new Aceito(Dinheiro::deTexto(...));
+
+        return [
+            'titulo' => $l->texto('titulo', 'Título', 150),
+            'inicioEm' => $l->texto('inicio_em', 'Início', 20, $data),
+            'taxaAssociado' => $l->textoOpcional('taxa_associado', 'Taxa associado', 20, $valor) ?? '',
+            'taxaConvidado' => $l->textoOpcional('taxa_convidado', 'Taxa convidado', 20, $valor) ?? '',
+            'descricao' => $l->textoLongoOpcional('descricao', 'Descrição', 5000),
+            'local' => $l->textoOpcional('local', 'Local', 150),
+            'inscricoesAte' => $l->textoOpcional('inscricoes_ate', 'Inscrições até', 20, $data),
+            'vagas' => $l->inteiroOpcional('vagas', 'Vagas', 0, 100000),
+            'situacao' => $l->opcao(
+                'situacao',
+                'Situação',
+                array_column(SituacaoEvento::cases(), 'value'),
+                SituacaoEvento::Rascunho->value,
+            ),
+        ];
     }
 
     /**
-     * @param array<string,mixed> $dados
+     * @param array<string,mixed> $valores
+     * @param array<string,string> $erros
      */
-    private function vagas(array $dados): ?int
+    private function formulario(?int $id, array $valores, ?string $erro = null, array $erros = []): string
     {
-        $bruto = trim((string) ($dados['vagas'] ?? ''));
-
-        return $bruto === '' ? null : (int) $bruto;
+        return $this->twig->render('eventos/form.html.twig', [
+            'modo' => $id === null ? 'novo' : 'editar',
+            'acao' => '/gestao/eventos' . ($id === null ? '' : '/' . $id),
+            'situacoes' => $this->situacoes(),
+            'erro' => $erro,
+            'erros' => $erros,
+            'valores' => $valores,
+        ]);
     }
 
     /**

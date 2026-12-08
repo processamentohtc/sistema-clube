@@ -82,6 +82,18 @@ final class HttpKernelTest extends TestCase
         self::assertSame(200, $this->kernel->handle($daqui)->getStatusCode());
     }
 
+    public function testTodaRespostaLevaOsCabecalhosDeSeguranca(): void
+    {
+        foreach (['/', '/nao-existe', '/associados'] as $caminho) {
+            $resposta = $this->kernel->handle(new ServerRequest('GET', $caminho));
+
+            self::assertStringContainsString("frame-ancestors 'none'", $resposta->getHeaderLine('Content-Security-Policy'));
+            self::assertSame('nosniff', $resposta->getHeaderLine('X-Content-Type-Options'));
+            self::assertSame('same-origin', $resposta->getHeaderLine('Referrer-Policy'));
+            self::assertSame('no-store', $resposta->getHeaderLine('Cache-Control'));
+        }
+    }
+
     public function testApiSemTokenRetorna401EmJson(): void
     {
         $resposta = $this->kernel->handle(new ServerRequest('GET', '/api/v1/associados'));

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Clube\Modules\Identidade\Presentation;
 
 use Clube\Kernel\Auth\SessionAuth;
+use Clube\Kernel\Entrada\Entrada;
+use Clube\Kernel\Entrada\EntradaInvalida;
+use Clube\Kernel\Entrada\Leitor;
 use Clube\Modules\Identidade\Application\Entrar;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
@@ -33,11 +36,14 @@ final class LoginController
 
     public function entrar(ServerRequestInterface $request): string|ResponseInterface
     {
-        /** @var array<string,mixed> $dados */
-        $dados = (array) $request->getParsedBody();
-        // Entrada hostil (ADR 0006): o campo pode vir como lista.
-        $email = is_string($dados['email'] ?? null) ? trim($dados['email']) : '';
-        $senha = is_string($dados['senha'] ?? null) ? $dados['senha'] : '';
+        try {
+            [$email, $senha] = Entrada::doFormulario($request)->ler(static fn (Leitor $l): array => [
+                $l->texto('email', 'E-mail', 254),
+                $l->segredo('senha', 'Senha'),
+            ]);
+        } catch (EntradaInvalida) {
+            [$email, $senha] = ['', '']; // a resposta é a mesma de dados incorretos
+        }
 
         $resultado = $this->entrar->executar($email, $senha);
         if ($resultado->aceita) {

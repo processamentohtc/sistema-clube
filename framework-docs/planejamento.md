@@ -8,8 +8,8 @@
 |---|---|---|
 | **E0** | Auditar acessos negados e limitar tentativas de login | ✅ concluída em 08/12/2026 |
 | **E1** | Independência de máquina e travas automáticas | ✅ concluída em 08/12/2026 |
-| **E2** | Toda entrada é hostil | ⏳ próxima |
-| **E3** | Banco de dados substituível | planejada |
+| **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
+| **E3** | Banco de dados substituível | ⏳ próxima |
 | **E4** | Vários meios de autenticação | planejada |
 | **E5** | Interface em Bootstrap 5 local | planejada |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
@@ -98,6 +98,8 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - Limite de envios nos formulários públicos, com o `LimiteDeTentativas` da E0.
 - Cabeçalhos de segurança (tipo de conteúdo, enquadramento, referência); limite de tamanho da requisição; avisos do PHP vão para o log, nunca para a tela.
 - **Pronto quando:** uma bateria de entradas maliciosas passa por todos os formulários sem erro 500, aviso na tela ou dado corrompido.
+- **Entregue:** `Kernel\Entrada` como única porta de leitura; `Email`, `Telefone` e `NomeDePessoa` em `src/Shared`; erros por campo nos formulários (`componentes/formulario.html.twig`); limite de inscrições públicas e de tamanho da requisição (`config/seguranca.php`); cabeçalhos de segurança em todas as respostas; avisos do PHP só no log. `EntradasHostisTest` ataca cada campo de cada rota de escrita com 18 conteúdos maliciosos. Contra o código anterior, a mesma bateria acusou 45 avisos internos e 2 falhas, uma delas com erro 500.
+- **Ficou para depois:** `'unsafe-inline'` na política de conteúdo sai na E5; CAPTCHA só se o limite de envios não bastar; leitura de arquivos enviados, quando houver.
 
 ### E3 — Banco substituível
 - DBAL na `Connection`; relógio da aplicação (PSR-20) no lugar de `datetime('now')`.
