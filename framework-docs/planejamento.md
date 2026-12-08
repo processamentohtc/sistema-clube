@@ -7,8 +7,8 @@
 | Fase | Entrega | Situação |
 |---|---|---|
 | **E0** | Auditar acessos negados e limitar tentativas de login | ✅ concluída em 08/12/2026 |
-| **E1** | Independência de máquina e travas automáticas | ⏳ próxima |
-| **E2** | Toda entrada é hostil | planejada |
+| **E1** | Independência de máquina e travas automáticas | ✅ concluída em 08/12/2026 |
+| **E2** | Toda entrada é hostil | ⏳ próxima |
 | **E3** | Banco de dados substituível | planejada |
 | **E4** | Vários meios de autenticação | planejada |
 | **E5** | Interface em Bootstrap 5 local | planejada |
@@ -88,6 +88,8 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - Testes de arquitetura: domínio não conhece HTTP nem PDO; nada de `|raw`; nenhuma rota `GET` altera dados; módulo desligado não quebra os outros.
 - `Dinheiro` e `Cpf` vão para `src/Shared`, porque já são usados por mais de um módulo.
 - **Pronto quando:** o GitHub mostra a verificação verde, partindo de um clone limpo.
+- **Entregue:** verificação em PHP 8.3 e 8.5 (`.github/workflows/verificar.yml`), com busca de falhas conhecidas nas dependências; `composer preparar` e `composer verificar`; 26 testes em `tests/Arquitetura`, conferidos com 16 violações propositais, todas detectadas.
+- **Para as próximas fases:** `RegrasDeCodigoTest` tem duas listas de pendências que só podem diminuir. A E2 zera a de entrada direta (6 arquivos); a E3, a de SQL exclusivo do SQLite (14 arquivos).
 
 ### E2 — Toda entrada é hostil
 - `Kernel\Entrada`: leitura tipada, normalização, limites e erros por campo; contrato `Regra` para regras reutilizáveis.

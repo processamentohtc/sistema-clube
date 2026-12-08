@@ -59,8 +59,9 @@ database/       migrations .sql
 public/         front controller
 resources/views twig (layout acessível, telas)
 src/Kernel/     núcleo: Http, Auth, Audit, Database, Console, Support
+src/Shared/     objetos de valor usados por mais de um módulo (Cpf, Dinheiro)
 src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Hello
-tests/          PHPUnit
+tests/          PHPUnit; tests/Arquitetura = regras do projeto na forma de teste
 framework-docs/ guia, convenções, ADRs, docs por módulo
 ```
 
@@ -70,8 +71,7 @@ Cada módulo é registrado em `config/app.php`. **Módulo desligado não afeta o
 
 ```
 composer install
-php bin/console db:migrate      # aplica migrations + garante o esquema de auditoria
-php bin/console db:seed         # RBAC, usuários de dev, associado demo, token de integração
+composer preparar               # cria .env, migrations dos dois bancos e dados de demonstração
 composer serve                  # http://127.0.0.1:8080
 ```
 
@@ -86,10 +86,12 @@ Comandos do console: `db:migrate`, `db:seed`, `api:token <email> "<rótulo>"`, `
 ## 6. Portões de qualidade (rodar antes de entregar)
 
 ```
-composer test     # PHPUnit  (deve passar 100%)
-composer stan     # PHPStan  (deve ficar LIMPO)
-composer smoke    # fumaça: sobe o kernel e checa o básico
+composer verificar   # estilo + PHPStan + PHPUnit + smoke: tudo precisa passar
 ```
+
+- O **GitHub repete isso a cada push**, em clone limpo, com PHP 8.3 e 8.5. Depois do push, confira com `gh run list`.
+  A fase só está concluída com a verificação verde.
+- **Teste de `tests/Arquitetura` falhou?** Corrija o código, não o teste. As listas de pendências só diminuem.
 
 - **PHPStan sem supressões:** proibido `@phpstan-ignore`, baseline ou casts só para calar o analisador — `phpstan.neon` força o nível. Corrija a causa.
 - **Validar ponta a ponta** (navegador + curl) as mudanças com efeito de acesso/segurança/LGPD.
@@ -126,7 +128,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Migration 0010. Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**135 testes** + PHPStan limpo.
+**161 testes** + PHPStan limpo.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; carimbos do banco e da auditoria são UTC. Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -146,7 +148,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** fases **E1 a E7** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
+**Próximo trabalho:** fases **E2 a E7** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
 Quadras/Reservas e Notificações (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

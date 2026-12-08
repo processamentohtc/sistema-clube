@@ -25,14 +25,14 @@ Framework próprio em **PHP** (PSR + DDD + data-driven) que sustenta o sistema d
 ## Começar
 ```bash
 composer install
-cp .env.example .env          # ajuste conforme o ambiente
+composer preparar             # .env, tabelas e dados de demonstração
 composer serve                # sobe em http://127.0.0.1:8080
 ```
 
 Verificações rápidas:
 ```bash
-composer smoke                # testa o núcleo de ponta a ponta (sem servidor)
-composer test                 # PHPUnit
+composer verificar            # tudo o que o GitHub confere a cada push
+composer test                 # só os testes
 php bin/console app:sobre     # mostra ambiente e módulos ativos
 ```
 
@@ -43,6 +43,6 @@ php bin/console app:sobre     # mostra ambiente e módulos ativos
 4. **Eventos** (PSR-14) desacoplam auditoria, notificações e a conversa entre módulos.
 
 ## Estado atual
-Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, autenticação por sessão, autorização *negar por padrão* com separação **interno × portal**, auditoria), **persistência** (PDO + migrations + seed), **RBAC central em banco**, **auditoria automática e imutável em banco separado** (acessos + eventos de domínio, com descrição legível e S.O./navegador/dispositivo) + **tela de consulta**, CLI (`db:migrate`, `db:seed`, `app:sobre`), módulo de exemplo `Hello`, módulo **Identidade** (login com redirecionamento por tipo de usuário), módulo **Associados** (cadastro + edição + exclusão lógica), módulo **Portal** (área externa do associado, isolada e com escopo por dono), módulo **Auditoria** (consulta), **API de integração** (token Bearer + `/api/v1/associados`), página pública de **Privacidade** (módulo `Site`) e o **mínimo de LGPD** (consentimento no cadastro, exportação de dados) sobre um layout com **baseline de acessibilidade** (skip-link, foco visível, reduced-motion). Testes (PHPUnit, 135, + PHPStan limpo) e smoke test cobrindo o fluxo.
+Pronto: kernel (container, pipeline HTTP, roteamento, eventos), middlewares (erros, autenticação por sessão, autorização *negar por padrão* com separação **interno × portal**, auditoria), **persistência** (PDO + migrations + seed), **RBAC central em banco**, **auditoria automática e imutável em banco separado** (acessos + eventos de domínio, com descrição legível e S.O./navegador/dispositivo) + **tela de consulta**, CLI (`db:migrate`, `db:seed`, `app:sobre`), módulo de exemplo `Hello`, módulo **Identidade** (login com redirecionamento por tipo de usuário), módulo **Associados** (cadastro + edição + exclusão lógica), módulo **Portal** (área externa do associado, isolada e com escopo por dono), módulo **Auditoria** (consulta), **API de integração** (token Bearer + `/api/v1/associados`), página pública de **Privacidade** (módulo `Site`) e o **mínimo de LGPD** (consentimento no cadastro, exportação de dados) sobre um layout com **baseline de acessibilidade** (skip-link, foco visível, reduced-motion). Testes (PHPUnit, 161, + PHPStan limpo) e smoke test cobrindo o fluxo.
 
 Com o MVP completo, a **Fase 2 está em andamento**: módulo **Eventos** (cadastro + divulgação pública, taxa por perfil, exclusão lógica) e módulo **Inscrições** — o associado logado se inscreve pelo portal (escopo por dono; pendente/confirmada/lista de espera; cancelamento) **e o convidado se inscreve por link público por token** (sem conta, com consentimento LGPD e comprovante); a gestão vê os inscritos e gera o link de convite. O módulo **Pagamentos** cobra a taxa online e confirma a inscrição pelo aviso autenticado do provedor — hoje com provedor **simulado**, só para desenvolvimento. Tudo auditado. Refinamentos ainda pendentes: auditoria assíncrona (fila) e exportação de relatórios, escrita via API, QA de acessibilidade tela a tela. **Falta na Fase 2:** adaptador do provedor de pagamento real (escolha do clube). Ver `modulos/eventos.md`, `modulos/inscricoes.md`, `modulos/pagamentos.md`, `adr/` e a especificação (docs 10, 14, 15, 16 e 17).

@@ -5,11 +5,11 @@
 public/        ponto de entrada (index.php) e assets
 config/        configuração (data-driven): app.php, container.php
 src/Kernel/    o framework (não é domínio): Http, Container, Config, Events, Auth, Rbac, Audit, Module, Console, Support
-src/Shared/    Shared Kernel do domínio (VOs comuns: CPF, Dinheiro, Email...)
+src/Shared/    objetos de valor usados por mais de um módulo (Cpf, Dinheiro); PHP puro
 src/Modules/   bounded contexts (Hello, Associados, ...)
 resources/views/  templates Twig
 storage/       logs, cache, uploads
-tests/         unit (domínio), integração (casos/repos), e2e (fluxos)
+tests/         por módulo e do núcleo; tests/Arquitetura guarda as regras do projeto
 framework-docs/  esta documentação
 ```
 
@@ -28,6 +28,23 @@ Presentation/    controllers (web/api), rotas, permissões declaradas
 2. Crie a classe do módulo implementando `ModuleInterface` (veja `Modules/Hello/HelloModule.php`): declare rotas, ouvintes de evento e (no MVP) permissões.
 3. Adicione a classe em `config/app.php` na lista `modules`.
 4. Pronto — o núcleo carrega. Remover da lista desativa sem afetar nada.
+
+**Módulo de referência: `Pagamentos`.** É o mais recente e completo: domínio puro, porta e adaptadores, caso de uso com transação, eventos auditados, funcionamento com o módulo desligado e testes pela porta HTTP. Na dúvida, copie o jeito dele. Exceção: a leitura da requisição vai mudar na fase E2.
+
+## Regras que viraram teste
+Ficam em `tests/Arquitetura` e rodam com `composer test`. Se uma falhar, **corrija o código, não o teste**; a mensagem diz o que fazer.
+
+| Regra | Teste |
+|---|---|
+| Núcleo não cita módulos; domínio só conhece domínio e `src/Shared`; caso de uso não conhece banco, HTTP nem telas | `CamadasTest` |
+| Um módulo usa do outro **só o `Domain`**, e nunca em círculo | `CamadasTest` |
+| Ninguém novo lê a requisição direto nem usa SQL exclusivo do SQLite | `RegrasDeCodigoTest` (listas que só diminuem) |
+| Sem `\|raw`, sem arquivos de terceiros nas telas, sem caminho de uma máquina | `RegrasDeCodigoTest` |
+| Rota interna exige permissão cadastrada no `Seeder` | `RotasTest` |
+| Toda tela abre sem erro e **nenhum `GET` altera dados** | `RotasTest`, que visita todas as rotas |
+| Desligar qualquer módulo não quebra os outros | `RotasTest` |
+
+Rota nova entra no percurso sozinha. Se tiver um parâmetro com nome inédito, acrescente um exemplo em `RotasTest::preencher()`.
 
 ## Rotas
 Declaradas no `register()` do módulo via `RouteCollector`:
@@ -55,4 +72,4 @@ $routes->get('/evento/{slug}', [EventoPublicoController::class, 'show'], ['publi
 ## Eventos
 - **Eventos de domínio**: fato de negócio (`AssociadoCadastrado`). Disparados pelos casos de uso.
 - A **auditoria** assina esses eventos no núcleo — não chame auditoria à mão.
-- Entre módulos, comunique-se por evento, nunca chamando a classe de outro módulo direto.
+- Entre módulos, prefira eventos. Quando precisar consultar, use só as interfaces do `Domain` do outro módulo.

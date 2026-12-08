@@ -1,7 +1,7 @@
 # ADR 0011 — Independência de máquina e travas para código feito por IA
 
 - **Data:** 2026-12-08
-- **Status:** aceito; implementação na fase E1 do [planejamento](../planejamento.md)
+- **Status:** aceito e implementado (fase E1 do [planejamento](../planejamento.md))
 
 ## Contexto
 O projeto precisa continuar de qualquer computador e conta, e será escrito principalmente por IA. Cada sessão começa sem lembrar das anteriores: só conta o que está no repositório.
