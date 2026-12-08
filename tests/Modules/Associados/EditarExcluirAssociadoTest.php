@@ -16,6 +16,7 @@ use Clube\Modules\Associados\Domain\AssociadoAtualizado;
 use Clube\Modules\Associados\Domain\AssociadoExcluido;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
 use Clube\Modules\Associados\Infrastructure\SqlAssociadoRepository;
+use Clube\Modules\Associados\Infrastructure\SqlCategoriaRepository;
 use Clube\Tests\BancoDeTeste;
 use DomainException;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +39,7 @@ final class EditarExcluirAssociadoTest extends TestCase
         $this->repositorio = new SqlAssociadoRepository($conexao);
         $this->eventos = new EventDispatcher();
         $this->cadastrar = new CadastrarAssociado($this->repositorio, $this->eventos);
-        $this->editarAssociado = new EditarAssociado($this->repositorio, $this->eventos);
+        $this->editarAssociado = new EditarAssociado($this->repositorio, new SqlCategoriaRepository($conexao), $this->eventos);
         $this->excluirAssociado = new ExcluirAssociado($this->repositorio, $this->eventos);
     }
 
@@ -87,6 +88,13 @@ final class EditarExcluirAssociadoTest extends TestCase
         self::assertSame(SituacaoAssociado::Suspenso, $associado->situacao());
         self::assertCount(2, $associado->dependentes());
         self::assertInstanceOf(AssociadoAtualizado::class, $capturado);
+        self::assertSame([
+            ['campo' => 'Nome', 'antes' => 'Carlos Andrade', 'depois' => 'Carlos A. Andrade'],
+            ['campo' => 'E-mail', 'antes' => 'carlos@exemplo.com', 'depois' => 'novo@exemplo.com'],
+            ['campo' => 'Telefone', 'antes' => null, 'depois' => '(11) 99999-0000'],
+            ['campo' => 'Situação', 'antes' => 'Ativo', 'depois' => 'Suspenso'],
+            ['campo' => 'Dependentes', 'antes' => 'João Andrade (Filho)', 'depois' => 'João Andrade (Filho), Maria Andrade (Filha)'],
+        ], $capturado->fato()->mudancas);
     }
 
     public function testEditarMantemOProprioCpf(): void
@@ -160,7 +168,7 @@ final class EditarExcluirAssociadoTest extends TestCase
             }
         );
 
-        $this->excluirAssociado->executar($id);
+        $this->excluirAssociado->executar($id, 'Pediu desligamento por carta.');
 
         // Sai da leitura normal...
         self::assertNull($this->repositorio->porId($id));
@@ -173,6 +181,6 @@ final class EditarExcluirAssociadoTest extends TestCase
     public function testExcluirInexistenteLancaExcecao(): void
     {
         $this->expectException(DomainException::class);
-        $this->excluirAssociado->executar(9999);
+        $this->excluirAssociado->executar(9999, 'Pediu desligamento por carta.');
     }
 }

@@ -7,6 +7,7 @@ namespace Clube\Modules\Eventos\Application;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Eventos\Domain\EventoExcluido;
 use Clube\Modules\Eventos\Domain\EventoRepository;
+use Clube\Shared\Justificativa;
 
 /**
  * Caso de uso: excluir um evento (exclusão LÓGICA — preserva histórico e
@@ -20,8 +21,12 @@ final class ExcluirEvento
     ) {
     }
 
-    public function executar(int $id): void
+    /**
+     * @param string $justificativa por que; fica na auditoria
+     */
+    public function executar(int $id, string $justificativa): void
     {
+        $motivo = new Justificativa($justificativa);
         $evento = $this->eventos->porId($id);
         if ($evento === null) {
             throw new \DomainException('Evento não encontrado.');
@@ -29,6 +34,6 @@ final class ExcluirEvento
 
         $this->eventos->excluir($id);
 
-        $this->events->dispatch(new EventoExcluido($id, $evento->titulo()));
+        $this->events->dispatch(new EventoExcluido($id, $evento->titulo(), $motivo->valor));
     }
 }

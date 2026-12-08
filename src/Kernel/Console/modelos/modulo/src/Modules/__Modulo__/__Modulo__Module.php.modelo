@@ -43,15 +43,15 @@ final class __Modulo__Module extends Modulo
         ]);
         $routes->get('__endereco__/{id:\d+}', [__Entidade__Controller::class, 'editar'], [
             'permission' => '__chave__.editar',
-            'auditoria' => ['Edição', 'Abriu a edição de um__a__ __rotulo__.'],
+            'auditoria' => ['Edição', 'Abriu a edição de um__a__ __rotulo__.', '__Rotulo__'],
         ]);
         $routes->post('__endereco__/{id:\d+}', [__Entidade__Controller::class, 'salvar'], [
             'permission' => '__chave__.editar',
-            'auditoria' => ['Edição', 'Enviou a alteração de um__a__ __rotulo__.'],
+            'auditoria' => ['Edição', 'Enviou a alteração de um__a__ __rotulo__.', '__Rotulo__'],
         ]);
         $routes->post('__endereco__/{id:\d+}/excluir', [__Entidade__Controller::class, 'excluir'], [
             'permission' => '__chave__.excluir',
-            'auditoria' => ['Exclusão', 'Pediu para excluir um__a__ __rotulo__.'],
+            'auditoria' => ['Exclusão', 'Pediu para excluir um__a__ __rotulo__.', '__Rotulo__'],
         ]);
     }
 

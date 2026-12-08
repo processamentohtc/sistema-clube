@@ -10,6 +10,7 @@ use Clube\Kernel\Entrada\Leitor;
 use Clube\Kernel\Http\NaoEncontrado;
 use Clube\Modules\Eventos\Application\AtualizacaoEvento;
 use Clube\Modules\Eventos\Application\CadastrarEvento;
+use Clube\Modules\Eventos\Application\CancelarEvento;
 use Clube\Modules\Eventos\Application\EditarEvento;
 use Clube\Modules\Eventos\Application\EntradaEvento;
 use Clube\Modules\Eventos\Application\ExcluirEvento;
@@ -34,6 +35,7 @@ final class EventoController
         private readonly CadastrarEvento $cadastrar,
         private readonly EditarEvento $editar,
         private readonly ExcluirEvento $excluir,
+        private readonly CancelarEvento $cancelar,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -117,15 +119,85 @@ final class EventoController
     /**
      * @param array<string,string> $vars
      */
-    public function excluir(ServerRequestInterface $request, array $vars): ResponseInterface
+    public function confirmarExclusao(ServerRequestInterface $request, array $vars): string
     {
+        return $this->telaDoMotivo($this->encontrar($vars), 'excluir', []);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function excluir(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    {
+        return $this->comMotivo($request, $vars, 'excluir', $this->excluir->executar(...), '/gestao/eventos');
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function confirmarCancelamento(ServerRequestInterface $request, array $vars): string
+    {
+        return $this->telaDoMotivo($this->encontrar($vars), 'cancelar', []);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function cancelar(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    {
+        return $this->comMotivo($request, $vars, 'cancelar', $this->cancelar->executar(...), '/gestao/eventos/' . $vars['id']);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     * @param 'excluir'|'cancelar' $acao
+     * @param \Closure(int, string): void $executar
+     */
+    private function comMotivo(ServerRequestInterface $request, array $vars, string $acao, \Closure $executar, string $depois): string|ResponseInterface
+    {
+        $evento = $this->encontrar($vars);
+        $entrada = Entrada::doFormulario($request);
+
         try {
-            $this->excluir->executar((int) $vars['id']);
-        } catch (\DomainException) {
-            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
+            $executar((int) $vars['id'], $entrada->ler(static fn (Leitor $l): string => $l->justificativa()));
+        } catch (\DomainException | \InvalidArgumentException $e) {
+            return $this->telaDoMotivo($evento, $acao, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
 
-        return $this->redirecionar('/gestao/eventos');
+        return $this->redirecionar($depois);
+    }
+
+    /**
+     * @param 'excluir'|'cancelar' $acao
+     * @param array<string,mixed> $valores
+     * @param array<string,string> $erros
+     */
+    private function telaDoMotivo(Evento $evento, string $acao, array $valores, ?string $erro = null, array $erros = []): string
+    {
+        $endereco = '/gestao/eventos/' . $evento->id();
+
+        return $this->twig->render('justificar.html.twig', [
+            'titulo' => ($acao === 'excluir' ? 'Excluir ' : 'Cancelar ') . $evento->titulo() . '?',
+            'explicacao' => $acao === 'excluir'
+                ? 'O evento sai de todas as listas. O histórico é preservado. Se ele foi divulgado e não vai acontecer, prefira cancelar.'
+                : 'O evento sai da divulgação e para de receber inscrições e pagamentos. As inscrições feitas continuam registradas. '
+                    . 'O sistema ainda não avisa os inscritos: avise-os.',
+            'acao' => $endereco . '/' . $acao,
+            'botao' => $acao === 'excluir' ? 'Excluir evento' : 'Cancelar evento',
+            'voltar' => $endereco,
+            'valores' => $valores,
+            'erro' => $erro,
+            'erros' => $erros,
+        ]);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    private function encontrar(array $vars): Evento
+    {
+        return $this->eventos->porId((int) $vars['id'])
+            ?? throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
     }
 
     /**
@@ -166,7 +238,7 @@ final class EventoController
         return $this->twig->render('@Eventos/form.html.twig', [
             'modo' => $id === null ? 'novo' : 'editar',
             'acao' => '/gestao/eventos' . ($id === null ? '' : '/' . $id),
-            'situacoes' => $this->situacoes(),
+            'situacoes' => $this->situacoes(($valores['situacao'] ?? '') === SituacaoEvento::Cancelado->value),
             'erro' => $erro,
             'erros' => $erros,
             'valores' => $valores,
@@ -192,13 +264,18 @@ final class EventoController
     }
 
     /**
+     * "Cancelado" só aparece em quem já está: cancelar tem caminho próprio, que pede o motivo.
+     *
      * @return list<array{value:string, rotulo:string}>
      */
-    private function situacoes(): array
+    private function situacoes(bool $cancelado): array
     {
         return array_map(
             static fn (SituacaoEvento $s): array => ['value' => $s->value, 'rotulo' => $s->rotulo()],
-            SituacaoEvento::cases(),
+            array_filter(
+                SituacaoEvento::cases(),
+                static fn (SituacaoEvento $s): bool => $cancelado || $s !== SituacaoEvento::Cancelado,
+            ),
         );
     }
 

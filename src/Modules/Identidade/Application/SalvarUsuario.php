@@ -66,22 +66,31 @@ final class SalvarUsuario
         }
 
         $salvo = $this->usuarios->salvar($depois);
-        $papeisAgora = $nomes === [] ? 'nenhum papel' : implode(', ', $nomes);
         if ($antes === null) {
-            $this->events->dispatch(new UsuarioCriado($depois->nome, 'equipe, com ' . $papeisAgora));
+            $this->events->dispatch(new UsuarioCriado(
+                $salvo,
+                $depois->nome,
+                'equipe, com ' . ($nomes === [] ? 'nenhum papel' : implode(', ', $nomes)),
+            ));
 
             return $salvo;
         }
 
-        $mudancas = array_filter([
-            $antes->nome !== $depois->nome ? 'nome, antes ' . $antes->nome : null,
-            $antes->email !== $depois->email ? 'e-mail' : null,
-            $mudouPapeis ? 'papéis, agora ' . $papeisAgora : null,
-        ]);
-        if ($mudancas !== []) {
-            $this->events->dispatch(new UsuarioAlterado($depois->nome, implode('; ', $mudancas)));
+        [$era, $ficou] = [$this->paraAuditoria($antes), $this->paraAuditoria($depois)];
+        if ($era !== $ficou) {
+            $this->events->dispatch(new UsuarioAlterado($salvo, $depois->nome, $era, $ficou));
         }
 
         return $salvo;
+    }
+
+    /**
+     * @return array<string,?string>
+     */
+    private function paraAuditoria(Usuario $usuario): array
+    {
+        $papeis = array_map(fn (int $id): string => $this->papeis->porId($id)->nome ?? 'papel excluído', $usuario->papeis);
+
+        return ['Nome' => $usuario->nome, 'E-mail' => $usuario->email, 'Papéis' => implode(', ', $papeis)];
     }
 }

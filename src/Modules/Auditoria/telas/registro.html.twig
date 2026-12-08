@@ -1,0 +1,61 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Registro da auditoria · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ r.descricao }}</h1>
+        {% if r.sensivel %}<p>{{ t.situacao('atencao', r.operacao) }}</p>{% endif %}
+
+        <dl class="dados">
+            <dt>Quem</dt>
+            <dd>{{ r.usuario }}{{ {integracao: ' (outro sistema)', visitante: ' (sem entrar no sistema)', sistema: ' (comando no servidor)'}[r.origem ?? '']|default('') }}</dd>
+            <dt>Quando</dt><dd>{{ r.ocorrido_em|quando }}</dd>
+            {% if r.registro_nome %}
+                <dt>{{ r.registro_tipo }}</dt>
+                <dd>{% if r.registro_endereco and tela_existe(r.registro_endereco) %}<a href="{{ r.registro_endereco }}">{{ r.registro_nome }}</a>{% else %}{{ r.registro_nome }}{% endif %}</dd>
+            {% endif %}
+            {% if r.justificativa %}<dt>Motivo</dt><dd>{{ r.justificativa|nl2br }}</dd>{% endif %}
+            <dt>De onde</dt><dd>{{ [r.dispositivo, r.sistema_operacional, r.navegador]|filter(x => x)|join(', ') }} · IP {{ r.ip }}</dd>
+            <dt>Módulo</dt><dd>{{ modulos[r.modulo]|default(r.modulo)|default('Sistema') }}</dd>
+        </dl>
+    </div>
+
+    {% if r.mudancas %}
+        <div class="cartao">
+            <h2>O que mudou</h2>
+            <table class="lista" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Campo</th>
+                        <th role="columnheader" scope="col">Antes</th>
+                        <th role="columnheader" scope="col">Depois</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    {% for m in r.mudancas %}
+                        <tr role="row">
+                            <td role="cell" class="principal">{{ m.campo }}</td>
+                            <td role="cell" data-rotulo="Antes">{{ m.antes ?? 'vazio' }}</td>
+                            <td role="cell" data-rotulo="Depois"><strong>{{ m.depois ?? 'vazio' }}</strong></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    <details class="cartao">
+        <summary>Dados técnicos</summary>
+        <pre class="tecnico">Registro nº {{ r.numero }}
+{{ r.detalhes }}
+{{ r.user_agent }}
+{{ r.resumo }}</pre>
+    </details>
+
+    {% if r.registro_id %}{{ t.historico(r.registro_tipo, r.registro_id) }}{% endif %}
+    {{ t.voltar('/auditoria', 'Voltar à auditoria') }}
+{% endblock %}

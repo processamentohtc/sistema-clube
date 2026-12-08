@@ -1,19 +1,19 @@
 # ADR 0015 — Auditoria com registro afetado, antes e depois
 
 - **Data:** 2026-12-08
-- **Status:** **aceito** pelo clube em 08/12/2026, com guarda de **5 anos**. Implementação na etapa E5.4. Complementa o ADR 0003. Contexto em [alinhamento visual](../alinhamento-visual.md).
+- **Status:** **aceito** pelo clube em 08/12/2026, com guarda de **5 anos**. **Implementado** na etapa E5.4, no mesmo dia. Complementa o ADR 0003. Contexto em [alinhamento visual](../alinhamento-visual.md).
 
 ## Contexto
-A especificação (doc 15) sempre pediu o **alvo**, o que mudou (**de → para**), o histórico de um registro, filtro por período e exportação. Nada disso existe: a trilha guarda a frase e o nome do evento. A especificação visual enviada pelo clube depende desses dados. Sem eles, seria uma tela bonita e vazia.
+A especificação (doc 15) sempre pediu o **alvo**, o que mudou (**de → para**), o histórico de um registro, filtro por período e exportação. Nada disso existia: a trilha guardava a frase e o nome do evento. A especificação visual enviada pelo clube depende desses dados. Sem eles, seria uma tela bonita e vazia.
 
 ## Decisão
-1. Um evento de domínio **pode** informar, além da frase:
+1. Um evento de domínio informa, além da frase, um `Fato`:
    - **registro afetado** (tipo, id e nome), para ligação e histórico;
    - **mudanças**: campo em português, valor antes e valor depois. Só os campos que mudaram;
    - **ação** em português ("Alterou", "Excluiu", "Inscreveu");
    - se é **sensível**: exclusões, cancelamentos, dinheiro a devolver, acesso negado, troca de senha, exportação de dados pessoais.
 
-   Os 18 eventos atuais continuam válidos e ganham esses dados aos poucos.
+   `DomainEvent` **exige** o `Fato`. Opcional, ele seria esquecido. Todos os eventos existentes foram convertidos.
 2. **Justificativa** exigida em poucas ações: excluir associado, excluir ou cancelar evento.
 3. **Menos ruído:** abrir uma lista comum deixa de ser registrado. Continuam: toda escrita, acesso a dado pessoal, acesso negado, entrada e saída.
 4. **Dados pessoais na trilha:**
@@ -27,10 +27,16 @@ A especificação (doc 15) sempre pediu o **alvo**, o que mudou (**de → para**
 
 7. **A frase de cada acesso é declarada na rota, pelo módulo dono dela.** Feito na E8 (ADR 0018).
 
-## A resolver na implementação
-- **Encadeamento com gravações simultâneas:** dois registros ao mesmo tempo não podem apontar para o mesmo anterior. Testar nos três bancos.
-- **Prazo de guarda × encadeamento:** apagar os antigos quebra a corrente. É preciso fechar períodos com um hash final antes de descartá-los.
-- **Registros já existentes:** ficam como estão, sem antes e depois, e a tela precisa mostrá-los bem.
+## Como ficou
+- **Gravações simultâneas:** cada gravação começa reservando a linha única de `trilha_estado`. Quem chegar junto espera. Testado com quatro processos ao mesmo tempo, nos três bancos.
+- **Guarda × encadeamento:** `auditoria:descartar` apaga só o começo da corrente e guarda em `trilha_descartes` o resumo do último apagado, de onde a conferência recomeça. Recusa-se a apagar se a trilha não estiver íntegra: seria destruir a prova.
+- **Registros já existentes** entraram na corrente na atualização, sem antes e depois. Com isso, registro sem número é sempre falso, e a conferência denuncia.
+- **De quem era a ficha:** a rota com `{id}` diz o tipo do registro, e o acesso entra no histórico dele. O nome é o último que a trilha conhece; se ela ainda não viu nenhum, aparece o número.
+- **Menos ruído:** um envio que virou fato não gera também um registro de acesso. Salvar sem mudar nada não vira "alterou".
+- **PDF** pelo próprio navegador, em uma página feita para impressão. Dispensa uma biblioteca a mais para manter e atualizar.
+
+## O que a corrente não resolve
+Quem controla o servidor inteiro pode refazê-la, ou fingir um descarte do começo. A defesa é guardar **fora dele** a linha que `auditoria:conferir` mostra. Enquanto isso não for rotina (E7), a tela diz só "sem sinal de adulteração" e a data da conferência.
 
 ## Consequências
 Os casos de uso de edição passam a comparar o estado anterior com o novo. A trilha deixa de responder só "quem mexeu" e passa a responder "o que mudou", que é a pergunta de quem investiga.

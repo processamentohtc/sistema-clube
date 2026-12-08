@@ -48,7 +48,7 @@ Nesta ordem, rodando `composer test` a cada passo:
 1. **Domínio.** Acrescente os campos em `Domain/Quadra.php` e recuse ali o que não pode existir. Valor com regra própria (CPF, dinheiro, e-mail) é um objeto: veja `src/Shared`.
 2. **Tabela.** Enquanto o módulo não foi publicado, edite a migration criada e rode `composer recriar`. Depois de publicado, sempre uma migration nova, com data e hora no nome.
 3. **Repositório.** Grave e leia os campos novos. SQL padrão ([ADR 0007](adr/0007-banco-substituivel.md)).
-4. **Caso de uso.** Um por intenção ("reservar", "cancelar"), não um por tabela. Grava em conjunto com `Transacao` e anuncia o fato com um evento.
+4. **Caso de uso.** Um por intenção ("reservar", "cancelar"), não um por tabela. Grava em conjunto com `Transacao` e anuncia o fato com um evento. Campo novo entra também em `paraAuditoria()`, para aparecer no antes e depois.
 5. **Entrada.** Leia só com `Entrada`, no controller ([exemplo](convencoes.md#ler-dados-de-fora)).
 6. **Telas.** Só componentes do [design system](design-system.md). Pense primeiro no celular.
 7. **Testes.** O caminho feliz, cada recusa e quem **não** pode fazer.
@@ -65,6 +65,8 @@ Nesta ordem, rodando `composer test` a cada passo:
 | Link para a tela de outro | `{% if tela_existe('/gestao/eventos') %}` | `eventos/publico_detalhe` |
 | Avisar a equipe no topo das telas | `AvisosInternos` | `AvisoDeInscricoesBarradas` |
 | Cartão no início do associado | `DestaquesDoPortal` | `AgendaDoAssociado` |
+| Pedir o motivo de algo grave | `justificar.html.twig` e `$l->justificativa()` | `EventoController` |
+| Baixar uma planilha | `Planilha` | `AuditoriaController` |
 | Comando no terminal | `comandos()` | `CriarAdministradorCommand` |
 | Falar com um sistema de fora | interface no `Domain`, adaptador real e simulado na `Infrastructure` | `GatewayPagamento` |
 | Escolher a implementação por configuração | função em `ligacoes()` | `PagamentosModule` |
@@ -82,7 +84,7 @@ Nunca use a tabela, o repositório ou o controller de outro módulo. Nunca crie 
 - [ ] `composer verificar` passa.
 - [ ] Toda rota tem permissão ou área, e uma frase de auditoria que um leigo entende.
 - [ ] Endereço que abre para quem o conhece tem `'endereco_secreto' => true`.
-- [ ] Dado pessoal: só o necessário, e fora das frases da auditoria.
+- [ ] Dado pessoal: só o necessário. Na auditoria, CPF mascarado e nunca senha ou código; tela que mostra dado de alguém tem operação terminada em "dados pessoais" ([regras](convencoes.md#auditoria)).
 - [ ] `telas.json` lista as telas novas; a documentação do módulo está completa.
 - [ ] Desligar o módulo em `config/modulos.php` não quebra nada (um teste confere).
 - [ ] Ramo próprio → push → verificação do GitHub verde → fotos das telas olhadas (`gh run download -n telas`) → `main` → push nos dois repositórios.

@@ -33,7 +33,7 @@ final class PortalModule extends Modulo
         ]);
         $routes->get('/portal/meus-dados', [PortalController::class, 'meusDados'], [
             'area' => 'portal',
-            'auditoria' => ['Consulta de dados pessoais', 'Consultou o próprio cadastro.'],
+            'auditoria' => ['Consulta', 'Consultou o próprio cadastro.'],
         ]);
         $routes->get('/portal/meus-dados.json', [PortalController::class, 'exportar'], [
             'area' => 'portal',

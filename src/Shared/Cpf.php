@@ -38,6 +38,14 @@ final class Cpf
         );
     }
 
+    /**
+     * O bastante para reconhecer, sem expor: ***.982.247-**
+     */
+    public function mascarado(): string
+    {
+        return sprintf('***.%s.%s-**', substr($this->valor, 3, 3), substr($this->valor, 6, 3));
+    }
+
     public function __toString(): string
     {
         return $this->valor;

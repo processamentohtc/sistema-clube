@@ -27,7 +27,8 @@ final class Salvar__Entidade__
      */
     public function executar(?int $id, string $nome): int
     {
-        if ($id !== null && $this->__variaveis__->porId($id) === null) {
+        $antes = $id === null ? null : $this->__variaveis__->porId($id);
+        if ($id !== null && $antes === null) {
             throw new \DomainException('Não encontramos est__e__ __rotulo__.');
         }
 
@@ -37,9 +38,11 @@ final class Salvar__Entidade__
         }
 
         $salvo = $this->__variaveis__->salvar($__variavel__);
-        $this->events->dispatch($id === null
-            ? new __Entidade__Cadastrado($salvo, $__variavel__->nome())
-            : new __Entidade__Alterado($salvo, $__variavel__->nome()));
+        if ($antes === null) {
+            $this->events->dispatch(new __Entidade__Cadastrado($salvo, $__variavel__->nome()));
+        } elseif ($antes->paraAuditoria() !== $__variavel__->paraAuditoria()) {
+            $this->events->dispatch(new __Entidade__Alterado($salvo, $__variavel__->nome(), $antes->paraAuditoria(), $__variavel__->paraAuditoria()));
+        }
 
         return $salvo;
     }

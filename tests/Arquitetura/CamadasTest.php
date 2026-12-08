@@ -40,7 +40,7 @@ final class CamadasTest extends TestCase
             foreach (CodigoFonte::dependencias($arquivo) as $nome) {
                 $permitido = !str_contains($nome, '\\') && !in_array($nome, self::DETALHES_TECNICOS, true)
                     || str_starts_with($nome, 'Clube\\Shared\\')
-                    || $nome === 'Clube\\Kernel\\Events\\DomainEvent'
+                    || in_array($nome, ['Clube\\Kernel\\Events\\DomainEvent', 'Clube\\Kernel\\Events\\Fato'], true)
                     || preg_match('#^Clube\\\\Modules\\\\\w+\\\\Domain(\\\\|$)#', $nome) === 1;
                 if (!$permitido) {
                     $problemas[] = "{$arquivo} usa {$nome}";
@@ -48,7 +48,7 @@ final class CamadasTest extends TestCase
             }
         }
 
-        self::assertSame([], $problemas, 'O domínio só conhece o domínio, src/Shared e DomainEvent. '
+        self::assertSame([], $problemas, 'O domínio só conhece o domínio, src/Shared, DomainEvent e Fato. '
             . 'Crie uma interface no Domain e implemente-a na Infrastructure.');
     }
 

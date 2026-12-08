@@ -27,7 +27,8 @@ final class SalvarSetor
      */
     public function executar(?int $id, string $nome): int
     {
-        if ($id !== null && $this->setores->porId($id) === null) {
+        $antes = $id === null ? null : $this->setores->porId($id);
+        if ($id !== null && $antes === null) {
             throw new \DomainException('Não encontramos este setor.');
         }
 
@@ -37,9 +38,11 @@ final class SalvarSetor
         }
 
         $salvo = $this->setores->salvar($setor);
-        $this->events->dispatch($id === null
-            ? new SetorCadastrado($salvo, $setor->nome())
-            : new SetorAlterado($salvo, $setor->nome()));
+        if ($antes === null) {
+            $this->events->dispatch(new SetorCadastrado($salvo, $setor->nome()));
+        } elseif ($antes->paraAuditoria() !== $setor->paraAuditoria()) {
+            $this->events->dispatch(new SetorAlterado($salvo, $setor->nome(), $antes->paraAuditoria(), $setor->paraAuditoria()));
+        }
 
         return $salvo;
     }

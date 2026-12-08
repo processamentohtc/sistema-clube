@@ -9,7 +9,6 @@ const CONTAS = { visitante: { cookies: [], origins: [] }, associado: ASSOCIADO, 
  * Cada módulo lista as próprias telas em tests/Modules/<Módulo>/telas.json: nome, endereço e
  * quem abre (visitante, associado ou equipe). Tela nova entra lá.
  * As que dependem de um passo anterior (inscrição, pagamento) são conferidas em fluxos.spec.js.
- * "longa": ainda sem páginas, não cabe em uma foto; fotografa só o começo.
  */
 const MODULOS = new URL('../Modules/', import.meta.url);
 const TELAS = [
@@ -36,7 +35,7 @@ for (const tela of TELAS) {
             expect(erros).toEqual([]);
 
             // Por último: para fotografar, o Playwright põe um estilo na página, e a nossa política o recusa.
-            await page.screenshot({ path: `telas/${info.project.name}/${tela.nome}.png`, fullPage: !tela.longa });
+            await page.screenshot({ path: `telas/${info.project.name}/${tela.nome}.png`, fullPage: true });
         });
 
         test('segue o design system', async ({ page }) => {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clube\Modules\Pagamentos\Domain;
 
 use Clube\Kernel\Events\DomainEvent;
+use Clube\Kernel\Events\Fato;
 
 /**
  * Evento de domínio: entrou dinheiro que não confirma inscrição nenhuma (inscrição
@@ -26,5 +27,10 @@ final readonly class PagamentoADevolver implements DomainEvent
             $this->valor,
             $this->eventoTitulo,
         );
+    }
+
+    public function fato(): Fato
+    {
+        return Fato::sobre('Avaliar devolução', 'Pagamento', $this->referencia, $this->valor . ' · ' . $this->eventoTitulo)->sensivel();
     }
 }

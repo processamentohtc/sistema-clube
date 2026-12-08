@@ -10,7 +10,10 @@ namespace Clube\Kernel\Http;
  *
  * - 'public', 'permission', 'area', 'origem_externa': quem pode usar (middleware Authorize);
  * - 'auditoria' => [operação, frase]: como o acesso aparece na trilha. Toda rota tem a sua:
- *   ['Consulta', 'Consultou a lista de associados.'];
+ *   ['Consulta', 'Consultou a lista de setores.']. Abrir uma tela só vai para a trilha se a
+ *   operação terminar em "dados pessoais" ('Consulta de dados pessoais') ou se for recusada;
+ *   com {id} no endereço, diga também de que é o registro, com o mesmo nome do {@see \Clube\Kernel\Events\Fato}:
+ *   ['Consulta de dados pessoais', 'Consultou a ficha de um associado.', 'Associado'];
  * - 'endereco_secreto' => true: quem conhece o endereço entra (convite, comprovante, link de
  *   senha). A trilha guarda só o modelo da rota, nunca o endereço aberto.
  *

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clube\Modules\__Modulo__\Domain;
 
 use Clube\Kernel\Events\DomainEvent;
+use Clube\Kernel\Events\Fato;
 
 /**
  * Fato: um__a__ __rotulo__ foi excluíd__o__. Entra na auditoria sozinho.
@@ -20,5 +21,10 @@ final readonly class __Entidade__Excluido implements DomainEvent
     public function descricaoAuditoria(): string
     {
         return sprintf('__Rotulo__ "%s" foi excluíd__o__.', $this->nome);
+    }
+
+    public function fato(): Fato
+    {
+        return Fato::sobre('Excluiu', '__Rotulo__', $this->__variavel__Id, $this->nome)->sensivel();
     }
 }

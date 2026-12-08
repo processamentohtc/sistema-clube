@@ -34,7 +34,7 @@ final class CriarAcessoDoAssociado
         }
 
         $id = $this->usuarios->salvar($usuario);
-        $this->events->dispatch(new UsuarioCriado($usuario->nome, 'associado, com acesso ao portal'));
+        $this->events->dispatch(new UsuarioCriado($id, $usuario->nome, 'associado, com acesso ao portal'));
 
         return $id;
     }

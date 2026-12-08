@@ -5,20 +5,33 @@ declare(strict_types=1);
 namespace Clube\Modules\__Modulo__\Domain;
 
 use Clube\Kernel\Events\DomainEvent;
+use Clube\Kernel\Events\Fato;
 
 /**
  * Fato: um__a__ __rotulo__ foi alterad__o__. Entra na auditoria sozinho.
  */
 final readonly class __Entidade__Alterado implements DomainEvent
 {
+    /**
+     * @param array<string,?string> $antes
+     * @param array<string,?string> $depois
+     */
     public function __construct(
         public int $__variavel__Id,
         public string $nome,
+        public array $antes,
+        public array $depois,
     ) {
     }
 
     public function descricaoAuditoria(): string
     {
         return sprintf('__Rotulo__ "%s" foi alterad__o__.', $this->nome);
+    }
+
+    public function fato(): Fato
+    {
+        return Fato::sobre('Alterou', '__Rotulo__', $this->__variavel__Id, $this->nome, '__endereco__/' . $this->__variavel__Id)
+            ->mudando($this->antes, $this->depois);
     }
 }

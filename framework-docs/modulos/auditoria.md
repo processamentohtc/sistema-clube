@@ -29,21 +29,63 @@ Requisição ─► AuditAccess (middleware)
 - **Endereços secretos não são gravados:** convite, comprovante e link de senha aparecem como `/senha/{chave}` (ADR 0019). Registros anteriores a 08/12/2026 podem ter convites e comprovantes completos.
 - **`UserAgentParser`** interpreta S.O., navegador e dispositivo; o User-Agent bruto é guardado para perícia.
 
+## O que entra e o que não entra
+
+| Acontece | Na trilha |
+|---|---|
+| Uma alteração de dados | **um** registro, o do evento de domínio, com o antes e depois |
+| Salvar sem mudar nada | nada |
+| Um envio recusado, ou que não virou evento | o acesso, com a frase da rota |
+| Abrir dado pessoal (operação terminada em "dados pessoais") | o acesso, com **de quem** era |
+| Acesso negado, bloqueio, falha | sempre, como "Tentou: …" |
+| Abrir uma tela comum | nada |
+
+**Merece atenção** (sensível): exclusões, cancelamentos, mudanças de acesso e senha, dinheiro a devolver, exportações, acessos negados e bloqueios.
+
+**Nunca entram:** senha, código, link secreto. CPF, só mascarado (`Cpf::mascarado()`).
+
 ## O que cada registro guarda (tabela `registros_auditoria`)
-`ocorrido_em` (com fuso), `tipo` (acesso/dominio), `usuario` + `usuario_id`, `ip`, `sistema_operacional`, `navegador`, `dispositivo`, `modulo`, `operacao`, `alvo`, **`descricao`** (frase legível), `user_agent` (bruto) e `detalhes` (JSON técnico).
+- **Quem e de onde:** `usuario`, `usuario_id`, `origem` (pessoa, visitante, integração ou sistema), `ip`, aparelho e navegador.
+- **O quê:** `descricao` (a frase), `operacao`, `modulo`, `sensivel`, `justificativa`.
+- **Sobre o quê:** `registro_tipo`, `registro_id`, `registro_nome`, `registro_endereco`; `mudancas` é a lista de campo, antes e depois.
+- **A corrente:** `numero` (sem falhas) e `resumo`.
+- `ocorrido_em` em UTC; `busca` sem acento; `detalhes` e `user_agent` para a TI.
+
+## Corrente contra adulteração
+Cada registro leva o resumo (SHA-256) do próprio conteúdo com o do anterior. Alterar, apagar ou incluir um direto no banco aparece na conferência, com o número dele. Detecta; não impede. Limites no [ADR 0015](../adr/0015-auditoria-detalhada.md#o-que-a-corrente-não-resolve).
+
+| Comando | Para quê | Agendar |
+|---|---|---|
+| `php bin/console auditoria:conferir` | refaz a corrente. Se algo não confere, termina com erro e a tela de auditoria passa a mostrar o alerta | todo dia |
+| `php bin/console auditoria:descartar` | apaga o que passou do prazo (`AUDITORIA_GUARDA_ANOS`, 5 anos) | todo mês |
+
+A linha que `auditoria:conferir` mostra deve ser guardada **fora do servidor**. Os agendamentos entram no guia de instalação (E7); até lá, são manuais.
+
+**Nunca mude `Corrente::COLUNAS`:** toda a trilha existente deixaria de conferir. Coluna nova que precise de proteção exige uma segunda versão do cálculo.
 
 ## Banco separado
-Conexão própria `AuditConnection` (bloco de config `auditoria`, variável `AUDIT_DB_DSN`). Dev: `storage/auditoria.sqlite` (distinto de `storage/database.sqlite`). Produção: outro banco/servidor. `db:migrate` garante o esquema dos dois bancos.
+Conexão própria `AuditConnection` (bloco de config `auditoria`, variável `AUDIT_DB_DSN`). Dev: `storage/auditoria.sqlite`. Produção: outro banco ou servidor. As tabelas ficam em `src/Kernel/Audit/migrations/` e são criadas ou atualizadas na primeira gravação, ou por `db:migrate`.
 
-## Tela de consulta (`/auditoria`, módulo Auditoria)
-- Interna, **somente leitura**, permissão sensível **`auditoria.ver`** (semeada só no papel Administrador — a Secretaria não vê a trilha).
-- Mostra a **frase legível** por padrão e os **dados técnicos** ao expandir (doc 15 §3).
-- Filtros por usuário, módulo e tipo (acessos × mudanças de dados).
-- `ConsultaAuditoria` só consulta — a aplicação nunca altera nem apaga a trilha pela interface.
+Se o banco falhar, o registro inteiro vai para `storage/logs/audit.log`, marcado com "FALHA AO GRAVAR". Ele **não** volta sozinho para a trilha.
 
-## Exemplo real (verificado)
-> **Administrador**, em **06/12/2026 às 17:01**, no módulo **Associados**: *Associado Carlos Andrade (CPF 52998224725) teve o cadastro alterado.*
-> Edição · Windows 10/11 · Chrome 156 · Desktop · IP 127.0.0.1
+## Telas (módulo Auditoria)
+Internas, **somente leitura**, permissão **`auditoria.ver`** (de início, só o Administrador).
 
-## Próximos passos
-Escrita assíncrona garantida (fila), redução de ruído (não auditar leitura de listas comuns — doc 15 §5), filtros por período/IP e exportação (PDF/planilha) para a diretoria.
+| Endereço | O que faz |
+|---|---|
+| `/auditoria` | últimos 30 dias, com busca, período, módulo e "só o que merece atenção" |
+| `/auditoria/{id}` | um registro: quem, quando, motivo, antes e depois, dados técnicos |
+| `/auditoria?tipo=Associado&registro=3` | o histórico de um registro, inclusive quem abriu a ficha. É para onde leva "Ver o histórico" |
+| `/auditoria/planilha` | o resultado do filtro em CSV, com fórmulas neutralizadas |
+| `/auditoria/relatorio` | o mesmo, para imprimir ou salvar em PDF |
+
+A exportação vai até 5.000 registros e também fica na trilha.
+
+## Em um módulo novo
+Nada a ligar. O `Fato` do evento e a opção `auditoria` da rota bastam: veja [convenções](../convencoes.md#auditoria).
+
+## Testes
+`TrilhaTest` (adulterações, gravações simultâneas, guarda), `AuditoriaTest` (telas, ruído, dado secreto, motivo), `AuditStoreTest`, `FatoTest`, `PlanilhaTest`. A proteção foi conferida desligando cada parte de propósito. Isso revelou que nenhum teste percebia a falta do próprio encadeamento; agora um percebe.
+
+## Ainda não existe
+Gravação por fila (hoje a pessoa espera os milésimos da gravação), alertas de padrões suspeitos e filtro por IP.

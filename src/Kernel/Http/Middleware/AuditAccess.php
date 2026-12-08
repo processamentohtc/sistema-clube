@@ -40,11 +40,17 @@ final class AuditAccess implements MiddlewareInterface
         $userAgent = Texto::paraRegistro($request->getHeaderLine('User-Agent'), 400) ?: 'desconhecido';
 
         // Contexto para os eventos de domínio que ocorrerão ao processar a requisição.
-        $this->contexto->definir((string) $nome, $usuarioId, $ip, $userAgent);
+        $origem = match (true) {
+            $usuarioId === null => AuditContext::VISITANTE,
+            $request->getAttribute('por_token') === true => AuditContext::INTEGRACAO,
+            default => AuditContext::PESSOA,
+        };
+        $this->contexto->definir((string) $nome, $usuarioId, $ip, $userAgent, $origem);
 
         /** @var array{path?:string, opts?:array<string,mixed>, modulo?:?string}|null $rota */
         $rota = $request->getAttribute('route');
-        [$operacao, $frase] = ($rota['opts'] ?? [])['auditoria'] ?? ['Acesso', null];
+        [$operacao, $frase, $tipo] = (($rota['opts'] ?? [])['auditoria'] ?? ['Acesso', null]) + [2 => null];
+        $id = ((array) $request->getAttribute('vars'))['id'] ?? null;
 
         // Quem lê a trilha não pode abrir um link que é de outra pessoa.
         $caminho = (($rota['opts'] ?? [])['endereco_secreto'] ?? false) === true
@@ -69,6 +75,9 @@ final class AuditAccess implements MiddlewareInterface
                 modulo: $rota['modulo'] ?? null,
                 operacao: $operacao,
                 frase: $frase,
+                origem: $origem,
+                registroTipo: $id !== null ? $tipo : null,
+                registroId: $id !== null && $tipo !== null ? (string) $id : null,
             ));
         }
     }

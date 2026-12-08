@@ -11,12 +11,12 @@
 | **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
 | **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
-| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 e E5.2 concluídas; próxima, E5.3 |
+| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1, E5.2 e E5.4 concluídas; próxima, E5.3 |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
 | **E7** | Pronto para publicar, no clube ou fora | ⏳ E7.1 (usuários e papéis) concluída; o restante é obrigatório antes do uso real |
 | **E8** | Módulos completos em si mesmos | ✅ concluída em 08/12/2026 |
 
-**Ordem sugerida para fechar a fundação:** E5.4 (auditoria detalhada) → E5.3 (telas da equipe) → E6 → restante da E7.
+**Ordem sugerida para fechar a fundação:** E5.3 (telas da equipe) → E6 → restante da E7 → E5.5.
 
 Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube. A E7 pode esperar até perto da publicação.
 
@@ -133,7 +133,7 @@ Cada etapa é publicada sozinha, com as telas conferidas em tamanho de iPhone no
 | **E5.1** Base | Bootstrap local, tema do clube, estrutura da página, navegação, componentes (cartão/tabela, campo com **olho na senha**, botão, aviso, confirmação) e testes de celular. Design system, identidade do Harmonia e **todas** as telas no padrão. **Concluída** | todos |
 | **E5.2** Associado e convidado | desenho dos fluxos de eventos, inscrição, pagamento, comprovante, meus dados; telas de "sessão encerrada", "não encontrado" e erro; ícone para a Tela de Início. **Concluída** | quem mais usa celular |
 | **E5.3** Equipe | desenho dos fluxos de associados, eventos, inscritos e pagamentos; busca e páginas nas listas | secretaria e diretoria |
-| **E5.4** Auditoria | registro afetado, antes e depois, ações sensíveis, período, histórico do registro, exportação, menos ruído (ADR 0015) e a tela nova | diretoria |
+| **E5.4** Auditoria | registro afetado, antes e depois, ações sensíveis, período, histórico do registro, exportação, menos ruído (ADR 0015) e a tela nova. **Concluída** | diretoria |
 | **E5.5** Fechamento | revisão de teclado, contraste medido e leitor de tela; o VoiceOver depende de um iPhone | todos |
 
 **Entregue na E5.1**
@@ -154,6 +154,16 @@ Cada etapa é publicada sozinha, com as telas conferidas em tamanho de iPhone no
 - **Tela de Início:** ícone, nome e manifesto, com a explicação no início do portal.
 - **Testes** percorrem inscrição, pagamento recusado, pagamento aprovado e cancelamento no motor do Safari.
 - **Corrigido no caminho:** a página inicial pública era um texto técnico de exemplo; eventos já realizados continuavam em "Próximos eventos"; dava para cancelar inscrição de evento que já aconteceu.
+
+**Entregue na E5.4** ([módulo Auditoria](modulos/auditoria.md))
+- **O que mudou:** todo evento de domínio traz o registro afetado e o antes e depois de cada campo. O histórico está a um toque da ficha.
+- **Quem olhou:** a consulta à ficha de um associado diz de quem era e entra no histórico dele.
+- **Motivo obrigatório** para excluir associado e para cancelar ou excluir evento.
+- **Menos ruído:** abrir uma tela comum não é mais registrado, e cada alteração gera um registro só.
+- **Adulteração aparece:** registros encadeados e `auditoria:conferir`. **Guarda de 5 anos:** `auditoria:descartar`.
+- **Tela nova:** período, busca, módulo e só o que merece atenção; planilha e PDF, com a exportação também registrada.
+- **Para os próximos módulos:** `Fato`, `Justificativa`, `Planilha`, `t.historico()` e a tela comum que pede o motivo. O gerador já cria tudo isso.
+- **Corrigido no caminho:** o CPF completo aparecia nas frases; salvar sem mudar nada contava como alteração; dava para cancelar um evento sem querer, trocando uma opção do formulário.
 
 **Ainda não existe:** aviso por e-mail de que a inscrição foi confirmada (depende de Notificações) e "continuar conectado". No ícone da Tela de Início, a pessoa pode precisar entrar de novo.
 
@@ -181,6 +191,7 @@ O que o teste automático não alcança. Quinze minutos bastam:
   - as telas deixaram de oferecer botões que a pessoa não pode usar (`pode()`).
   - **Corrigido no caminho:** associado excluído continuava com a conta do portal ativa; a auditoria guardava endereços secretos de convites e comprovantes, que abrem para quem os conhece.
 - **E-mail:** avisar a dona da conta quando alguém gerar um link ou mudar o acesso dela; "esqueci minha senha" sem passar pela secretaria.
+- **Auditoria:** agendar `auditoria:conferir` (todo dia) e `auditoria:descartar` (todo mês), avisar alguém quando a conferência falhar e guardar a última linha conferida **fora do servidor**.
 - Registro do servidor web sem os endereços secretos (`/senha/`, `/convite/`, `/inscricao/`).
 - `APP_URL`, HTTPS obrigatório em produção e área interna limitável por rede.
 - Comando que confere o ambiente e recusa configuração insegura. (Dados de demonstração em produção já são recusados, desde a E8.)
@@ -213,7 +224,7 @@ O clube avisou que virão muitos módulos ainda não previstos e pediu para fech
 | Identidade visual? | Logotipos enviados; **seguir o site** harmoniatenisclube.com.br | [design system](design-system.md) e ADR 0016 |
 | Quem testa no iPhone? | **Ninguém por enquanto**; testar só no tamanho de iPhone | teste no aparelho adiado (ADR 0014) |
 | Mensagens entre quem? | **E-mails internos, não chat:** sistema → usuários, entre usuários e, pouco, secretaria ↔ associado | ADR 0017, na Fase 3 |
-| Auditoria: antes e depois, por quanto tempo? | **5 anos** (o usual no clube é 1) | ADR 0015 aceito; E5.4 liberada |
+| Auditoria: antes e depois, por quanto tempo? | **5 anos** (o usual no clube é 1) | ADR 0015, feito na E5.4 |
 | Setores? | Secretaria, Portaria, Limpeza, Cozinha, Bar, Manutenção e Quadras, **podendo criar outros**. Responsáveis depois | módulo Setores pronto (E8); faltam os responsáveis |
 | Módulo de Compras? | **Talvez, mais tarde.** Virão muitos módulos: a fundação precisa ser sólida, padronizada e bem documentada | fase E8, concluída |
 

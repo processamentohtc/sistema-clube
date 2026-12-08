@@ -44,7 +44,7 @@ final class EventosModule extends Modulo
         ]);
         $routes->get('/eventos/{id:\d+}', [EventoPublicoController::class, 'ver'], [
             'public' => true,
-            'auditoria' => ['Acesso', 'Abriu a divulgação de um evento.'],
+            'auditoria' => ['Acesso', 'Abriu a divulgação de um evento.', 'Evento'],
         ]);
 
         // Gestão interna.
@@ -62,19 +62,31 @@ final class EventosModule extends Modulo
         ]);
         $routes->get('/gestao/eventos/{id:\d+}', [EventoController::class, 'ver'], [
             'permission' => 'eventos.ver',
-            'auditoria' => ['Consulta', 'Consultou um evento.'],
+            'auditoria' => ['Consulta', 'Consultou um evento.', 'Evento'],
         ]);
         $routes->get('/gestao/eventos/{id:\d+}/editar', [EventoController::class, 'editar'], [
             'permission' => 'eventos.editar',
-            'auditoria' => ['Edição', 'Abriu a edição de um evento.'],
+            'auditoria' => ['Edição', 'Abriu a edição de um evento.', 'Evento'],
         ]);
         $routes->post('/gestao/eventos/{id:\d+}', [EventoController::class, 'atualizar'], [
             'permission' => 'eventos.editar',
-            'auditoria' => ['Edição', 'Enviou a alteração de um evento.'],
+            'auditoria' => ['Edição', 'Enviou a alteração de um evento.', 'Evento'],
+        ]);
+        $routes->get('/gestao/eventos/{id:\d+}/cancelar', [EventoController::class, 'confirmarCancelamento'], [
+            'permission' => 'eventos.editar',
+            'auditoria' => ['Cancelamento', 'Abriu o cancelamento de um evento.', 'Evento'],
+        ]);
+        $routes->post('/gestao/eventos/{id:\d+}/cancelar', [EventoController::class, 'cancelar'], [
+            'permission' => 'eventos.editar',
+            'auditoria' => ['Cancelamento', 'Pediu para cancelar um evento.', 'Evento'],
+        ]);
+        $routes->get('/gestao/eventos/{id:\d+}/excluir', [EventoController::class, 'confirmarExclusao'], [
+            'permission' => 'eventos.excluir',
+            'auditoria' => ['Exclusão', 'Abriu a exclusão de um evento.', 'Evento'],
         ]);
         $routes->post('/gestao/eventos/{id:\d+}/excluir', [EventoController::class, 'excluir'], [
             'permission' => 'eventos.excluir',
-            'auditoria' => ['Exclusão', 'Excluiu um evento.'],
+            'auditoria' => ['Exclusão', 'Pediu para excluir um evento.', 'Evento'],
         ]);
     }
 

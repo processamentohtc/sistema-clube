@@ -56,7 +56,10 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
         // O que tiver sido gravado também não pode voltar ativo em nenhuma tela.
         foreach ($this->visitar($container) as $visita) {
             self::assertLessThan(500, $visita['status'], "{$visita['rota']} quebrou depois dos ataques a {$rota}");
-            self::assertStringNotContainsString(self::ROTEIRO, $visita['corpo'], "{$visita['rota']} devolveu código ativo");
+            // Um arquivo baixado não é aberto pelo navegador: ali o texto é só texto.
+            if (!$visita['baixa']) {
+                self::assertStringNotContainsString(self::ROTEIRO, $visita['corpo'], "{$visita['rota']} devolveu código ativo");
+            }
         }
     }
 

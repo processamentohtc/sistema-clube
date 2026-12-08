@@ -85,7 +85,7 @@ composer serve                  # http://127.0.0.1:8080
 ```
 
 Comandos do console: `modulo:criar`, `db:migrate` (tabelas e permissões), `db:seed` (demonstração, só em desenvolvimento),
-`conta:administrador` (primeira conta), `api:token <email> "<rótulo>"`, `app:sobre`.
+`conta:administrador` (primeira conta), `auditoria:conferir` (adulteração), `auditoria:descartar` (mais de 5 anos), `api:token <email> "<rótulo>"`, `app:sobre`.
 
 > **Ambiente Windows / PHP 8.5 (observação desta base):** o CLI pode subir sem `openssl`/`curl`.
 > O **Composer** precisa das duas (`curl` é obrigatório no 8.5) e os **testes** precisam de `openssl`.
@@ -111,9 +111,12 @@ composer verificar   # estilo + PHPStan + PHPUnit + smoke: tudo precisa passar
 - Escrita de dados e acesso a dado pessoal/sensível **devem** gerar registro — isso já acontece
   automaticamente via `AuditAccess` (acessos) e eventos de domínio (`DomainEvent` + `AuditSubscriber`).
   **Não** espalhe gravação de auditoria manual pelas telas.
-- Todo novo `DomainEvent` relevante entra na trilha sozinho; dê a ele uma **descrição legível**.
+- Todo `DomainEvent` entra na trilha sozinho, com uma **frase legível** e um `fato()`: registro afetado, antes e depois, se é sensível (ADR `0015`).
+  CPF só mascarado; senha, código e credencial **nunca**. Regras em `framework-docs/convencoes.md#auditoria`.
+- Tela que mostra dado de uma pessoa: a operação da rota **termina em "dados pessoais"**, senão a abertura não é registrada.
+- A trilha é **encadeada**: nunca altere `Corrente::COLUNAS` nem grave em `registros_auditoria` fora do `AuditStore`.
 - A auditoria grava em **banco separado** (`config/auditoria.php` / `AUDIT_DB_DSN`) e **nunca** pode
-  derrubar a requisição (há espelho em arquivo como rede de segurança). Ver ADR `0003`.
+  derrubar a requisição (se o banco falhar, o registro vai para um arquivo). Ver ADR `0003`.
 - A aplicação só **lê** a trilha (tela `/auditoria`, permissão `auditoria.ver`, só Administrador).
 
 ## 8. Estado atual e próximos passos
@@ -138,7 +141,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**381 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**425 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -157,13 +160,15 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Teste em um iPhone de verdade **adiado pelo clube**, que não tem um agora (lista em `planejamento.md`). Teste só no tamanho de iPhone.
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
+- `auditoria:conferir` e `auditoria:descartar` ainda não estão agendados (E7).
+- Evento cancelado não avisa os inscritos: depende de Notificações.
 - Sem envio de e-mail: o link de senha é entregue por quem administra (WhatsApp), e ninguém é avisado de mudança na própria conta.
 - **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E5.4, E5.3, E6...). Depois, Fase 3 do produto:
+**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E5.3, E6...). Depois, Fase 3 do produto:
 Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

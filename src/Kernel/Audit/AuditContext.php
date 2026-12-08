@@ -14,13 +14,22 @@ namespace Clube\Kernel\Audit;
  */
 final class AuditContext
 {
+    public const string PESSOA = 'pessoa';
+    public const string VISITANTE = 'visitante'; // não entrou no sistema
+    public const string INTEGRACAO = 'integracao'; // outro sistema, com token
+    public const string SISTEMA = 'sistema'; // comando no servidor
+
     private string $usuario = 'Sistema';
     private ?int $usuarioId = null;
     private string $ip = 'interno';
     private string $userAgent = 'CLI';
+    private string $origem = self::SISTEMA;
+    private int $fatos = 0;
 
-    public function definir(string $usuario, ?int $usuarioId, string $ip, string $userAgent): void
+    public function definir(string $usuario, ?int $usuarioId, string $ip, string $userAgent, string $origem = self::PESSOA): void
     {
+        $this->origem = $origem;
+        $this->fatos = 0;
         $this->usuario = $usuario;
         $this->usuarioId = $usuarioId;
         $this->ip = $ip;
@@ -34,6 +43,25 @@ final class AuditContext
     {
         $this->usuario = $usuario;
         $this->usuarioId = $usuarioId;
+        $this->origem = self::PESSOA;
+    }
+
+    public function contarFato(): void
+    {
+        $this->fatos++;
+    }
+
+    /**
+     * Já há um fato desta requisição na trilha? Então ele conta melhor do que "enviou o formulário".
+     */
+    public function teveFato(): bool
+    {
+        return $this->fatos > 0;
+    }
+
+    public function origem(): string
+    {
+        return $this->origem;
     }
 
     public function usuario(): string

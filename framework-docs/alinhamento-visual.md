@@ -32,6 +32,8 @@ As duas referências do Figma têm o mesmo problema da tabela. Ou seja: aproveit
 **As nossas telas também não estão prontas para o celular.** Quatro estouram a largura (lista, ficha e cadastro de associados; lista de eventos), e o menu ocupa três linhas.
 
 ## Auditoria: ideia por ideia
+> Feito na E5.4. A tela ficou mais simples que o proposto: filtros sempre à vista, detalhe em página própria também no computador, e nenhum indicador no topo. O encadeamento agora existe, e a tela mostra a data da última conferência.
+
 | Ideia da especificação | Decisão proposta | Motivo |
 |---|---|---|
 | Antes e depois de cada campo | **adotar** | já é requisito nosso (doc 15 §2) e ainda não existe. No celular, um valor embaixo do outro, com as palavras "Antes" e "Depois": cor sozinha não basta |

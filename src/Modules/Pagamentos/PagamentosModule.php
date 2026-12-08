@@ -45,7 +45,7 @@ final class PagamentosModule extends Modulo
 
         $routes->post('/portal/inscricoes/{id:\d+}/pagar', [PagamentoController::class, 'pagarNoPortal'], [
             'area' => 'portal',
-            'auditoria' => ['Pagamento', 'Pediu para pagar a taxa de uma inscrição.'],
+            'auditoria' => ['Pagamento', 'Pediu para pagar a taxa de uma inscrição.', 'Inscrição'],
         ]);
         $routes->post('/inscricao/{codigo:ins_[a-f0-9]+}/pagar', [PagamentoController::class, 'pagarComoConvidado'], [
             'public' => true,
@@ -58,7 +58,7 @@ final class PagamentosModule extends Modulo
         ]);
         $routes->get('/gestao/eventos/{id:\d+}/pagamentos', [PagamentoGestaoController::class, 'doEvento'], [
             'permission' => 'pagamentos.ver',
-            'auditoria' => ['Consulta', 'Consultou os pagamentos de um evento.'],
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou os pagamentos de um evento.', 'Evento'],
         ]);
 
         // Página do provedor de mentira: só existe em desenvolvimento.

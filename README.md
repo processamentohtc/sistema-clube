@@ -29,7 +29,7 @@ composer serve       # http://127.0.0.1:8080
 - Páginas públicas: `/`, `/privacidade` (Política de Privacidade); login em `/entrar`.
 - Área interna: `/associados` (exige login + acesso operacional + permissão).
 - Portal do associado: `/portal` (exige login vinculado a um associado).
-- Auditoria: `/auditoria` (interna, somente leitura, permissão `auditoria.ver`).
+- Auditoria: `/auditoria` (interna, somente leitura, permissão `auditoria.ver`). No servidor: `php bin/console auditoria:conferir` e `auditoria:descartar`.
 - API de integração: `GET /api/v1/associados` (envie `Authorization: Bearer <token>`).
 - **Credenciais de dev** (admin, associado de portal, conta/token de integração): ver `src/Modules/Identidade/Infrastructure/ContasDeDemonstracao.php`. Em produção elas são recusadas: crie a primeira conta com `php bin/console conta:administrador`.
 - **Criar um módulo:** `php bin/console modulo:criar` e o [roteiro](framework-docs/criar-um-modulo.md).

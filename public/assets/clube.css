@@ -579,3 +579,12 @@ summary { min-height: var(--clube-alvo-minimo); padding-block: 0.6rem; color: va
 .busca > input { flex: 1; min-width: 0; }
 .paginas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
 .paginas > span { flex: 1; text-align: center; }
+
+/* ---------------------------------------------------------------- Imprimir
+   "Salvar em PDF" usa a impressão do próprio aparelho. */
+@media print {
+    .barra-topo, .barra-inferior, .menu-lateral, .rodape, .pular, .nao-imprimir { display: none !important; }
+    body { background: none; font-size: 11pt; }
+    .pagina { max-width: none; margin: 0 !important; padding: 0; }
+    .item, .cartao { break-inside: avoid; }
+}

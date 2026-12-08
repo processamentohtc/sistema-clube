@@ -1,3 +1,5 @@
 [
-    {"nome": "auditoria", "endereco": "/auditoria", "quem": "equipe", "longa": true}
+    {"nome": "auditoria", "endereco": "/auditoria", "quem": "equipe"},
+    {"nome": "auditoria-registro", "endereco": "/auditoria/1", "quem": "equipe"},
+    {"nome": "auditoria-relatorio", "endereco": "/auditoria/relatorio?sensivel=1", "quem": "equipe"}
 ]

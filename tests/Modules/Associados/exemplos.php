@@ -19,5 +19,5 @@ $associado = [
 return [
     'POST /associados' => ['admin@clube.test', $associado + ['consentimento' => '1']],
     'POST /associados/{id:\d+}' => ['admin@clube.test', ['cpf' => '529.982.247-25', 'situacao' => 'ativo'] + $associado],
-    'POST /associados/{id:\d+}/excluir' => ['admin@clube.test', []],
+    'POST /associados/{id:\d+}/excluir' => ['admin@clube.test', ['justificativa' => 'Pediu desligamento por carta.']],
 ];

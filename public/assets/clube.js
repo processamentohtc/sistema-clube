@@ -169,5 +169,10 @@
     };
 
     document.querySelectorAll('[data-compartilhar]').forEach(prepararCompartilhar);
+
+    document.querySelectorAll('[data-imprimir]').forEach((botao) => {
+        botao.hidden = false;
+        botao.addEventListener('click', () => window.print());
+    });
     document.querySelectorAll('input[type="password"]').forEach(prepararSenha);
 })();

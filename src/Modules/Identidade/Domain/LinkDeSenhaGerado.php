@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clube\Modules\Identidade\Domain;
 
 use Clube\Kernel\Events\DomainEvent;
+use Clube\Kernel\Events\Fato;
 
 /**
  * Fato: alguém gerou um link para outra pessoa criar a senha.
@@ -12,6 +13,7 @@ use Clube\Kernel\Events\DomainEvent;
 final readonly class LinkDeSenhaGerado implements DomainEvent
 {
     public function __construct(
+        public int $usuarioId,
         public string $nome,
     ) {
     }
@@ -19,5 +21,10 @@ final readonly class LinkDeSenhaGerado implements DomainEvent
     public function descricaoAuditoria(): string
     {
         return sprintf('Link para criar a senha gerado para %s.', $this->nome);
+    }
+
+    public function fato(): Fato
+    {
+        return Fato::sobre('Gerou link de senha', 'Usuário', $this->usuarioId, $this->nome, '/gestao/usuarios/' . $this->usuarioId)->sensivel();
     }
 }

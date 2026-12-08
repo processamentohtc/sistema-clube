@@ -36,10 +36,12 @@ final class CriarAdministrador
             throw new \DomainException('Já existe uma conta com este e-mail.');
         }
 
-        $this->transacao->executar(function () use ($usuario, $nova): void {
+        $id = $this->transacao->executar(function () use ($usuario, $nova): int {
             $id = $this->usuarios->salvar($usuario);
             $this->credenciais->definir($id, $this->protetor->meio(), $this->protetor->proteger($nova->valor));
+
+            return $id;
         });
-        $this->events->dispatch(new AdministradorCriado($usuario->nome));
+        $this->events->dispatch(new AdministradorCriado($id, $usuario->nome));
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clube\Modules\Associados\Domain;
 
 use Clube\Kernel\Events\DomainEvent;
+use Clube\Kernel\Events\Fato;
 
 /**
  * Evento de domínio: um associado foi cadastrado. A auditoria o registra
@@ -15,7 +16,7 @@ final readonly class AssociadoCadastrado implements DomainEvent
     public function __construct(
         public int $associadoId,
         public string $nome,
-        public string $cpf,
+        public string $cpf, // mascarado
     ) {
     }
 
@@ -26,5 +27,10 @@ final readonly class AssociadoCadastrado implements DomainEvent
             $this->nome,
             $this->cpf,
         );
+    }
+
+    public function fato(): Fato
+    {
+        return Fato::sobre('Cadastrou', 'Associado', $this->associadoId, $this->nome, '/associados/' . $this->associadoId);
     }
 }

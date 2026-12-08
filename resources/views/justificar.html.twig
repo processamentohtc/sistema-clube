@@ -1,0 +1,28 @@
+{#
+  Pede o motivo antes de algo que não se desfaz com facilidade. Recebe: titulo, explicacao, acao (endereço do
+  envio), botao, voltar, valores, erros, erro. Use com Shared\Justificativa.
+#}
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}{{ titulo }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ titulo }}</h1>
+        {{ t.aviso('erro', erro) }}
+        <p>{{ explicacao }}</p>
+
+        <form method="post" action="{{ acao }}">
+            {{ f.texto_longo('justificativa', 'Motivo *', valores, erros, {rows: 3, maxlength: constant('Clube\\Shared\\Justificativa::MAXIMO'), required: true},
+                'Uma frase curta. Fica na auditoria, com o seu nome.') }}
+            <div class="acoes">
+                <button type="submit" class="btn btn-danger acao-principal">{{ botao }}</button>
+                <a class="btn btn-outline-primary acao-principal" href="{{ voltar }}">Voltar</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

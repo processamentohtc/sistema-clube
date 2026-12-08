@@ -121,4 +121,32 @@ final class Evento
 
         return $agora <= $limite;
     }
+
+    public function cancelado(): self
+    {
+        $cancelado = clone $this;
+        $cancelado->situacao = SituacaoEvento::Cancelado;
+
+        return $cancelado;
+    }
+
+    /**
+     * O evento como as pessoas leem, para a auditoria comparar o antes e o depois.
+     *
+     * @return array<string,?string>
+     */
+    public function paraAuditoria(): array
+    {
+        return [
+            'Título' => $this->titulo,
+            'Descrição' => $this->descricao,
+            'Local' => $this->local,
+            'Início' => $this->inicioEm->format('d/m/Y H:i'),
+            'Inscrições até' => $this->inscricoesAte?->format('d/m/Y H:i'),
+            'Vagas' => $this->vagas === null ? 'sem limite' : (string) $this->vagas,
+            'Taxa do associado' => $this->taxaAssociado->formatado(),
+            'Taxa do convidado' => $this->taxaConvidado->formatado(),
+            'Situação' => $this->situacao->rotulo(),
+        ];
+    }
 }

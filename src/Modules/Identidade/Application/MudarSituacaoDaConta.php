@@ -59,6 +59,6 @@ final class MudarSituacaoDaConta
         $this->usuarios->salvar($usuario->comSituacao($ativa));
         $this->sessao->encerrarTodas($usuario->id);
         $this->links->cancelar($usuario->id);
-        $this->events->dispatch(new SituacaoDaContaMudou($usuario->nome, $ativa, $motivo));
+        $this->events->dispatch(new SituacaoDaContaMudou($usuario->id, $usuario->nome, $ativa, $motivo));
     }
 }

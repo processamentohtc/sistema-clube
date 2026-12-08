@@ -6,6 +6,8 @@ declare(strict_types=1);
 use Clube\Kernel\Application;
 use Clube\Kernel\Console\AboutCommand;
 use Clube\Kernel\Console\ApiTokenCommand;
+use Clube\Kernel\Console\AuditoriaConferirCommand;
+use Clube\Kernel\Console\AuditoriaDescartarCommand;
 use Clube\Kernel\Console\DbMigrateCommand;
 use Clube\Kernel\Console\DbRecriarCommand;
 use Clube\Kernel\Console\DbSeedCommand;
@@ -25,6 +27,8 @@ $console->add($app->get(DbSeedCommand::class));
 $console->add($app->get(DbRecriarCommand::class));
 $console->add($app->get(ApiTokenCommand::class));
 $console->add($app->get(ModuloCriarCommand::class));
+$console->add($app->get(AuditoriaConferirCommand::class));
+$console->add($app->get(AuditoriaDescartarCommand::class));
 foreach ($app->get(Catalogo::class)->instalados() as $modulo) {
     foreach ($modulo->comandos() as $comando) {
         $console->add($app->get($comando));

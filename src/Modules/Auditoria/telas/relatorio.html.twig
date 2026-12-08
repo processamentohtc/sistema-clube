@@ -1,0 +1,32 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Relatório da auditoria · {{ app_nome }}{% endblock %}
+
+{% block conteudo %}
+    <h1>Relatório da auditoria</h1>
+    <p>
+        Período e filtro: {{ filtro.emPalavras }}. {{ registros|length }} registros, do mais recente para o mais antigo.
+        Feito em {{ feito_em|quando }}.
+    </p>
+    {% if registros|length == maximo %}
+        {{ t.aviso('atencao', 'O relatório vai até ' ~ maximo ~ ' registros, e pode haver mais. Escolha um período menor.') }}
+    {% endif %}
+    <div class="acoes nao-imprimir">
+        <button type="button" class="btn btn-primary acao-principal" data-imprimir hidden>Imprimir ou salvar em PDF</button>
+        <a class="btn btn-outline-primary acao-principal" href="/auditoria?{{ filtro.paraEndereco|url_encode }}">Voltar</a>
+    </div>
+
+    {% for r in registros %}
+        <article class="item">
+            <p><strong>{{ r.descricao }}</strong></p>
+            <p>{{ r.usuario }} · {{ r.ocorrido_em|date('d/m/Y H:i') }} · IP {{ r.ip }}{{ r.sensivel ? ' · sensível' }}</p>
+            {% if r.justificativa %}<p>Motivo: {{ r.justificativa }}</p>{% endif %}
+            {% if r.mudancas %}
+                <ul>
+                    {% for m in r.mudancas %}<li>{{ m.campo }}: de “{{ m.antes ?? 'vazio' }}” para “{{ m.depois ?? 'vazio' }}”</li>{% endfor %}
+                </ul>
+            {% endif %}
+        </article>
+    {% endfor %}
+{% endblock %}

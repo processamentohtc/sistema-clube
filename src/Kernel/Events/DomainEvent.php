@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Clube\Kernel\Events;
 
 /**
- * Marcador de evento de domínio. Todo fato de negócio relevante implementa
- * esta interface — e a auditoria o registra automaticamente, usando a
- * descrição legível, sem o núcleo conhecer o módulo de origem.
+ * Um fato de negócio. Todo fato entra na auditoria sozinho (ADR 0015), sem o núcleo
+ * conhecer o módulo de origem.
  */
 interface DomainEvent
 {
     /**
-     * Frase legível para humanos (ver doc 15), ex.:
-     * "Associado Carlos Andrade (CPF 123...) foi cadastrado."
+     * Frase que um leigo entende: "Associado Carlos Andrade teve o cadastro alterado." Sem
+     * senha, código ou CPF completo.
      */
     public function descricaoAuditoria(): string;
+
+    /**
+     * Que ação foi, sobre qual registro e o que mudou.
+     */
+    public function fato(): Fato;
 }

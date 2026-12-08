@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Entrada;
 
+use Clube\Shared\Justificativa;
+
 /**
  * Lê campos externos conferindo tipo, tamanho e formato, e anota um erro por
  * campo. Só existe dentro de {@see Entrada::ler}, que barra o resultado se
@@ -127,6 +129,39 @@ final class Leitor
         }
 
         return $valor;
+    }
+
+    /**
+     * O motivo de algo que não se desfaz com facilidade. Use com a tela justificar.html.twig.
+     */
+    public function justificativa(): string
+    {
+        $motivo = $this->textoLongoOpcional('justificativa', 'Motivo', Justificativa::MAXIMO) ?? '';
+        $problema = (new Aceito(static fn (string $v): Justificativa => new Justificativa($v)))->conferir($motivo);
+        if ($problema !== null) {
+            $this->recusar('justificativa', $problema);
+        }
+
+        return $motivo;
+    }
+
+    /**
+     * Dia de um calendário (campo type="date"), na hora do clube.
+     */
+    public function diaOpcional(string $campo, string $rotulo): ?\DateTimeImmutable
+    {
+        $valor = $this->textoOpcional($campo, $rotulo, 10);
+        if ($valor === null) {
+            return null;
+        }
+        $dia = \DateTimeImmutable::createFromFormat('!Y-m-d', $valor);
+        if ($dia === false || $dia->format('Y-m-d') !== $valor || (int) $dia->format('Y') < 1900) {
+            $this->recusar($campo, sprintf('Confira a data em “%s”.', $rotulo));
+
+            return null;
+        }
+
+        return $dia;
     }
 
     /**

@@ -3,5 +3,6 @@
     {"nome": "evento-publico", "endereco": "/eventos/1", "quem": "visitante"},
     {"nome": "gestao-eventos", "endereco": "/gestao/eventos", "quem": "equipe"},
     {"nome": "gestao-evento", "endereco": "/gestao/eventos/1", "quem": "equipe"},
-    {"nome": "gestao-evento-novo", "endereco": "/gestao/eventos/novo", "quem": "equipe"}
+    {"nome": "gestao-evento-novo", "endereco": "/gestao/eventos/novo", "quem": "equipe"},
+    {"nome": "evento-cancelar", "endereco": "/gestao/eventos/1/cancelar", "quem": "equipe"}
 ]

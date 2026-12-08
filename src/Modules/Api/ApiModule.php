@@ -28,7 +28,7 @@ final class ApiModule extends Modulo
         ]);
         $routes->get('/api/v1/associados/{id:\d+}', [AssociadosApiController::class, 'ver'], [
             'area' => 'api', 'permission' => 'associados.ver',
-            'auditoria' => ['Consulta de dados pessoais', 'Consultou um associado pela API.'],
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou um associado pela API.', 'Associado'],
         ]);
     }
 }

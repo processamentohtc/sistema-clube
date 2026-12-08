@@ -19,10 +19,8 @@
             {% if e.situacao.ehPublico %}
                 <a class="btn btn-outline-primary" href="/eventos/{{ e.id }}" target="_blank" rel="noopener">Ver página pública</a>
             {% endif %}
-            {% if pode('eventos.excluir') %}<form method="post" action="/gestao/eventos/{{ e.id }}/excluir"
-                  data-confirmar="Excluir este evento? O registro é preservado para histórico e auditoria." data-confirmar-acao="Excluir">
-                <button type="submit" class="btn btn-outline-danger">Excluir</button>
-            </form>{% endif %}
+            {% if pode('eventos.editar') and e.situacao.value != 'cancelado' %}<a class="btn btn-outline-danger" href="/gestao/eventos/{{ e.id }}/cancelar">Cancelar evento</a>{% endif %}
+            {% if pode('eventos.excluir') %}<a class="btn btn-outline-danger" href="/gestao/eventos/{{ e.id }}/excluir">Excluir</a>{% endif %}
         </div>
 
         <dl class="dados">
@@ -56,6 +54,7 @@
             </form>
         {% endif %}
 
+        {{ t.historico('Evento', e.id) }}
         {{ t.voltar('/gestao/eventos', 'Voltar aos eventos') }}
     </div>
 {% endblock %}

@@ -54,6 +54,6 @@ final class TrocarSenha
         $this->credenciais->definir($usuarioId, $this->protetor->meio(), $this->protetor->proteger($senha->valor));
         $this->sessao->encerrarTodas($usuarioId);
         $this->sessao->abrir($usuarioId); // este aparelho continua
-        $this->events->dispatch(new SenhaAlterada($nome));
+        $this->events->dispatch(new SenhaAlterada($usuarioId, $nome));
     }
 }

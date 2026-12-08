@@ -177,15 +177,55 @@ final class AssociadoController
     /**
      * @param array<string,string> $vars
      */
-    public function excluir(ServerRequestInterface $request, array $vars): ResponseInterface
+    public function confirmarExclusao(ServerRequestInterface $request, array $vars): string
     {
+        return $this->telaDeExclusao($this->encontrar($vars), []);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function excluir(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    {
+        $associado = $this->encontrar($vars);
+        $entrada = Entrada::doFormulario($request);
+
         try {
-            $this->excluir->executar((int) $vars['id']);
-        } catch (\DomainException $e) {
-            throw new NaoEncontrado('Não encontramos este associado. Ele pode ter sido excluído.');
+            $this->excluir->executar((int) $vars['id'], $entrada->ler(static fn (Leitor $l): string => $l->justificativa()));
+        } catch (\DomainException | \InvalidArgumentException $e) {
+            return $this->telaDeExclusao($associado, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
 
         return $this->redirecionar('/associados');
+    }
+
+    /**
+     * @param array<string,mixed> $valores
+     * @param array<string,string> $erros
+     */
+    private function telaDeExclusao(Associado $associado, array $valores, ?string $erro = null, array $erros = []): string
+    {
+        $endereco = '/associados/' . $associado->id();
+
+        return $this->twig->render('justificar.html.twig', [
+            'titulo' => 'Excluir ' . $associado->nome() . '?',
+            'explicacao' => 'O associado sai das listas e perde o acesso ao portal. O histórico é preservado.',
+            'acao' => $endereco . '/excluir',
+            'botao' => 'Excluir associado',
+            'voltar' => $endereco,
+            'valores' => $valores,
+            'erro' => $erro,
+            'erros' => $erros,
+        ]);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    private function encontrar(array $vars): Associado
+    {
+        return $this->associados->porId((int) $vars['id'])
+            ?? throw new NaoEncontrado('Não encontramos este associado. Ele pode ter sido excluído.');
     }
 
     /**

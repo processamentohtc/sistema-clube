@@ -18,7 +18,8 @@ Primeiro módulo de domínio e **referência** de como construir os demais (DDD 
 | GET | `/associados/{id}/exportar` | `associados.ver` (exporta os dados em JSON — LGPD) |
 | GET | `/associados/{id}/editar` | `associados.editar` |
 | POST | `/associados/{id}` | `associados.editar` |
-| POST | `/associados/{id}/excluir` | `associados.excluir` |
+| GET | `/associados/{id}/excluir` | `associados.excluir` (explica e pede o motivo) |
+| POST | `/associados/{id}/excluir` | `associados.excluir` (motivo obrigatório) |
 
 As permissões são declaradas no namespace `associados.*` e semeadas (`db:seed`), vinculadas aos papéis Administrador e Secretaria.
 
@@ -31,7 +32,7 @@ As permissões são declaradas no namespace `associados.*` e semeadas (`db:seed`
 2. `CadastrarAssociado` valida (CPF, nome, CPF único), cria o agregado com dependentes, persiste e dispara `AssociadoCadastrado`.
 3. A **auditoria** registra o evento automaticamente (via `DomainEvent`), sem chamada manual.
 
-A edição (`EditarAssociado`) segue o mesmo desenho: valida, permite trocar a **situação** e os dependentes (substituídos em bloco), e dispara `AssociadoAtualizado`. A exclusão (`ExcluirAssociado`) dispara `AssociadoExcluido`. Os três eventos entram na auditoria com descrição legível.
+A edição (`EditarAssociado`) segue o mesmo desenho: valida, permite trocar a **situação** e os dependentes (substituídos em bloco), e dispara `AssociadoAtualizado`. A exclusão (`ExcluirAssociado`) dispara `AssociadoExcluido`. Os três entram na auditoria: a edição com o antes e depois de cada campo, a exclusão com o motivo, o CPF sempre mascarado. Salvar sem mudar nada não gera registro. A ficha leva ao histórico, que mostra também quem a abriu.
 
 **Consentimento LGPD**: o cadastro exige aceite da Política de Privacidade (checkbox obrigatório + validação no servidor); guarda-se `consentimento_em`, preservado na edição. Ver [Acessibilidade e LGPD](../acessibilidade-e-lgpd.md).
 
@@ -39,4 +40,4 @@ A edição (`EditarAssociado`) segue o mesmo desenho: valida, permite trocar a *
 Declaradas em `AssociadosModule`: `ligacoes()` e `permissoes()`. As categorias iniciais (Titular, Familiar, Temporário) vêm de uma migration do módulo.
 
 ## Próximos passos
-Busca/paginação na lista, consentimento LGPD no cadastro, e exposição por API (`/api/v1/associados`) quando o app entrar.
+Busca e páginas na lista (E5.3).

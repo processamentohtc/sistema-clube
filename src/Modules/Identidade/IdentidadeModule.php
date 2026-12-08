@@ -98,43 +98,43 @@ final class IdentidadeModule extends Modulo
         ]);
         $routes->get('/gestao/usuarios/{id:\d+}', [UsuarioController::class, 'ver'], [
             'permission' => 'identidade.ver',
-            'auditoria' => ['Consulta de dados pessoais', 'Consultou a conta de um usuário.'],
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou a conta de um usuário.', 'Usuário'],
         ]);
         $routes->get('/gestao/usuarios/{id:\d+}/editar', [UsuarioController::class, 'editar'], [
             'permission' => 'identidade.editar',
-            'auditoria' => ['Edição', 'Abriu a edição de um usuário.'],
+            'auditoria' => ['Edição', 'Abriu a edição de um usuário.', 'Usuário'],
         ]);
         $routes->post('/gestao/usuarios/{id:\d+}', [UsuarioController::class, 'salvar'], [
             'permission' => 'identidade.editar',
-            'auditoria' => ['Edição', 'Enviou a alteração de um usuário.'],
+            'auditoria' => ['Edição', 'Enviou a alteração de um usuário.', 'Usuário'],
         ]);
         $routes->post('/gestao/usuarios/{id:\d+}/situacao', [UsuarioController::class, 'mudarSituacao'], [
             'permission' => 'identidade.editar',
-            'auditoria' => ['Situação da conta', 'Pediu para desativar ou reativar uma conta.'],
+            'auditoria' => ['Situação da conta', 'Pediu para desativar ou reativar uma conta.', 'Usuário'],
         ]);
         $routes->get('/gestao/usuarios/{id:\d+}/link', [UsuarioController::class, 'link'], [
             'permission' => 'identidade.editar',
-            'auditoria' => ['Link de senha', 'Abriu a tela do link de senha de um usuário.'],
+            'auditoria' => ['Link de senha', 'Abriu a tela do link de senha de um usuário.', 'Usuário'],
         ]);
         $routes->post('/gestao/usuarios/{id:\d+}/link', [UsuarioController::class, 'gerarLink'], [
             'permission' => 'identidade.editar',
-            'auditoria' => ['Link de senha', 'Pediu um link para um usuário criar a senha.'],
+            'auditoria' => ['Link de senha', 'Pediu um link para um usuário criar a senha.', 'Usuário'],
         ]);
         $routes->get('/gestao/usuarios/{id:\d+}/administrador', [UsuarioController::class, 'administrador'], [
             'permission' => 'identidade.papeis',
-            'auditoria' => ['Administrador', 'Abriu a tela que dá ou tira o acesso de administrador.'],
+            'auditoria' => ['Administrador', 'Abriu a tela que dá ou tira o acesso de administrador.', 'Usuário'],
         ]);
         $routes->post('/gestao/usuarios/{id:\d+}/administrador', [UsuarioController::class, 'mudarAdministrador'], [
             'permission' => 'identidade.papeis',
-            'auditoria' => ['Administrador', 'Pediu para mudar quem é administrador.'],
+            'auditoria' => ['Administrador', 'Pediu para mudar quem é administrador.', 'Usuário'],
         ]);
         $routes->get('/gestao/associados/{id:\d+}/acesso', [UsuarioController::class, 'doAssociado'], [
             'permission' => 'identidade.editar',
-            'auditoria' => ['Acesso ao portal', 'Abriu o acesso de um associado ao portal.'],
+            'auditoria' => ['Acesso ao portal', 'Abriu o acesso de um associado ao portal.', 'Associado'],
         ]);
         $routes->post('/gestao/associados/{id:\d+}/acesso', [UsuarioController::class, 'criarDoAssociado'], [
             'permission' => 'identidade.editar',
-            'auditoria' => ['Acesso ao portal', 'Pediu para dar a um associado acesso ao portal.'],
+            'auditoria' => ['Acesso ao portal', 'Pediu para dar a um associado acesso ao portal.', 'Associado'],
         ]);
 
         // O que cada papel permite.
@@ -152,15 +152,15 @@ final class IdentidadeModule extends Modulo
         ]);
         $routes->get('/gestao/papeis/{id:\d+}', [PapelController::class, 'editar'], [
             'permission' => 'identidade.papeis',
-            'auditoria' => ['Edição', 'Abriu a edição de um papel.'],
+            'auditoria' => ['Edição', 'Abriu a edição de um papel.', 'Papel'],
         ]);
         $routes->post('/gestao/papeis/{id:\d+}', [PapelController::class, 'salvar'], [
             'permission' => 'identidade.papeis',
-            'auditoria' => ['Edição', 'Enviou a alteração de um papel.'],
+            'auditoria' => ['Edição', 'Enviou a alteração de um papel.', 'Papel'],
         ]);
         $routes->post('/gestao/papeis/{id:\d+}/excluir', [PapelController::class, 'excluir'], [
             'permission' => 'identidade.papeis',
-            'auditoria' => ['Exclusão', 'Pediu para excluir um papel.'],
+            'auditoria' => ['Exclusão', 'Pediu para excluir um papel.', 'Papel'],
         ]);
 
         // A pessoa cria a própria senha pelo link que recebeu. O endereço é o segredo.

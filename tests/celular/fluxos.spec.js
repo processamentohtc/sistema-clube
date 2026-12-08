@@ -121,3 +121,25 @@ test.describe('administrador', () => {
         await outro.close();
     });
 });
+
+test.describe('diretoria', () => {
+    test.use({ storageState: ADMIN });
+
+    test('vê na auditoria o que mudou em um registro', async ({ page }, info) => {
+        const nome = `Setor ${info.project.name}`;
+        await page.goto('/gestao/setores/novo');
+        await page.getByLabel('Nome').fill(nome);
+        await tocar(page, 'button', 'Salvar');
+        await tocar(page, 'link', nome);
+        await page.getByLabel('Nome').fill(`${nome} reformado`);
+        await tocar(page, 'button', 'Salvar');
+        await tocar(page, 'link', `${nome} reformado`);
+
+        await tocar(page, 'link', 'Ver o histórico');
+        await expect(page.getByRole('heading', { name: 'Histórico' })).toBeVisible();
+        await tocar(page, 'link', /foi alterado/);
+        await expect(page.getByRole('heading', { name: 'O que mudou' })).toBeVisible();
+        await expect(page.getByRole('cell', { name: `${nome} reformado` })).toBeVisible();
+        await conferir(page, info, 'auditoria-antes-e-depois');
+    });
+});

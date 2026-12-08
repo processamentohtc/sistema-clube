@@ -59,7 +59,7 @@ final class ConfirmacaoPorMeio implements ConfirmacaoDeIdentidade
         if ($confirmada) {
             $this->freio->acertou('usuario:' . $usuarioId, true, $marca);
         }
-        $this->events->dispatch(new IdentidadeConferida($nome, $acao, $meio->rotulo(), $confirmada));
+        $this->events->dispatch(new IdentidadeConferida($usuarioId, $nome, $acao, $meio->rotulo(), $confirmada));
 
         return $confirmada ? RespostaDaConfirmacao::Confirmada : RespostaDaConfirmacao::Recusada;
     }

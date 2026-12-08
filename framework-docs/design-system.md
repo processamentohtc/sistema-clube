@@ -79,6 +79,9 @@ Nas telas: `{% import "componentes/tela.html.twig" as t %}` e `{% import "compon
 | Itens separados por linha | `class="item"` |
 | Texto menos importante | `class="suave"` |
 | Voltar | `t.voltar(endereço, texto)` |
+| Histórico do registro, só para quem vê a auditoria | `t.historico(tipo, id)` |
+| Pedir o motivo antes de algo grave | tela comum `justificar.html.twig` |
+| Imprimir ou salvar em PDF | botão com `data-imprimir hidden`; `.nao-imprimir` no que não vai para o papel |
 | Ícone | `t.icone('nome')`, sempre com texto ao lado. Nomes em `public/assets/vendor/versoes.json` |
 | Logotipo | `t.marca(app_nome)` |
 

@@ -101,7 +101,7 @@ Declaradas no `register()` do módulo via `RouteCollector`:
 ```php
 $routes->get('/associados', [AssociadoController::class, 'index'], [
     'permission' => 'associados.ver',
-    'auditoria' => ['Consulta', 'Consultou a lista de associados.'],
+    'auditoria' => ['Consulta de dados pessoais', 'Consultou a lista de associados.'],
 ]);
 ```
 - Sem `public` nem permissão satisfeita ⇒ **negado** (regra "negar por padrão").
@@ -109,7 +109,7 @@ $routes->get('/associados', [AssociadoController::class, 'index'], [
 - `['permission' => '<modulo>.<acao>']` ⇒ exige a permissão no RBAC central.
 - `['area' => 'portal']` ⇒ associado logado, sobre os próprios dados.
 - `['area' => 'conta']` ⇒ qualquer pessoa que entrou (equipe ou portal), sobre a própria conta.
-- `['auditoria' => ['Consulta', 'Consultou a lista de associados.']]` ⇒ obrigatório em toda rota: a operação e a frase que aparecem na trilha.
+- `['auditoria' => [operação, frase]]` ⇒ obrigatório em toda rota: como ela aparece na trilha. Com `{id}` no endereço, também o tipo do registro. Ver [Auditoria](#auditoria).
 - `['endereco_secreto' => true]` ⇒ quem conhece o endereço entra (convite, comprovante, link de senha). A auditoria não guarda o endereço aberto.
 - `['origem_externa' => true]` ⇒ dispensa a verificação de origem (CSRF). Só para rotas de máquina que conferem a autenticidade por outro meio ([ADR 0005](adr/0005-csrf-por-verificacao-de-origem.md)).
 - Alteração de dados **nunca** em rota `GET`: a proteção contra CSRF só age em métodos de escrita.
@@ -180,5 +180,30 @@ Um módulo mostra um aviso no topo das telas internas registrando uma fonte em `
 
 ## Eventos
 - **Eventos de domínio**: fato de negócio (`AssociadoCadastrado`). Disparados pelos casos de uso.
-- A **auditoria** assina esses eventos no núcleo — não chame auditoria à mão.
+- A **auditoria** assina esses eventos no núcleo — não chame auditoria à mão. Cada evento traz os detalhes no `fato()`.
 - Entre módulos, prefira eventos. Quando precisar consultar, use só as interfaces do `Domain` do outro módulo.
+
+## Auditoria
+A trilha se preenche sozinha, com o que o evento e a rota dizem ([ADR 0015](adr/0015-auditoria-detalhada.md)).
+
+**No evento de domínio**, a frase e o fato:
+```php
+public function fato(): Fato
+{
+    return Fato::sobre('Alterou', 'Associado', $this->associadoId, $this->nome, '/associados/' . $this->associadoId)
+        ->mudando($this->antes, $this->depois);   // só o que mudou é guardado
+}
+```
+- `->sensivel()` em exclusão, cancelamento, dinheiro a devolver, senha e mudança de acesso; `->porque($motivo)` quando houver motivo.
+- O antes e depois vêm de `paraAuditoria()`, no agregado: campo como a pessoa lê => valor como a pessoa lê. CPF com `mascarado()`; nunca senha, código ou credencial.
+- No caso de uso, guarde o antes, altere e **só anuncie se algo mudou**. Modelo: `SalvarSetor`.
+
+**Na rota:**
+- Mostra dado de uma pessoa? A operação **termina em "dados pessoais"** (`Consulta de dados pessoais`). É isso que faz a abertura da tela ser registrada; as outras não são.
+- Tem `{id}`? O terceiro item é o tipo do registro, **igual ao do `Fato`**: `['Consulta de dados pessoais', 'Consultou a ficha de um associado.', 'Associado']`.
+
+**Pedir o motivo** de algo grave: uma rota `GET` mostra `justificar.html.twig`, e o `POST` lê com `$l->justificativa()`. Modelo: `EventoController::cancelar`. Use pouco: motivo pedido para tudo vira "ok ok ok".
+
+**Histórico na ficha:** `{{ t.historico('Associado', a.id) }}`. Só aparece para quem pode ver a auditoria.
+
+**Baixar uma planilha:** `Planilha::baixar(arquivo, cabeçalhos, linhas)`. Abre certo no Excel em português e neutraliza fórmulas. Exportar dado pessoal é um evento de domínio sensível. Modelo: `AuditoriaExportada`.

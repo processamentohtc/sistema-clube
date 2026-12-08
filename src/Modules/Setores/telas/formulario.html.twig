@@ -29,5 +29,6 @@
         </form>
     {% endif %}
 
+    {% if id %}{{ t.historico('Setor', id) }}{% endif %}
     {{ t.voltar('/gestao/setores', 'Voltar à lista') }}
 {% endblock %}

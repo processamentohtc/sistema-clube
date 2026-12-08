@@ -33,4 +33,14 @@ final class __Entidade__
     {
         return $this->nome;
     }
+
+    /**
+     * Todos os campos, como as pessoas leem. A auditoria compara o antes e o depois.
+     *
+     * @return array<string,?string>
+     */
+    public function paraAuditoria(): array
+    {
+        return ['Nome' => $this->nome];
+    }
 }

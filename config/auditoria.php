@@ -14,4 +14,8 @@ return [
     'dsn'  => env('AUDIT_DB_DSN', 'sqlite:storage/auditoria.sqlite'),
     'user' => env('AUDIT_DB_USER'),
     'pass' => env('AUDIT_DB_PASS'),
+
+    // Anos de guarda da trilha, definidos pelo clube (ADR 0015). O descarte é feito por
+    // `auditoria:descartar`, que precisa ser agendado no servidor.
+    'guarda_anos' => (int) env('AUDITORIA_GUARDA_ANOS', 5),
 ];

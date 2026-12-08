@@ -1,61 +1,49 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
 {% import "componentes/formulario.html.twig" as f %}
 
 {% block titulo %}Auditoria · {{ app_nome }}{% endblock %}
 
-{% block topo %}{% include "_nav.html.twig" with {tela: 'Auditoria'} %}{% endblock %}
+{% block topo %}{% include "_nav.html.twig" with {tela: filtro.deUmRegistro ? 'Histórico' : 'Auditoria'} %}{% endblock %}
 
 {% block conteudo %}
-    <div class="cartao">
-        <p class="suave">
-            Quem fez o quê, quando e de onde. A trilha fica em um <strong>banco separado</strong>,
-            é <strong>somente leitura</strong> e não pode ser alterada pelo sistema.
-        </p>
+    {% if conferencia and not conferencia.integra %}
+        {% set alerta %}<strong>A trilha não confere.</strong> {{ conferencia.problema }} Conferência de {{ conferencia.feita_em|quando }}. Avise o responsável técnico e não apague nada.{% endset %}
+        {{ t.aviso('erro', alerta) }}
+    {% endif %}
 
-        <form method="get" action="/auditoria">
+    {% if filtro.deUmRegistro %}
+        <p>Tudo o que aconteceu com {{ pagina.itens ? (pagina.itens|first).registro_tipo ~ ' ' ~ (pagina.itens|first).registro_nome : 'este registro' }}.</p>
+    {% else %}
+        <form method="get" action="/auditoria" class="cartao">
+            {{ f.campo('busca', 'Procurar por pessoa, registro ou palavra', {busca: filtro.termo}, {}, {type: 'search', maxlength: 100, autocomplete: 'off', enterkeyhint: 'search'}) }}
             <div class="linha-de-campos">
-                {{ f.campo('usuario', 'Usuário', filtros, {}) }}
-                {{ f.selecao('modulo', 'Módulo', modulos|map(m => {valor: m, rotulo: m}), filtros, {}, 'Todos') }}
-                {{ f.selecao('tipo', 'Tipo', [{valor: 'acesso', rotulo: 'Acessos'}, {valor: 'dominio', rotulo: 'Mudanças de dados'}], filtros, {}, 'Todos') }}
+                {{ f.campo('de', 'De', {de: filtro.de ? filtro.de|date('Y-m-d') : ''}, {}, {type: 'date'}) }}
+                {{ f.campo('ate', 'Até', {ate: filtro.ate ? filtro.ate|date('Y-m-d') : ''}, {}, {type: 'date'}) }}
+                {{ f.selecao('modulo', 'Módulo', modulos|map((titulo, nome) => {valor: nome, rotulo: titulo}), {modulo: filtro.modulo}, {}, 'Todos') }}
             </div>
-            <div class="acoes">
-                <button type="submit" class="btn btn-primary acao-principal">Filtrar</button>
-                {% if filtros.usuario or filtros.modulo or filtros.tipo %}
-                    <a class="btn btn-outline-primary acao-principal" href="/auditoria">Limpar</a>
-                {% endif %}
-            </div>
+            {{ f.marcar('sensivel', 'Só o que merece atenção: exclusões, cancelamentos, mudanças de acesso, exportações e recusas', filtro.sensivel) }}
+            <button type="submit" class="btn btn-primary acao-principal">Buscar</button>
         </form>
+    {% endif %}
 
-        {% if registros is empty %}
-            <p class="suave">Nenhum registro de auditoria para os filtros atuais.</p>
-        {% else %}
-            <ul class="itens">
-                {% for r in registros %}
-                    <li class="item">
-                        <div>
-                            <strong>{{ r.usuario }}</strong>,
-                            em <strong>{{ r.ocorrido_em|date('d/m/Y \\à\\s H:i') }}</strong>,
-                            no módulo <strong>{{ r.modulo|default('—') }}</strong>:
-                            {{ r.descricao }}
-                        </div>
-                        <div class="suave">
-                            {{ r.operacao|default('—') }}
-                            · {{ r.sistema_operacional|default('—') }}
-                            · {{ r.navegador|default('—') }}
-                            · {{ r.dispositivo|default('—') }}
-                            · IP {{ r.ip|default('—') }}
-                        </div>
-                        {% if r.detalhes %}
-                            <details>
-                                <summary>Dados técnicos</summary>
-                                <pre class="tecnico">{{ r.detalhes }}
-User-Agent: {{ r.user_agent|default('—') }}</pre>
-                            </details>
-                        {% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
-            <p class="suave">Mostrando os registros mais recentes (até 200).</p>
-        {% endif %}
-    </div>
+    <p class="suave">{{ pagina.total == 0 ? 'Nada encontrado' : (pagina.total == 1 ? '1 registro' : pagina.total ~ ' registros') }}{{ filtro.deUmRegistro ? '' : ', ' ~ filtro.emPalavras }}.</p>
+
+    {% for r in pagina.itens %}
+        {{ t.cartao_link('/auditoria/' ~ r.id, r.descricao, r.usuario ~ ' · ' ~ r.ocorrido_em|quando, r.sensivel ? r.operacao : null, 'atencao') }}
+    {% endfor %}
+    {{ t.paginas(pagina, '/auditoria', filtro.paraEndereco) }}
+
+    {% if pagina.total > 0 %}
+        <div class="acoes mt-4">
+            <a class="btn btn-outline-primary acao-principal" href="/auditoria/planilha?{{ filtro.paraEndereco|url_encode }}">Baixar planilha</a>
+            <a class="btn btn-outline-primary acao-principal" href="/auditoria/relatorio?{{ filtro.paraEndereco|url_encode }}">Imprimir ou salvar em PDF</a>
+        </div>
+    {% endif %}
+    {% if filtro.deUmRegistro %}{{ t.voltar('/auditoria', 'Ver toda a auditoria') }}{% endif %}
+
+    <p class="suave mt-3">
+        A trilha fica em um banco separado e não pode ser alterada pelo sistema.
+        {% if conferencia and conferencia.integra %}Última conferência: {{ conferencia.feita_em|quando }}, sem sinal de adulteração.{% endif %}
+    </p>
 {% endblock %}

@@ -151,7 +151,7 @@ final class EventoTest extends TestCase
             }
         );
 
-        $this->excluir->executar($id);
+        $this->excluir->executar($id, 'Cadastrado por engano.');
 
         self::assertNull($this->repositorio->porId($id));
         self::assertSame([], $this->repositorio->todos());
@@ -162,6 +162,6 @@ final class EventoTest extends TestCase
     public function testExcluirInexistenteLancaExcecao(): void
     {
         $this->expectException(DomainException::class);
-        $this->excluir->executar(9999);
+        $this->excluir->executar(9999, 'Cadastrado por engano.');
     }
 }

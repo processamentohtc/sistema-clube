@@ -7,10 +7,8 @@ namespace Clube\Kernel\Audit;
 use Psr\Log\LoggerInterface;
 
 /**
- * Escreve a trilha de auditoria num destino separado do log comum.
- *
- * ESQUELETO: grava em arquivo próprio (storage/logs/audit.log). No MVP
- * evolui para BANCO separado, imutável (append-only). Ver doc 15.
+ * Reserva da trilha: um arquivo próprio (storage/logs/audit.log), usado SÓ quando o banco de
+ * auditoria falha. Copiar tudo para cá deixaria dados pessoais fora do prazo de guarda.
  */
 final class AuditLogger
 {
@@ -23,6 +21,6 @@ final class AuditLogger
      */
     public function registrar(string $descricaoLegivel, array $contexto = []): void
     {
-        $this->logger->info($descricaoLegivel, $contexto);
+        $this->logger->error($descricaoLegivel, $contexto);
     }
 }

@@ -64,7 +64,7 @@ final class CadastrarAssociado
 
         $id = $this->associados->salvar($associado);
 
-        $this->events->dispatch(new AssociadoCadastrado($id, $associado->nome(), $cpf->valor()));
+        $this->events->dispatch(new AssociadoCadastrado($id, $associado->nome(), $cpf->mascarado()));
 
         return $id;
     }

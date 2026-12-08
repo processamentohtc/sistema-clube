@@ -114,7 +114,7 @@ final class Acesso
         $nome = $usuarioId !== null ? $this->contas->nome($usuarioId) : null;
         $outraPessoa = $identificada && $usuarioId !== $tentativa->usuarioId;
         if (!$resultado->identificada || $usuarioId === null || $nome === null || $outraPessoa) {
-            $this->events->dispatch(new LoginRecusado($nome, $meio->rotulo()));
+            $this->events->dispatch(new LoginRecusado($nome === null ? null : $usuarioId, $nome, $meio->rotulo()));
 
             return PassoDoAcesso::de(SituacaoDoAcesso::Recusado);
         }
@@ -144,6 +144,7 @@ final class Acesso
         $this->contexto->identificar($nome, $usuarioId);
         $meios = $this->meios->todos();
         $this->events->dispatch(new LoginRealizado(
+            $usuarioId,
             $nome,
             array_map(static fn (string $f): string => $meios[$f]->rotulo(), $fatores),
         ));

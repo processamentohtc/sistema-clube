@@ -8,6 +8,7 @@ use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Associados\Domain\Associado;
 use Clube\Modules\Associados\Domain\AssociadoAtualizado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
+use Clube\Modules\Associados\Domain\CategoriaRepository;
 use Clube\Modules\Associados\Domain\Dependente;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
 use Clube\Shared\Cpf;
@@ -22,6 +23,7 @@ final class EditarAssociado
 {
     public function __construct(
         private readonly AssociadoRepository $associados,
+        private readonly CategoriaRepository $categorias,
         private readonly EventDispatcher $events,
     ) {
     }
@@ -67,6 +69,20 @@ final class EditarAssociado
 
         $this->associados->salvar($associado);
 
-        $this->events->dispatch(new AssociadoAtualizado($id, $associado->nome(), $cpf->valor()));
+        $antes = $existente->paraAuditoria($this->categoria($existente));
+        $depois = $associado->paraAuditoria($this->categoria($associado));
+        if ($antes === $depois && $cpf->valor() !== $existente->cpf()->valor()) {
+            $depois['CPF'] .= ' (corrigido nos dígitos ocultos)';
+        }
+        if ($antes !== $depois) {
+            $this->events->dispatch(new AssociadoAtualizado($id, $associado->nome(), $cpf->mascarado(), $antes, $depois));
+        }
+    }
+
+    private function categoria(Associado $associado): ?string
+    {
+        $id = $associado->categoriaId();
+
+        return $id === null ? null : $this->categorias->porId($id)?->nome;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clube\Modules\Inscricoes\Domain;
 
 use Clube\Kernel\Events\DomainEvent;
+use Clube\Kernel\Events\Fato;
 
 /**
  * Evento de domínio: uma inscrição foi realizada. Auditado automaticamente
@@ -27,5 +28,10 @@ final readonly class InscricaoRealizada implements DomainEvent
             $this->eventoTitulo,
             $this->situacao,
         );
+    }
+
+    public function fato(): Fato
+    {
+        return Fato::sobre('Inscreveu', 'Inscrição', $this->inscricaoId, $this->eventoTitulo, '/gestao/eventos/' . $this->eventoId . '/inscricoes');
     }
 }

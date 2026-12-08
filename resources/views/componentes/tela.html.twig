@@ -42,6 +42,13 @@
 {# Enviar o link da tela, ou de outra, por mensagem. Só aparece se o aparelho permitir. #}
 {% macro compartilhar(rotulo, titulo, endereco = '', principal = false) %}<button type="button" class="btn {{ principal ? 'btn-primary' : 'btn-outline-primary' }} acao-principal" data-compartilhar="{{ endereco }}" data-titulo="{{ titulo }}" hidden>{{ rotulo }}</button>{% endmacro %}
 
+{# Tudo o que já aconteceu com um registro, para quem pode ver a auditoria. tipo: o mesmo do Fato ("Associado"). #}
+{% macro historico(tipo, id) %}
+    {% if pode('auditoria.ver') and tela_existe('/auditoria') %}
+        <p><a class="voltar" href="/auditoria?{{ {tipo: tipo, registro: id}|url_encode }}">{{ _self.icone('horario') }}Ver o histórico</a></p>
+    {% endif %}
+{% endmacro %}
+
 {# Link para a tela anterior, no fim da página. #}
 {% macro voltar(endereco, texto) %}<a class="voltar" href="{{ endereco }}">{{ _self.icone('voltar') }}{{ texto }}</a>{% endmacro %}
 

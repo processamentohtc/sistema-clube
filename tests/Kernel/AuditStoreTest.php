@@ -11,6 +11,7 @@ use Clube\Kernel\Audit\AuditLogger;
 use Clube\Kernel\Audit\AuditStore;
 use Clube\Kernel\Audit\UserAgentParser;
 use Clube\Kernel\Config\Config;
+use Clube\Kernel\Support\Relogio;
 use Clube\Modules\Associados\Domain\AssociadoExcluido;
 use Clube\Tests\BancoDeTeste;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +36,7 @@ final class AuditStoreTest extends TestCase
             $this->contexto,
             new UserAgentParser(),
             new AuditLogger(new NullLogger()),
+            new Relogio(),
         );
     }
 
@@ -53,13 +55,16 @@ final class AuditStoreTest extends TestCase
     {
         $this->contexto->definir('Ana (Secretaria)', 5, '203.0.113.9', self::UA_WINDOWS_CHROME);
 
-        $this->store->registrarEventoDeDominio(new AssociadoExcluido(1, 'Carlos Andrade', '52998224725'));
+        $this->store->registrarEventoDeDominio(new AssociadoExcluido(1, 'Carlos Andrade', '***.982.247-**', 'Pediu desligamento.'));
 
         $r = $this->ultimoRegistro();
         self::assertSame('dominio', $r['tipo']);
         self::assertSame('Ana (Secretaria)', $r['usuario']);
         self::assertSame('Associados', $r['modulo']);
-        self::assertSame('Exclusão', $r['operacao']);
+        self::assertSame('Excluiu', $r['operacao']);
+        self::assertSame(['Associado', '1', 'Carlos Andrade'], [$r['registro_tipo'], (string) $r['registro_id'], $r['registro_nome']]);
+        self::assertSame('Pediu desligamento.', $r['justificativa']);
+        self::assertTrue((bool) $r['sensivel']);
         self::assertSame('Windows 10/11', $r['sistema_operacional']);
         self::assertSame('Chrome 123', $r['navegador']);
         self::assertSame('Desktop', $r['dispositivo']);
@@ -107,7 +112,7 @@ final class AuditStoreTest extends TestCase
     public function testEsquemaEhCriadoSobDemanda(): void
     {
         // Sem db:migrate: o primeiro registro já cria a tabela (auditoria obrigatória).
-        $this->store->registrarAcesso(new AccessOccurred('GET', '/', 200, 'anônimo', '127.0.0.1', self::UA_WINDOWS_CHROME));
+        $this->store->registrarAcesso(new AccessOccurred('GET', '/', 401, 'anônimo', '127.0.0.1', self::UA_WINDOWS_CHROME));
 
         $total = (int) $this->connection->db()->fetchOne('SELECT COUNT(*) FROM registros_auditoria');
         self::assertSame(1, $total);

@@ -35,7 +35,7 @@ final class AssociadosModule extends Modulo
 
         $routes->get('/associados', [AssociadoController::class, 'index'], [
             'permission' => 'associados.ver',
-            'auditoria' => ['Consulta', 'Consultou a lista de associados.'],
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou a lista de associados.'],
         ]);
         $routes->get('/associados/novo', [AssociadoController::class, 'novo'], [
             'permission' => 'associados.criar',
@@ -47,23 +47,27 @@ final class AssociadosModule extends Modulo
         ]);
         $routes->get('/associados/{id:\d+}', [AssociadoController::class, 'ver'], [
             'permission' => 'associados.ver',
-            'auditoria' => ['Consulta de dados pessoais', 'Consultou a ficha de um associado.'],
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou a ficha de um associado.', 'Associado'],
         ]);
         $routes->get('/associados/{id:\d+}/exportar', [AssociadoController::class, 'exportar'], [
             'permission' => 'associados.ver',
-            'auditoria' => ['Exportação de dados pessoais', 'Exportou os dados de um associado.'],
+            'auditoria' => ['Exportação de dados pessoais', 'Exportou os dados de um associado.', 'Associado'],
         ]);
         $routes->get('/associados/{id:\d+}/editar', [AssociadoController::class, 'editar'], [
             'permission' => 'associados.editar',
-            'auditoria' => ['Edição', 'Abriu a edição de um associado.'],
+            'auditoria' => ['Consulta de dados pessoais', 'Abriu a edição de um associado.', 'Associado'],
         ]);
         $routes->post('/associados/{id:\d+}', [AssociadoController::class, 'atualizar'], [
             'permission' => 'associados.editar',
-            'auditoria' => ['Edição', 'Enviou a alteração de um associado.'],
+            'auditoria' => ['Edição', 'Enviou a alteração de um associado.', 'Associado'],
+        ]);
+        $routes->get('/associados/{id:\d+}/excluir', [AssociadoController::class, 'confirmarExclusao'], [
+            'permission' => 'associados.excluir',
+            'auditoria' => ['Exclusão', 'Abriu a exclusão de um associado.', 'Associado'],
         ]);
         $routes->post('/associados/{id:\d+}/excluir', [AssociadoController::class, 'excluir'], [
             'permission' => 'associados.excluir',
-            'auditoria' => ['Exclusão', 'Excluiu um associado.'],
+            'auditoria' => ['Exclusão', 'Pediu para excluir um associado.', 'Associado'],
         ]);
     }
 

@@ -43,15 +43,15 @@ final class SetoresModule extends Modulo
         ]);
         $routes->get('/gestao/setores/{id:\d+}', [SetorController::class, 'editar'], [
             'permission' => 'setores.editar',
-            'auditoria' => ['Edição', 'Abriu a edição de um setor.'],
+            'auditoria' => ['Edição', 'Abriu a edição de um setor.', 'Setor'],
         ]);
         $routes->post('/gestao/setores/{id:\d+}', [SetorController::class, 'salvar'], [
             'permission' => 'setores.editar',
-            'auditoria' => ['Edição', 'Enviou a alteração de um setor.'],
+            'auditoria' => ['Edição', 'Enviou a alteração de um setor.', 'Setor'],
         ]);
         $routes->post('/gestao/setores/{id:\d+}/excluir', [SetorController::class, 'excluir'], [
             'permission' => 'setores.excluir',
-            'auditoria' => ['Exclusão', 'Pediu para excluir um setor.'],
+            'auditoria' => ['Exclusão', 'Pediu para excluir um setor.', 'Setor'],
         ]);
     }
 

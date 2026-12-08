@@ -39,7 +39,7 @@ final class MudarAdministrador
 
         $this->usuarios->salvar($depois);
         if ($usuario->administrador !== $administrador) {
-            $this->events->dispatch(new AdministradorMudou($usuario->nome, $administrador));
+            $this->events->dispatch(new AdministradorMudou($id, $usuario->nome, $administrador));
         }
     }
 }

@@ -62,24 +62,24 @@ test.describe('equipe', () => {
     });
 
     test('excluir pergunta antes, e Voltar não exclui', async ({ page }) => {
-        await page.goto('/associados/1');
-        await page.getByRole('button', { name: 'Excluir' }).click();
+        await page.goto('/gestao/setores/1');
+        await page.getByRole('button', { name: 'Excluir setor' }).click();
         const janela = page.getByRole('alertdialog');
-        await expect(janela).toContainText('Excluir Carlos Andrade?');
+        await expect(janela).toContainText('Excluir Secretaria?');
         await expect(janela.getByRole('button', { name: 'Voltar' })).toBeFocused();
 
         await janela.getByRole('button', { name: 'Voltar' }).click();
         await expect(janela).toHaveCount(0);
-        await page.goto('/associados');
-        await expect(page.getByRole('link', { name: 'Carlos Andrade' })).toBeVisible();
+        await page.goto('/gestao/setores');
+        await expect(page.getByRole('link', { name: 'Secretaria' })).toBeVisible();
     });
 
     test('o texto da pergunta nunca é interpretado', async ({ page }) => {
-        await page.goto('/associados/1');
+        await page.goto('/gestao/setores/1');
         await page.locator('form[data-confirmar]').evaluate((f) => {
             f.dataset.confirmar = `Excluir D'Ávila <img src=x onerror="document.title='invadido'">?`;
         });
-        await page.getByRole('button', { name: 'Excluir' }).click();
+        await page.getByRole('button', { name: 'Excluir setor' }).click();
         await expect(page.getByRole('alertdialog')).toContainText(`D'Ávila <img src=x`);
         await expect(page.locator('[role=alertdialog] img')).toHaveCount(0);
     });

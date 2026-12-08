@@ -57,33 +57,33 @@ final class InscricoesModule extends Modulo
         ]);
         $routes->get('/portal/eventos/{id:\d+}', [PortalInscricaoController::class, 'evento'], [
             'area' => 'portal',
-            'auditoria' => ['Acesso', 'Abriu um evento no portal.'],
+            'auditoria' => ['Acesso', 'Abriu um evento no portal.', 'Evento'],
         ]);
         $routes->post('/portal/eventos/{id:\d+}/inscrever', [PortalInscricaoController::class, 'inscrever'], [
             'area' => 'portal',
-            'auditoria' => ['Inscrição', 'Pediu para se inscrever em um evento.'],
+            'auditoria' => ['Inscrição', 'Pediu para se inscrever em um evento.', 'Evento'],
         ]);
         $routes->get('/portal/inscricoes', [PortalInscricaoController::class, 'minhas'], [
             'area' => 'portal',
-            'auditoria' => ['Consulta de dados pessoais', 'Consultou as próprias inscrições.'],
+            'auditoria' => ['Consulta', 'Consultou as próprias inscrições.'],
         ]);
         $routes->get('/portal/inscricoes/{id:\d+}', [PortalInscricaoController::class, 'inscricao'], [
             'area' => 'portal',
-            'auditoria' => ['Consulta de dados pessoais', 'Consultou uma inscrição própria.'],
+            'auditoria' => ['Consulta', 'Consultou uma inscrição própria.', 'Inscrição'],
         ]);
         $routes->post('/portal/inscricoes/{id:\d+}/cancelar', [PortalInscricaoController::class, 'cancelarInscricao'], [
             'area' => 'portal',
-            'auditoria' => ['Cancelamento', 'Pediu para cancelar uma inscrição própria.'],
+            'auditoria' => ['Cancelamento', 'Pediu para cancelar uma inscrição própria.', 'Inscrição'],
         ]);
 
         // Gestão interna: inscritos de um evento + gerar link de convite.
         $routes->get('/gestao/eventos/{id:\d+}/inscricoes', [InscricaoGestaoController::class, 'doEvento'], [
             'permission' => 'inscricoes.ver',
-            'auditoria' => ['Consulta de dados pessoais', 'Consultou os inscritos de um evento.'],
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou os inscritos de um evento.', 'Evento'],
         ]);
         $routes->post('/gestao/eventos/{id:\d+}/convite', [InscricaoGestaoController::class, 'gerarConvite'], [
             'permission' => 'eventos.editar',
-            'auditoria' => ['Convite', 'Gerou o link de convite de um evento.'],
+            'auditoria' => ['Convite', 'Gerou o link de convite de um evento.', 'Evento'],
         ]);
 
         // Página PÚBLICA por token: inscrição de convidado (sem conta).

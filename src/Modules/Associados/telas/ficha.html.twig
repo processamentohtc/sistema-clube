@@ -14,10 +14,7 @@
                 <a href="/gestao/associados/{{ a.id }}/acesso" class="btn btn-outline-primary">Acesso ao portal</a>
             {% endif %}
             <a href="/associados/{{ a.id }}/exportar" class="btn btn-outline-primary">Exportar (LGPD)</a>
-            {% if pode('associados.excluir') %}<form method="post" action="/associados/{{ a.id }}/excluir"
-                  data-confirmar="Excluir {{ a.nome }}? O associado sai da lista, mas o histórico é preservado e a ação fica registrada na auditoria." data-confirmar-acao="Excluir">
-                <button type="submit" class="btn btn-outline-danger">Excluir</button>
-            </form>{% endif %}
+            {% if pode('associados.excluir') %}<a class="btn btn-outline-danger" href="/associados/{{ a.id }}/excluir">Excluir</a>{% endif %}
         </div>
 
         <dl class="dados">
@@ -41,6 +38,7 @@
             </ul>
         {% endif %}
 
+        {{ t.historico('Associado', a.id) }}
         {{ t.voltar('/associados', 'Voltar à lista') }}
     </div>
 {% endblock %}

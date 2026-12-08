@@ -29,5 +29,6 @@
         </form>
     {% endif %}
 
+    {% if id %}{{ t.historico('__Rotulo__', id) }}{% endif %}
     {{ t.voltar('__endereco__', 'Voltar à lista') }}
 {% endblock %}

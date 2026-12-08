@@ -98,12 +98,14 @@ final class AdministracaoDeContasTest extends SistemaCompletoTestCase
     {
         $link = $this->link('/gestao/usuarios/' . $this->pessoa('Ana Souza', []));
         $this->abrir($link);
+        self::assertSame(404, $this->abrir('/senha/' . str_repeat('a', 64))[0]); // recusas ficam na trilha
         $this->abrir('/convite/cvt_00000000000000000000000000000001');
 
         $trilha = json_encode($this->c->get(AuditConnection::class)->db()->fetchAllAssociative('SELECT * FROM registros_auditoria'));
         self::assertIsString($trilha);
         self::assertStringNotContainsString(basename($link), $trilha);
         self::assertStringNotContainsString('cvt_0000', $trilha);
+        self::assertStringNotContainsString(str_repeat('a', 64), $trilha);
         self::assertStringContainsString('{chave}', $trilha);
         self::assertStringContainsString('Link para criar a senha gerado para Ana Souza.', stripslashes($trilha));
     }
@@ -305,7 +307,7 @@ final class AdministracaoDeContasTest extends SistemaCompletoTestCase
         $sessaoDoCarlos = $_SESSION;
 
         $this->sessao(self::ADMIN);
-        $this->enviar('/associados/1/excluir', []);
+        $this->enviar('/associados/1/excluir', ['justificativa' => 'Pediu desligamento por carta.']);
 
         $_SESSION = $sessaoDoCarlos;
         self::assertSame(401, $this->abrir('/portal')[0]);
@@ -341,7 +343,7 @@ final class AdministracaoDeContasTest extends SistemaCompletoTestCase
         self::assertSame(403, $this->abrir('/gestao/eventos')[0], 'Perdeu eventos.ver.');
 
         $frases = $this->c->get(AuditConnection::class)->db()->fetchFirstColumn("SELECT descricao FROM registros_auditoria WHERE tipo = 'dominio'");
-        self::assertContains('Papel "Portaria" foi alterado. Permissões concedidas: setores.ver. Permissões retiradas: eventos.ver.', $frases);
+        self::assertContains('Papel "Portaria" foi alterado. Permissões concedidas: Ver setores. Permissões retiradas: Ver eventos.', $frases);
     }
 
     public function testPapelDoSistemaOuEmUsoNaoSome(): void

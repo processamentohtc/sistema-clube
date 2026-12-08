@@ -31,7 +31,19 @@ final class AuditoriaModule extends Modulo
 
         $routes->get('/auditoria', [AuditoriaController::class, 'index'], [
             'permission' => 'auditoria.ver',
-            'auditoria' => ['Consulta', 'Consultou a trilha de auditoria.'],
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou a trilha de auditoria.'],
+        ]);
+        $routes->get('/auditoria/{id:\d+}', [AuditoriaController::class, 'ver'], [
+            'permission' => 'auditoria.ver',
+            'auditoria' => ['Consulta de dados pessoais', 'Abriu um registro da auditoria.', 'Registro da auditoria'],
+        ]);
+        $routes->get('/auditoria/planilha', [AuditoriaController::class, 'planilha'], [
+            'permission' => 'auditoria.ver',
+            'auditoria' => ['Exportação', 'Baixou a planilha da auditoria.'],
+        ]);
+        $routes->get('/auditoria/relatorio', [AuditoriaController::class, 'relatorio'], [
+            'permission' => 'auditoria.ver',
+            'auditoria' => ['Exportação', 'Abriu o relatório da auditoria para imprimir.'],
         ]);
     }
 

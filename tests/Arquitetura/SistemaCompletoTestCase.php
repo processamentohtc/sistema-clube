@@ -83,7 +83,7 @@ abstract class SistemaCompletoTestCase extends TestCase
      * Abre cada rota GET como visitante, administrador e associado.
      *
      * @param (\Closure(): string)|null $retratar
-     * @return iterable<array{rota:string, status:int, corpo:string, alterou:bool}>
+     * @return iterable<array{rota:string, status:int, corpo:string, baixa:bool, alterou:bool}>
      */
     protected function visitar(ContainerInterface $container, ?\Closure $retratar = null): iterable
     {
@@ -101,6 +101,8 @@ abstract class SistemaCompletoTestCase extends TestCase
                     'rota' => 'GET ' . $rota['path'],
                     'status' => $resposta->getStatusCode(),
                     'corpo' => (string) $resposta->getBody(),
+                    'baixa' => str_starts_with($resposta->getHeaderLine('Content-Disposition'), 'attachment')
+                        && $resposta->getHeaderLine('X-Content-Type-Options') === 'nosniff',
                     'alterou' => $retratar !== null && $retratar() !== $antes,
                 ];
             }

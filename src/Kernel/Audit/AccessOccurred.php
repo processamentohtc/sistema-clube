@@ -6,7 +6,7 @@ namespace Clube\Kernel\Audit;
 
 /**
  * Evento: um acesso aconteceu. Carrega os dados que a auditoria guarda
- * (quem, o quê, de onde). O módulo, a operação e a frase são os da rota. Imutável.
+ * (quem, o quê, de onde). O módulo, a operação, a frase e o registro são os da rota. Imutável.
  */
 final readonly class AccessOccurred
 {
@@ -21,6 +21,9 @@ final readonly class AccessOccurred
         public ?string $modulo = null,
         public string $operacao = 'Acesso',
         public ?string $frase = null,
+        public string $origem = AuditContext::PESSOA,
+        public ?string $registroTipo = null,
+        public ?string $registroId = null,
     ) {
     }
 }

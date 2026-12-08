@@ -75,6 +75,22 @@ final class ModulosTest extends SistemaCompletoTestCase
         self::assertSame([], $problemas, "Declare na rota: 'auditoria' => ['Consulta', 'Consultou a lista de setores.'].");
     }
 
+    /**
+     * Quem investiga precisa saber de quem era a ficha aberta, e não só que alguém abriu uma.
+     */
+    public function testRotaDeUmRegistroDizDeQueTipoEleE(): void
+    {
+        $problemas = [];
+        foreach ($this->subir(self::modulos())->get(RouteCollector::class)->all() as $rota) {
+            $auditoria = $rota['opts']['auditoria'];
+            if (str_contains($rota['path'], '{id') && ($auditoria[2] ?? '') === '') {
+                $problemas[] = $rota['method'] . ' ' . $rota['path'];
+            }
+        }
+
+        self::assertSame([], $problemas, "Diga o tipo do registro: 'auditoria' => ['Consulta de dados pessoais', 'Consultou a ficha de um associado.', 'Associado'].");
+    }
+
     public function testMigrationsDosModulosTemDataEHora(): void
     {
         $fora = [];

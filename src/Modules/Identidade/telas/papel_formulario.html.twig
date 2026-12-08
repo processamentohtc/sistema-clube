@@ -36,5 +36,6 @@
         </form>
     {% endif %}
 
+    {% if papel %}{{ t.historico('Papel', papel.id) }}{% endif %}
     {{ t.voltar('/gestao/papeis', 'Voltar aos papéis') }}
 {% endblock %}

@@ -61,6 +61,6 @@ final class CriarSenhaPeloLink
             $this->credenciais->definir($id, $this->protetor->meio(), $protegida);
             $this->sessao->encerrarTodas($id);
         });
-        $this->events->dispatch(new SenhaCriadaPorLink($usuario->nome));
+        $this->events->dispatch(new SenhaCriadaPorLink($id, $usuario->nome));
     }
 }

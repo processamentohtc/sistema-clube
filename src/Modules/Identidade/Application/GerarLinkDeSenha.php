@@ -47,7 +47,7 @@ final class GerarLinkDeSenha
         }
 
         $codigo = $this->links->criar($id, $this->relogio->now()->modify('+' . self::HORAS . ' hours'));
-        $this->events->dispatch(new LinkDeSenhaGerado($usuario->nome));
+        $this->events->dispatch(new LinkDeSenhaGerado($id, $usuario->nome));
 
         return $codigo;
     }
