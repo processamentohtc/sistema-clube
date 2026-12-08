@@ -26,9 +26,11 @@ Três responsabilidades separadas:
 |---|---|
 | **Chave de acesso (passkey/WebAuthn)**: o celular ou computador confere rosto, digital ou PIN | **preferida para entrar no sistema**: a biometria nunca sai do aparelho e resiste a páginas falsas |
 | Fornecedor ou equipamento (portaria, catraca) | possível como adaptador: ele confirma a identidade e nós recebemos só o resultado autenticado |
-| Reconhecimento próprio | **descartado**: exige guardar biometria, prova de vida e assumir os erros |
+| Reconhecimento próprio | **não para entrar no sistema**. Para confirmar ações em equipamento compartilhado, ver [ADR 0012](0012-confirmacao-facial.md) |
 
-Biometria é dado pessoal **sensível** (LGPD, arts. 5º, II, e 11). Regras: nunca guardar imagem ou modelo do rosto, sempre oferecer alternativa e obter avaliação jurídica antes de ativar.
+Biometria é dado pessoal **sensível** (LGPD, arts. 5º, II, e 11). Regras: nunca guardar a foto, sempre oferecer alternativa e obter avaliação jurídica antes de ativar.
+
+> **Atualização (08/12/2026):** o clube esclareceu que o rosto servirá para **confirmar ações** (pedido, inscrição), não para entrar no sistema nem para catraca. Essa necessidade tem porta própria, no ADR 0012.
 
 ## Trava
 Um meio fictício nos testes precisa funcionar só com registro na configuração. Todos os adaptadores passam pela mesma bateria de contrato.

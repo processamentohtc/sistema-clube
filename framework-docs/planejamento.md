@@ -12,9 +12,10 @@
 | **E3** | Banco de dados substituível | planejada |
 | **E4** | Vários meios de autenticação | planejada |
 | **E5** | Interface em Bootstrap 5 local | planejada |
-| **E6** | Camada de integração e sistema legado (Delphi 7) | planejada; depende das [perguntas em aberto](#perguntas-em-aberto) |
+| **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
+| **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
 
-Depois da E6 (ou da E5, se as respostas sobre o legado demorarem), segue a Fase 3 do produto: quadras, reservas e notificações.
+Depois segue a Fase 3 do produto: quadras, reservas e notificações. A E7 pode esperar até perto da publicação.
 
 **Regra de toda fase:** testes e PHPStan limpos → documentação → commit e push nos dois repositórios → tabela acima atualizada. Nenhuma fase deixa o sistema quebrado no meio.
 
@@ -53,16 +54,21 @@ Cada uma tem um ADR com as alternativas descartadas.
 **Doctrine DBAL** por baixo dos repositórios atuais (sem ORM), migrations independentes de banco e a **mesma bateria de testes em SQLite e PostgreSQL**. Produção recomendada: PostgreSQL.
 
 ### 3. Vários meios de autenticação — [ADR 0008](adr/0008-meios-de-autenticacao.md)
-Separar **provar quem é** (senha, chave de acesso, facial...), **manter a sessão** e **o que pode fazer** (RBAC, que não muda). Cada meio é um adaptador. Biometria facial: preferir **chaves de acesso (passkeys)**, em que o rosto nunca sai do aparelho da pessoa.
+Separar **provar quem é** (senha, chave de acesso, facial...), **manter a sessão** e **o que pode fazer** (RBAC, que não muda). Cada meio é um adaptador. A **confirmação de identidade para uma ação** (inclusive por rosto) é uma porta separada — [ADR 0012](adr/0012-confirmacao-facial.md).
 
 ### 4. Integrações e legado — [ADR 0009](adr/0009-integracoes-e-legado.md)
 Camada de tradução entre os sistemas (*anti-corruption layer*). O domínio fala em termos do clube; um adaptador traduz para o legado. Cada informação tem **um único dono**. A troca passa por filas com repetição segura, e nenhum sistema cai porque o outro caiu.
+
+O legado usa **Firebird** e controla as mensalidades. A integração fica preparada, sem conexão real por enquanto.
 
 ### 5. Bootstrap 5 local — [ADR 0010](adr/0010-bootstrap-local.md)
 Arquivos minificados **dentro do repositório**, sem CDN. As telas usam **componentes Twig**, não classes soltas.
 
 ### 6. Independência de máquina e travas para IA — [ADR 0011](adr/0011-independencia-de-maquina.md)
 Integração contínua no GitHub a partir de clone limpo, preparação com um comando e testes de arquitetura.
+
+### 7. Hospedagem no clube ou fora — [ADR 0013](adr/0013-hospedagem-flexivel.md)
+O mesmo código nos dois casos, sempre com HTTPS e um só endereço. A área interna pode ser limitada à rede do clube.
 
 ## Fases em detalhe
 
@@ -102,7 +108,8 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - Tabela `credenciais` (uma pessoa, vários meios) no lugar de `usuarios.senha_hash`.
 - Reaproveitar o limite de tentativas e os eventos de entrada criados na E0; exigência de segundo fator configurável por papel.
 - Recuperação de senha depende de envio de e-mail (Notificações).
-- **Pronto quando:** um meio fictício de teste entra sem alterar nenhum arquivo do núcleo. Chave de acesso e facial entram depois, como adaptadores.
+- Contrato `ConfirmacaoDeIdentidade` (ADR 0012), com senha como primeiro adaptador. Sem reconhecimento facial nesta fase.
+- **Pronto quando:** um meio fictício de teste entra sem alterar nenhum arquivo do núcleo. Chave de acesso, PIN e facial entram depois, como adaptadores.
 
 ### E5 — Interface em Bootstrap 5
 - Arquivos locais com versão e integridade registradas; tema do clube (cores, fonte, contraste AA).
@@ -110,30 +117,32 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - Converter as telas por módulo; eliminar `style` e `onsubmit` embutidos; ligar a CSP restrita a `'self'`.
 - **Pronto quando:** o sistema funciona sem internet externa, em celular, com teclado e zoom de 200%.
 
-### E6 — Integração e legado
-- **Base, sem depender das respostas:** contratos no domínio, tabela de vínculo entre identificadores, filas de saída e entrada, adaptador **simulado** e tela de acompanhamento.
-- **Transporte, depois das respostas:** adaptador real, primeiro só leitura.
-- **Pronto quando:** com o legado fora do ar, o sistema segue funcionando e sincroniza sozinho na volta.
+### E6 — Base de integração
+- Porta no domínio para a **situação das mensalidades**, tabela de vínculo entre identificadores, filas com repetição segura, adaptador **simulado** e roteiro para ligar o Firebird.
+- **Fora desta fase:** qualquer conexão com o sistema em Delphi.
+- **Pronto quando:** o portal mostra a situação vinda do simulado; com ele "fora do ar", mostra a última conhecida e se atualiza sozinho na volta.
 
-## Perguntas em aberto
+### E7 — Pronto para publicar
+- `APP_URL`, HTTPS obrigatório em produção e área interna limitável por rede.
+- Comando que confere o ambiente e recusa configuração insegura; seed de demonstração proibido em produção.
+- Guias de instalação nos dois cenários (servidor no clube e hospedagem externa), com backup e restauração **testada**.
+- **Pronto quando:** uma instalação de ensaio em cada cenário passa pela conferência e é acessada de fora da rede.
 
-Nenhuma bloqueia E0–E5.
+## Respostas do clube (08/12/2026)
 
-**Sistema em Delphi 7**
-1. Qual banco ele usa (Firebird, SQL Server, Paradox, outro) e qual a versão?
-2. O clube tem o **código-fonte** e alguém que consiga compilar uma versão nova?
-3. Que informações precisam ser trocadas, em que direção e com que frequência?
-4. Ele roda só na rede do clube? O sistema novo ficará na mesma rede ou hospedado fora?
-5. É o mesmo sistema que hoje controla as mensalidades?
+| Pergunta | Resposta | Efeito no plano |
+|---|---|---|
+| Banco do sistema em Delphi 7 | **Firebird** | cuidados específicos no ADR 0009 |
+| Ele controla as mensalidades? | **Sim** | primeiro uso da integração: consultar a situação do associado |
+| Integrar agora? | **Não.** Deixar preparado e documentado | E6 entrega só a base, com adaptador simulado |
+| Para que serve o facial? | **Confirmar que é o associado ou dependente** em uma ação (pedido no cardápio digital, inscrição), sem senha. Não é catraca; sem fornecedor; biblioteca no próprio servidor, sem guardar a foto | porta própria, separada do login (ADR 0012) |
+| Onde será hospedado? | **Ainda não definido**; no clube ou fora, com acesso externo dos associados nos dois casos | nova fase E7 (ADR 0013) |
 
-**Reconhecimento facial**
+### Perguntas em aberto
+Nenhuma bloqueia as fases planejadas. Responder quando o assunto começar:
 
-6. É para **entrar no sistema** ou para **liberar catraca/portaria**? São soluções diferentes.
-7. Já existe equipamento ou fornecedor?
-
-**Operação**
-
-8. Onde o sistema será hospedado em produção?
+1. **Delphi:** qual a versão do Firebird? Há código-fonte e quem compile? Que dados, além das mensalidades, e com que frequência?
+2. **Facial:** a confirmação será no celular da pessoa ou em um equipamento do clube (totem, tablet)? No celular, a chave de acesso resolve sem o clube guardar biometria.
 
 ## Riscos
 
@@ -141,6 +150,6 @@ Nenhuma bloqueia E0–E5.
 |---|---|
 | Passar meses na fundação sem entregar valor | fases curtas e independentes; dá para intercalar com o produto a partir da E2 |
 | Abstração que não serve quando o caso real chega | cada contrato nasce com dois adaptadores (real e simulado/de teste) |
-| Legado mais limitado do que o previsto | transporte só é escolhido após as respostas; a base não depende dele |
-| Biometria é dado pessoal **sensível** (LGPD, art. 5º, II, e art. 11) | nunca guardar imagem do rosto; sempre oferecer alternativa; avaliação jurídica antes |
+| Legado mais limitado do que o previsto | transporte só é escolhido quando a integração começar; a base não depende dele |
+| Biometria é dado pessoal **sensível** (LGPD, art. 5º, II, e art. 11) | nunca guardar a foto; o código do rosto também é sensível e fica cifrado e separado; sempre oferecer alternativa; avaliação jurídica antes (ADR 0012) |
 | Sessões de IA divergirem do padrão | travas automáticas da E1 e este documento |
