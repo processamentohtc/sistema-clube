@@ -15,7 +15,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Ponto central de inicialização.
  *
- * Fluxo: carrega ambiente (.env) -> configuração -> container ->
+ * Fluxo: carrega ambiente (.env) -> configuração -> fuso -> container ->
  * ouvintes do núcleo (auditoria) -> módulos (bounded contexts).
  */
 final class Application
@@ -33,6 +33,12 @@ final class Application
         }
 
         $config = Config::fromDirectory($basePath . '/config', $basePath);
+
+        // Prazos e horários são digitados na hora do clube; "agora" precisa ser lido
+        // no mesmo fuso, qualquer que seja o do servidor. Fuso inválido falha aqui.
+        $fuso = new \DateTimeZone((string) $config->get('app.timezone', 'America/Sao_Paulo'));
+        date_default_timezone_set($fuso->getName());
+
         $container = ContainerFactory::create($config);
 
         $app = new self($basePath, $container);

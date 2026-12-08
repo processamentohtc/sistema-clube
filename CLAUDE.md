@@ -34,7 +34,7 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 - **PSRs:** PSR-4, PSR-7/15/17 (nyholm), PSR-11 (PHP-DI, autowiring), PSR-14 (eventos), PSR-3 (Monolog), PSR-12.
 - **Libs:** nikic/fast-route, php-di/php-di, nyholm/psr7, twig/twig, monolog, vlucas/phpdotenv, symfony/console.
 - **Persistência:** PDO **data-mapper** (sem ORM); **SQLite** em dev/testes; migrations `.sql` versionadas.
-- **Pipeline HTTP:** ErrorHandler → Routing → Authenticate → Authorize → AuditAccess → Dispatcher.
+- **Pipeline HTTP:** ErrorHandler → Routing → Authenticate → Authorize → AuditAccess → VerificarOrigem (CSRF, ADR `0005`) → Dispatcher.
 - **Autenticação:** sessão (argon2id) **e** token **Bearer** para API (hash SHA-256, revogável).
 - **Autorização:** middleware `Authorize`, áreas `interno` × `portal` × `api`, "negar por padrão".
   A separação interno × portal vive no **acesso operacional** (coluna `operacional` em `usuarios`).
@@ -115,7 +115,10 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Migration 0010. Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**96 testes** + PHPStan limpo.
+**118 testes** + PHPStan limpo.
+
+> **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; carimbos do banco e da auditoria são UTC. Nunca altere dados em
+> rota `GET`. Ver `framework-docs/convencoes.md`.
 
 > Padrão de controller: o dispatcher passa o array de *vars* da rota como **2º argumento** da ação —
 > métodos de rota recebem `array $vars = []`, não um outro tipo nessa posição.
@@ -126,9 +129,8 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Responsividade mobile a refinar (portal é "celular em primeiro lugar").
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
-- **Sem proteção CSRF** nos formulários e sem limite de tentativas em login/páginas públicas (exigidos pelo doc 10 §2).
-- **Fuso horário:** a aplicação usa o fuso do PHP (UTC por padrão), mas os horários dos eventos são digitados na hora
-  local — com UTC, as inscrições encerram 3 horas antes do prazo. Definir o fuso na inicialização.
+- **Sem limite de tentativas** em login/páginas públicas (exigido pelo doc 10 §2).
+- **Acessos negados pelo `Authorize` (401/403) não entram na auditoria**: ele roda antes do `AuditAccess`.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`). Depois, Fase 3: Quadras/Reservas e Notificações

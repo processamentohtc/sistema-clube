@@ -81,7 +81,7 @@ final class ModuloPagamentosTest extends TestCase
     private function pedir(ContainerInterface $c, string $metodo, string $caminho, array $dados = []): array
     {
         $resposta = $c->get(HttpKernel::class)->handle(
-            (new ServerRequest($metodo, $caminho))->withParsedBody($dados)
+            (new ServerRequest($metodo, $caminho, ['Sec-Fetch-Site' => 'same-origin']))->withParsedBody($dados)
         );
 
         return [$resposta->getStatusCode(), (string) $resposta->getBody(), $resposta->getHeaderLine('Location')];

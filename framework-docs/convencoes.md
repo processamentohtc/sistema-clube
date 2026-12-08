@@ -38,6 +38,13 @@ $routes->get('/evento/{slug}', [EventoPublicoController::class, 'show'], ['publi
 - Sem `public` nem permissão satisfeita ⇒ **negado** (regra "negar por padrão").
 - `['public' => true]` ⇒ página aberta (sem login).
 - `['permission' => '<modulo>.<acao>']` ⇒ exige a permissão no RBAC central.
+- `['origem_externa' => true]` ⇒ dispensa a verificação de origem (CSRF). Só para rotas de máquina que conferem a autenticidade por outro meio ([ADR 0005](adr/0005-csrf-por-verificacao-de-origem.md)).
+- Alteração de dados **nunca** em rota `GET`: a proteção contra CSRF só age em métodos de escrita.
+
+## Datas e fuso
+- O fuso do clube vem de `APP_TIMEZONE` (padrão `America/Sao_Paulo`) e é aplicado na inicialização, qualquer que seja o do servidor.
+- **Horários digitados** (início do evento, prazo de inscrição) são gravados e lidos na hora do clube.
+- **Carimbos automáticos** do banco (`datetime('now')`) e a trilha de auditoria são **UTC**. Ao exibir um carimbo do banco, informe isso: `(valor ~ ' UTC')|date('d/m/Y H:i')`.
 
 ## Nomes e estilo
 - **PSR-12** (verificado por `composer cs`).

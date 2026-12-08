@@ -45,7 +45,7 @@ final class PagamentosModule implements ModuleInterface
 
         $routes->post('/portal/inscricoes/{id:\d+}/pagar', [PagamentoController::class, 'pagarNoPortal'], ['area' => 'portal']);
         $routes->post('/inscricao/{codigo:ins_[a-f0-9]+}/pagar', [PagamentoController::class, 'pagarComoConvidado'], ['public' => true]);
-        $routes->post('/pagamentos/aviso', [PagamentoController::class, 'receberAviso'], ['public' => true]);
+        $routes->post('/pagamentos/aviso', [PagamentoController::class, 'receberAviso'], ['public' => true, 'origem_externa' => true]);
         $routes->get('/gestao/eventos/{id:\d+}/pagamentos', [PagamentoGestaoController::class, 'doEvento'], ['permission' => 'pagamentos.ver']);
 
         // Página do provedor de mentira: só existe em desenvolvimento.

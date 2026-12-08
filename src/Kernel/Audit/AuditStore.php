@@ -114,7 +114,8 @@ final class AuditStore
     private function inserir(array $dados): void
     {
         $agente = $this->agentes->interpretar($dados['user_agent']);
-        $ocorridoEm = (new \DateTimeImmutable('now'))->format(DATE_ATOM);
+        // Sempre em UTC, para a trilha ter uma só ordem no tempo; a tela converte.
+        $ocorridoEm = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format(DATE_ATOM);
 
         try {
             $this->garantirEsquema();

@@ -16,11 +16,39 @@ final class SessionAuth
     {
     }
 
-    public function iniciarSessao(): void
+    /**
+     * Retoma a sessão de quem já tem uma; nunca cria. Assim, visitar o site não
+     * gera cookie, e um envio vindo de outro site (que chega sem o cookie) não
+     * recebe uma sessão nova que derrubaria o login da pessoa.
+     */
+    private function retomarSessao(): void
+    {
+        if (isset($_COOKIE[(string) session_name()])) {
+            $this->iniciarSessao();
+        }
+    }
+
+    private function iniciarSessao(): void
     {
         if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
+            session_start([
+                'use_strict_mode' => true,
+                'cookie_httponly' => true,
+                'cookie_samesite' => 'Lax',
+                'cookie_secure' => $this->conexaoSegura(),
+            ]);
         }
+    }
+
+    /**
+     * HTTPS direto ou terminado num proxy. Confiar no cabeçalho aqui é inofensivo:
+     * ele só pode tornar o cookie MAIS restrito.
+     */
+    private function conexaoSegura(): bool
+    {
+        $https = $_SERVER['HTTPS'] ?? '';
+
+        return ($https !== '' && $https !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
     }
 
     /**
@@ -28,7 +56,7 @@ final class SessionAuth
      */
     public function usuarioAtual(): ?array
     {
-        $this->iniciarSessao();
+        $this->retomarSessao();
         $id = $_SESSION['user_id'] ?? null;
         if (!is_int($id)) {
             return null;
@@ -78,7 +106,7 @@ final class SessionAuth
 
     public function sair(): void
     {
-        $this->iniciarSessao();
+        $this->retomarSessao();
         $_SESSION = [];
         if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();

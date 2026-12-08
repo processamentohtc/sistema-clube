@@ -21,6 +21,9 @@ return [
     'env'   => env('APP_ENV', 'production'),
     'debug' => (bool) env('APP_DEBUG', false),
 
+    // Fuso do clube: rege prazos de inscrição e os horários mostrados nas telas.
+    'timezone' => env('APP_TIMEZONE', 'America/Sao_Paulo'),
+
     /**
      * Módulos (bounded contexts) carregados. Adicionar um módulo aqui é tudo
      * o que o núcleo precisa saber — ele nunca conhece o módulo pelo nome no código.

@@ -9,6 +9,7 @@ use Clube\Kernel\Http\Middleware\Authenticate;
 use Clube\Kernel\Http\Middleware\Authorize;
 use Clube\Kernel\Http\Middleware\ErrorHandler;
 use Clube\Kernel\Http\Middleware\RoutingMiddleware;
+use Clube\Kernel\Http\Middleware\VerificarOrigem;
 use Nyholm\Psr7Server\ServerRequestCreator;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Container\ContainerInterface;
@@ -19,7 +20,8 @@ use Psr\Http\Message\ServerRequestInterface;
  * Orquestra o ciclo de uma requisição HTTP.
  *
  * Ordem do pipeline: tratamento de erros -> roteamento -> autenticação ->
- * autorização (negar por padrão) -> auditoria de acesso -> despacho.
+ * autorização (negar por padrão) -> auditoria de acesso -> verificação de origem
+ * (CSRF; depois da auditoria, para a tentativa barrada ficar na trilha) -> despacho.
  */
 final class HttpKernel
 {
@@ -41,6 +43,7 @@ final class HttpKernel
             $this->container->get(Authenticate::class),
             $this->container->get(Authorize::class),
             $this->container->get(AuditAccess::class),
+            $this->container->get(VerificarOrigem::class),
         ];
 
         return (new Pipeline($queue, $final))->handle($request);

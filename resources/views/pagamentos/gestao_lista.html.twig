@@ -31,7 +31,7 @@
                                 {% endif %}
                             </td>
                             <td style="padding:.5rem;">
-                                {{ linha.pagamento.pagoEm ? (linha.pagamento.pagoEm ~ ' UTC')|date('d/m/Y H:i', 'America/Sao_Paulo') : '—' }}
+                                {{ linha.pagamento.pagoEm ? (linha.pagamento.pagoEm ~ ' UTC')|date('d/m/Y H:i') : '—' }}
                             </td>
                         </tr>
                     {% else %}

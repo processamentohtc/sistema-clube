@@ -73,6 +73,15 @@ final class HttpKernelTest extends TestCase
         self::assertStringContainsString('Privacidade', (string) $resposta->getBody());
     }
 
+    public function testFormularioEnviadoDeOutroSiteEBarrado(): void
+    {
+        $deFora = new ServerRequest('POST', '/entrar', ['Sec-Fetch-Site' => 'cross-site']);
+        self::assertSame(403, $this->kernel->handle($deFora)->getStatusCode());
+
+        $daqui = new ServerRequest('POST', '/entrar', ['Sec-Fetch-Site' => 'same-origin']);
+        self::assertSame(200, $this->kernel->handle($daqui)->getStatusCode());
+    }
+
     public function testApiSemTokenRetorna401EmJson(): void
     {
         $resposta = $this->kernel->handle(new ServerRequest('GET', '/api/v1/associados'));
