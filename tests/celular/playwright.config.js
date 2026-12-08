@@ -34,6 +34,6 @@ export default defineConfig({
         cwd: '../..',
         env: { PHP_CLI_SERVER_WORKERS: '4' },
         url: `http://127.0.0.1:${PORTA}/entrar`,
-        reuseExistingServer: false,
+        reuseExistingServer: !!process.env.CI, // no GitHub, o sistema já está no ar, fora da imagem dos navegadores
     },
 });
