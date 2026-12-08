@@ -10,6 +10,8 @@ Sistema de gestão do clube de tênis, construído sobre um **framework próprio
 
 **Fase 2:** **Eventos**, **Inscrições** (associado pelo portal e convidado por link) e **Pagamentos** da taxa. O pagamento funciona com um provedor **simulado**, aceito só em desenvolvimento; o provedor real ainda será escolhido ([ADR 0004](framework-docs/adr/0004-pagamento-por-porta-e-adaptador.md)).
 
+**Próximos passos:** ver o [planejamento](framework-docs/planejamento.md).
+
 ## Requisitos
 - PHP 8.3+ (testado em 8.5) · Composer
 - Dev/testes usam **SQLite** (zero setup). Produção: PostgreSQL/MySQL via `DB_DSN`.

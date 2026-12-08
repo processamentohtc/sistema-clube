@@ -15,6 +15,7 @@ Framework próprio em **PHP** (PSR + DDD + data-driven) que sustenta o sistema d
 - [Módulo Eventos](modulos/eventos.md) — Fase 2: cadastro de eventos + divulgação pública (base de Inscrições/pagamento).
 - [Módulo Inscrições](modulos/inscricoes.md) — Fase 2: inscrição do associado logado (portal) e do convidado por token (público) + visão de inscritos (gestão).
 - [Módulo Pagamentos](modulos/pagamentos.md) — Fase 2: pagamento online da taxa de evento (porta para o provedor + simulado para desenvolvimento).
+- **[Planejamento](planejamento.md)** — fases da fundação evolutiva, decisões e perguntas em aberto. **Comece por aqui para continuar o projeto.**
 - [ADR](adr/) — registro de decisões de arquitetura.
 
 ## Requisitos

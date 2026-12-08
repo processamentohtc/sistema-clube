@@ -7,6 +7,8 @@ repositório) a continuar o projeto **no mesmo padrão**, sem depender de memór
 > e os ADRs em `framework-docs/adr/`. O *o que* construir vem da especificação funcional, no repo
 > separado `processamentohtc/especificacao-sistema` (privado) — em especial `docs/17-mvp.md` (§3 = Fase 2)
 > e `docs/18-ordem-de-construcao.md`.
+>
+> **Onde paramos e o que fazer agora:** `framework-docs/planejamento.md` (tabela de fases).
 
 ---
 
@@ -26,6 +28,15 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
    sem jargão de TI para o usuário final; mensagens que ajudam, não culpam; feedback de estado sempre.
 5. **Eficiência/offline com feedback** — ver `especificacao-sistema/docs/14` §5 (ainda em baseline; ver §8 aqui).
 6. **Mensalidades/financeiro estão FORA do escopo** — ficam no sistema atual + banco. No futuro, só **integração** de consulta.
+7. **Toda entrada é hostil** (ADR `0006`) — formulário, URL, cabeçalho, JSON, arquivo, provedor e sistema legado.
+   Valide tipo, tamanho e formato na chegada; escape na saída conforme o destino. Nunca use `|raw` nem monte SQL com
+   texto. Até a fase E2 criar o leitor único, confira você mesmo que o campo é texto antes de converter.
+8. **O que vem de fora entra por porta e adaptador** (ADRs `0004`, `0008`, `0009`) — provedor, meio de login, legado em
+   Delphi 7. O domínio nunca conhece o formato do outro sistema, e todo adaptador tem um simulado para desenvolver.
+9. **O banco pode mudar** (ADR `0007`) — SQL padrão; não acrescente recursos exclusivos do SQLite.
+10. **Bootstrap 5 local, sem CDN** (ADR `0010`) — a partir da fase E5, telas só com os componentes Twig.
+11. **Nada depende de uma máquina** (ADR `0011`) — sem caminhos absolutos; decisões e estado ficam no repositório;
+    cada fase termina com push nos dois repositórios.
 
 ## 3. Stack e arquitetura
 
@@ -133,8 +144,10 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - **Acessos negados pelo `Authorize` (401/403) não entram na auditoria**: ele roda antes do `AuditAccess`.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
-credenciais só no ambiente — passo a passo no ADR `0004`). Depois, Fase 3: Quadras/Reservas e Notificações
-(`especificacao-sistema/docs/17` §3 e `docs/18`).
+credenciais só no ambiente — passo a passo no ADR `0004`).
+
+**Próximo trabalho:** fases **E0 a E6** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
+Quadras/Reservas e Notificações (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação
 
