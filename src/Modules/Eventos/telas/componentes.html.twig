@@ -1,0 +1,5 @@
+{# Peças das telas de eventos. Uso: {% import "@Eventos/componentes.html.twig" as c %} #}
+
+{# Publicado que já aconteceu não está mais "no ar" para ninguém. #}
+{% macro tipo(evento, agora) %}{{ evento.situacao.value == 'publicado' and evento.jaPassou(agora) ? 'neutro' : {rascunho: 'info', publicado: 'certo', encerrado: 'neutro', cancelado: 'erro'}[evento.situacao.value] }}{% endmacro %}
+{% macro rotulo(evento, agora) %}{{ evento.situacao.value == 'publicado' and evento.jaPassou(agora) ? 'Já aconteceu' : evento.situacao.rotulo }}{% endmacro %}

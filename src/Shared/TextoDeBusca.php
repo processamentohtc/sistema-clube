@@ -8,6 +8,9 @@ namespace Clube\Shared;
  * Um texto como as pessoas procuram: sem acento, minúsculo e com espaços simples. "JOÃO
  * D'Ávila" é achado por "joao d'avila".
  *
+ * Com várias palavras, acha quem tem todas, na ordem: "carlos andrade" acha "Carlos Eduardo
+ * Andrade".
+ *
  * Cada banco trata acento e maiúscula de um jeito. Por isso a tabela guarda uma coluna com
  * o texto já preparado, e a busca prepara o termo do mesmo modo (ADR 0007):
  *
@@ -30,10 +33,20 @@ final class TextoDeBusca
     }
 
     /**
+     * A mesma busca, em um texto que não está no banco.
+     */
+    public static function acha(string $termo, string $texto): bool
+    {
+        $palavras = array_map(static fn (string $palavra): string => preg_quote($palavra, '/'), explode(' ', self::de($termo)));
+
+        return preg_match('/' . implode('.*', $palavras) . '/su', self::de($texto)) === 1;
+    }
+
+    /**
      * Para usar com LIKE ? ESCAPE '!': acha em qualquer parte, e "%" e "_" digitados valem como texto.
      */
     public static function trecho(string $termo): string
     {
-        return '%' . strtr(self::de($termo), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        return '%' . strtr(self::de($termo), ['!' => '!!', '%' => '!%', '_' => '!_', ' ' => '%']) . '%';
     }
 }

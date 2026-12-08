@@ -21,6 +21,8 @@ As rotas internas ficam sob `/gestao/eventos` para não colidir com a URL públi
 ## Aplicação (casos de uso)
 `CadastrarEvento`, `EditarEvento`, `CancelarEvento` e `ExcluirEvento` (exclusão **lógica** via `excluido_em` — preserva histórico/auditoria).
 
+**Publicar** um rascunho é um botão na ficha (`PublicarEvento`). Recusa evento com data passada.
+
 **Cancelar e excluir exigem um motivo**, que fica na auditoria. Cancelar tem tela própria (`/gestao/eventos/{id}/cancelar`) e não é mais uma opção do formulário. As inscrições continuam registradas, e o sistema **ainda não avisa os inscritos**: a tela lembra a equipe de avisar.
  A conversão de entrada (datas, situação) fica em `EntradaEvento`, com mensagens humanas (doc 14 §3); o dinheiro é convertido pelo próprio `Dinheiro::deTexto()`.
 
@@ -28,7 +30,9 @@ As rotas internas ficam sob `/gestao/eventos` para não colidir com a URL públi
 `SqlEventoRepository` (data-mapper manual). Início e prazo gravados na hora do clube; taxa em centavos. Estrutura em **`0001_base.php`** (tabela `eventos` com `excluido_em` para exclusão lógica e índices por situação/início).
 
 ## Apresentação
-- `EventoController` (gestão): lista, novo, salvar, ver, editar, atualizar, cancelar, excluir.
+- `EventoController` (gestão): lista, novo, salvar, ver, editar, atualizar, publicar, cancelar, excluir.
+- A **lista** abre nos próximos, do mais perto ao mais distante; os que já aconteceram ficam em "Anteriores". A busca, por título ou local, procura em todos.
+- A **ficha** resume inscritos e pagamentos, pedidos aos módulos Inscrições e Pagamentos por `servico(...)`, e avisa se há devolução a avaliar.
 - `EventoPublicoController` (divulgação): lista de publicados e detalhe (recusa o que não está publicado).
 - Views: `eventos/lista`, `form`, `ficha` (internas) e `publico_lista`, `publico_detalhe` (públicas, sem a navegação interna). O detalhe público já indica se as inscrições estão abertas (o fluxo de inscrição entra no próximo incremento).
 
@@ -41,7 +45,5 @@ Criar/editar/excluir geram eventos de domínio auditados no **banco separado**, 
 ## Verificado
 Divulgação pública (`/eventos`, `/eventos/{id}`) mostra só publicados; gestão interna exige login operacional (portal → **403**); criação por **POST real** gravou o evento e **gerou a auditoria** no banco separado; taxa formatada (R$). Testes: `DinheiroTest` (parsing/format) e `EventoTest` (criar/editar-publicar/excluir lógico, visibilidade pública × gestão, validações) — suíte total **57 testes**, PHPStan limpo, smoke OK.
 
-## Próximos incrementos (Fase 2)
-1. **Inscrições** do associado logado (gera taxa) — usa `Evento` + `Dinheiro` + escopo por dono do Portal.
-2. **Inscrição de convidado por token** (página pública por token, sem conta; LGPD) — ver doc 10 §4 da especificação.
-3. **Pagamento online** da taxa (gateway) — **decisão de provedor pendente** (sandbox primeiro); nunca tokens/chaves reais no seed.
+## Ver também
+[Inscrições](inscricoes.md) e [Pagamentos](pagamentos.md), que se apoiam neste módulo.

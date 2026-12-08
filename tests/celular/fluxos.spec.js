@@ -6,6 +6,10 @@ import { ADMIN, ASSOCIADO, CONVITE } from './playwright.config.js';
 /** Os caminhos completos, como a pessoa os percorre. Cada tela do caminho segue as mesmas regras. */
 const conferir = async (page, info, nome) => {
     await page.waitForLoadState('load'); // medir antes de o estilo chegar acusaria defeito que não existe
+    await page.evaluate(async () => { // e o campo em uso tem outra borda, de propósito
+        document.activeElement?.blur();
+        await Promise.allSettled(document.getAnimations().map((animacao) => animacao.finished));
+    });
     expect(await page.evaluate(medir)).toEqual([]);
     expect(await page.evaluate(medirPadrao)).toEqual([]);
     if (info.project.name !== 'computador') {
@@ -119,6 +123,54 @@ test.describe('administrador', () => {
         await dela.getByRole('button', { name: 'Entrar', exact: true }).click();
         await expect(dela).toHaveURL(/\/associados$/);
         await outro.close();
+    });
+});
+
+test.describe('secretaria', () => {
+    test.use({ storageState: ADMIN });
+
+    test('cadastra um associado, inscreve e confirma quem pagou no balcão', async ({ page }, info) => {
+        const cpf = { iphone: '11122233396', 'iphone-pequeno': '22233344405', android: '33344455508', computador: '44455566619' }[info.project.name];
+        const nome = `Associada ${info.project.name}`;
+
+        await page.goto('/associados/novo');
+        await page.getByLabel('Nome completo').fill(nome);
+        await page.getByLabel('CPF').fill(cpf);
+        await page.getByLabel('Telefone').fill('11988880000');
+        await page.getByLabel('Nome do dependente 1').fill('Theo Exemplo');
+        await expect(page.getByLabel('Nome do dependente 2')).toHaveCount(0);
+        await tocar(page, 'button', 'Acrescentar dependente');
+        await expect(page.getByLabel('Nome do dependente 2')).toBeFocused();
+        await page.getByLabel('Nome do dependente 2').fill(`Lia ${info.project.name}`);
+        await page.getByRole('checkbox').check();
+        await conferir(page, info, 'secretaria-1-cadastro');
+        await tocar(page, 'button', 'Cadastrar');
+        await expect(page.getByText('Associado cadastrado.')).toBeVisible();
+        await expect(page.getByRole('link', { name: '(11) 98888-0000' })).toHaveAttribute('href', 'tel:+5511988880000');
+        await conferir(page, info, 'secretaria-2-ficha');
+
+        // Quem liga é a família; a busca acha o titular pelo dependente.
+        await page.goto('/gestao/eventos/1');
+        await tocar(page, 'link', /^Inscritos/);
+        await tocar(page, 'link', 'Inscrever associado');
+        await page.getByRole('searchbox').fill(`lia ${info.project.name}`);
+        await tocar(page, 'button', 'Buscar');
+        await tocar(page, 'button', `Inscrever ${nome}`);
+        await expect(page.getByText('Inscrição feita.')).toBeVisible();
+        await conferir(page, info, 'secretaria-3-inscricao');
+
+        await tocar(page, 'link', 'Confirmar sem pagamento online');
+        await page.getByLabel('Como foi acertado').fill('Pagou em dinheiro na secretaria.');
+        await conferir(page, info, 'secretaria-4-confirmar');
+        await tocar(page, 'button', 'Confirmar inscrição');
+        await expect(page.getByText('Confirmada', { exact: true })).toBeVisible();
+
+        await tocar(page, 'link', 'Voltar aos inscritos');
+        await expect(page.getByRole('link', { name: nome, exact: true })).toBeVisible();
+        await conferir(page, info, 'secretaria-5-inscritos');
+
+        await page.goto('/gestao/eventos/1/pagamentos');
+        await conferir(page, info, 'secretaria-6-pagamentos');
     });
 });
 

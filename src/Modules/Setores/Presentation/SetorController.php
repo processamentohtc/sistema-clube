@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Setores\Presentation;
 
+use Clube\Kernel\Auth\Recados;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
 use Clube\Kernel\Http\NaoEncontrado;
@@ -23,6 +24,7 @@ final class SetorController
         private readonly SetorRepository $setores,
         private readonly SalvarSetor $salvar,
         private readonly ExcluirSetor $excluir,
+        private readonly Recados $recados,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -70,7 +72,7 @@ final class SetorController
             return $this->formulario($id, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
 
-        return $this->voltarALista();
+        return $this->voltarALista('Setor salvo.');
     }
 
     /**
@@ -80,7 +82,7 @@ final class SetorController
     {
         $this->excluir->executar((int) $this->encontrar($vars)->id());
 
-        return $this->voltarALista();
+        return $this->voltarALista('Setor excluído.');
     }
 
     /**
@@ -106,8 +108,10 @@ final class SetorController
         ]);
     }
 
-    private function voltarALista(): ResponseInterface
+    private function voltarALista(string $recado): ResponseInterface
     {
+        $this->recados->deixar($recado);
+
         return $this->psr17->createResponse(303)->withHeader('Location', '/gestao/setores');
     }
 }

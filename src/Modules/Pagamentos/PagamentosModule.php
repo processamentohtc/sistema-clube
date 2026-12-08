@@ -11,6 +11,7 @@ use Clube\Kernel\Rbac\Papel;
 use Clube\Kernel\Rbac\Permissao;
 use Clube\Kernel\Support\ServicosDeTela;
 use Clube\Modules\Inscricoes\Domain\InscricaoCancelada;
+use Clube\Modules\Inscricoes\Domain\InscricaoConfirmada;
 use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
 use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Modules\Pagamentos\Infrastructure\GatewayFactory;
@@ -73,13 +74,12 @@ final class PagamentosModule extends Modulo
             ]);
         }
 
-        // Inscrição cancelada não deve continuar com cobrança em aberto.
-        $events->listen(
-            InscricaoCancelada::class,
-            static function (InscricaoCancelada $evento) use ($container): void {
-                $container->get(PagamentoRepository::class)->cancelarEmAberto($evento->inscricaoId);
-            },
-        );
+        // Cancelada, ou confirmada na secretaria, a inscrição não continua com cobrança em aberto.
+        $encerrar = static function (InscricaoCancelada|InscricaoConfirmada $evento) use ($container): void {
+            $container->get(PagamentoRepository::class)->cancelarEmAberto($evento->inscricaoId);
+        };
+        $events->listen(InscricaoCancelada::class, $encerrar);
+        $events->listen(InscricaoConfirmada::class, $encerrar);
     }
 
     public function ligacoes(): array

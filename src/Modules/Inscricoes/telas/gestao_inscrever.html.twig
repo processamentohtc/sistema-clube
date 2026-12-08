@@ -1,0 +1,38 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Inscrever associado · {{ evento.titulo }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Inscrever associado'} %}{% endblock %}
+
+{% block conteudo %}
+    {% set endereco = '/gestao/eventos/' ~ evento.id %}
+    <h2>{{ evento.titulo }}</h2>
+    <p class="suave">{{ evento.inicioEm|quando }} · {{ t.valor(evento.taxaAssociado) }}</p>
+    {{ t.aviso('erro', erro) }}
+
+    <div class="cartao">
+        {{ f.busca(endereco ~ '/inscrever', termo, 'Nome, CPF, telefone ou dependente') }}
+
+        {% if pagina is null %}
+            <p class="suave">Procure o associado que pediu a inscrição.</p>
+        {% else %}
+            {% for a in pagina.itens %}
+                <div class="item">
+                    <h2>{{ a.nome }}</h2>
+                    <p class="suave">{{ a.situacao.rotulo }} · CPF {{ a.cpf.mascarado }}{% if a.dependentes %} · Dependentes: {{ a.dependentes|map(d => d.nome)|join(', ') }}{% endif %}</p>
+                    <form method="post" action="{{ endereco }}/inscrever">
+                        <input type="hidden" name="associado_id" value="{{ a.id }}">
+                        <button type="submit" class="btn btn-outline-primary acao-principal" aria-label="Inscrever {{ a.nome }}">Inscrever</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="suave">Nada encontrado para “{{ termo }}”.</p>
+            {% endfor %}
+            {{ t.paginas(pagina, endereco ~ '/inscrever', {busca: termo}) }}
+        {% endif %}
+    </div>
+
+    {{ t.voltar(endereco ~ '/inscricoes', 'Voltar aos inscritos') }}
+{% endblock %}

@@ -122,6 +122,14 @@ final class Evento
         return $agora <= $limite;
     }
 
+    public function publicado(): self
+    {
+        $publicado = clone $this;
+        $publicado->situacao = SituacaoEvento::Publicado;
+
+        return $publicado;
+    }
+
     public function cancelado(): self
     {
         $cancelado = clone $this;

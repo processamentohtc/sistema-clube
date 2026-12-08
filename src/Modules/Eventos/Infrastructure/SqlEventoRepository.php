@@ -9,8 +9,11 @@ use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Support\Relogio;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\EventoRepository;
+use Clube\Modules\Eventos\Domain\PeriodoDeEventos;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
 use Clube\Shared\Dinheiro;
+use Clube\Shared\Pagina;
+use Clube\Shared\TextoDeBusca;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -72,6 +75,30 @@ final class SqlEventoRepository implements EventoRepository
         return $this->varios('SELECT * FROM eventos WHERE excluido_em IS NULL ORDER BY inicio_em DESC, id DESC');
     }
 
+    public function procurar(string $termo, PeriodoDeEventos $periodo, \DateTimeImmutable $agora, int $pagina): Pagina
+    {
+        [$quando, $ordem] = match ($periodo) {
+            PeriodoDeEventos::Proximos => [' AND inicio_em >= ?', 'inicio_em, id'],
+            PeriodoDeEventos::Anteriores => [' AND inicio_em < ?', 'inicio_em DESC, id DESC'],
+            PeriodoDeEventos::Todos => ['', 'inicio_em DESC, id DESC'],
+        };
+        $onde = "FROM eventos WHERE excluido_em IS NULL AND busca LIKE ? ESCAPE '!'" . $quando;
+        $valores = [TextoDeBusca::trecho($termo)];
+        if ($quando !== '') { // o de hoje ainda é próximo, mesmo que já tenha começado
+            $valores[] = $agora->setTimezone(new \DateTimeZone(date_default_timezone_get()))->setTime(0, 0)->format(self::HORA_DO_CLUBE);
+        }
+        $db = $this->connection->db();
+
+        return new Pagina(
+            array_map($this->hidratar(...), $db->fetchAllAssociative(
+                sprintf('SELECT * %s ORDER BY %s LIMIT %d OFFSET %d', $onde, $ordem, Pagina::POR_PAGINA, Pagina::inicio($pagina)),
+                $valores,
+            )),
+            $pagina,
+            (int) $db->fetchOne('SELECT COUNT(*) ' . $onde, $valores),
+        );
+    }
+
     public function publicados(): array
     {
         return $this->varios(
@@ -112,6 +139,7 @@ final class SqlEventoRepository implements EventoRepository
     {
         return [
             'titulo' => $evento->titulo(),
+            'busca' => TextoDeBusca::de($evento->titulo(), (string) $evento->local()),
             'descricao' => $evento->descricao(),
             'local' => $evento->local(),
             'inicio_em' => $evento->inicioEm()->format(self::HORA_DO_CLUBE),

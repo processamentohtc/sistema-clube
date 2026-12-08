@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Eventos\Domain;
 
+use Clube\Shared\Pagina;
+
 /**
  * Contrato de persistência do agregado Evento. A implementação (PDO) vive na
  * Infrastructure; o domínio não sabe de banco.
@@ -31,6 +33,14 @@ interface EventoRepository
      * @return list<Evento>
      */
     public function todos(): array;
+
+    /**
+     * Pelo título ou pelo local.
+     *
+     * @param \DateTimeImmutable $agora separa os próximos dos anteriores
+     * @return Pagina<Evento>
+     */
+    public function procurar(string $termo, PeriodoDeEventos $periodo, \DateTimeImmutable $agora, int $pagina): Pagina;
 
     /**
      * Apenas os publicados (páginas públicas de divulgação), por data.

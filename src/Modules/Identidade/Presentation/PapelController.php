@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Identidade\Presentation;
 
+use Clube\Kernel\Auth\Recados;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
 use Clube\Kernel\Http\NaoEncontrado;
@@ -29,6 +30,7 @@ final class PapelController
         private readonly Catalogo $catalogo,
         private readonly Autoridade $autoridade,
         private readonly SalvarPapel $salvar,
+        private readonly Recados $recados,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -81,7 +83,7 @@ final class PapelController
             return $this->formulario($request, $papel, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
 
-        return $this->voltarALista();
+        return $this->voltarALista('Papel salvo.');
     }
 
     /**
@@ -101,7 +103,7 @@ final class PapelController
             ], $e->getMessage());
         }
 
-        return $this->voltarALista();
+        return $this->voltarALista('Papel excluído.');
     }
 
     /**
@@ -164,8 +166,10 @@ final class PapelController
         return $usuario['id'];
     }
 
-    private function voltarALista(): ResponseInterface
+    private function voltarALista(string $recado): ResponseInterface
     {
+        $this->recados->deixar($recado);
+
         return $this->psr17->createResponse(303)->withHeader('Location', '/gestao/papeis');
     }
 }

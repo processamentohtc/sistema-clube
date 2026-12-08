@@ -1,5 +1,7 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+{% import "@Associados/componentes.html.twig" as c %}
 
 {% block titulo %}Associados · {{ app_nome }}{% endblock %}
 
@@ -11,6 +13,9 @@
     {% endif %}
 
     <div class="cartao">
+        {{ f.busca('/associados', termo, 'Nome, CPF, telefone ou dependente') }}
+        {{ t.filtros('/associados', 'situacao', [{valor: '', rotulo: 'Todos'}]|merge(situacoes|map(s => {valor: s.value, rotulo: s.rotulo ~ 's'})), situacao, termo ? {busca: termo} : {}) }}
+
         {# A mesma tabela: cartões no celular, colunas no computador (ADR 0014). Os role mantêm a leitura por voz. #}
         <table class="lista" role="table">
             <thead role="rowgroup">
@@ -18,21 +23,31 @@
                     <th role="columnheader" scope="col">Nome</th>
                     <th role="columnheader" scope="col">CPF</th>
                     <th role="columnheader" scope="col">Categoria</th>
+                    {% if termo %}<th role="columnheader" scope="col">Dependentes</th>{% endif %}
                     <th role="columnheader" scope="col">Situação</th>
                 </tr>
             </thead>
             <tbody role="rowgroup">
-                {% for a in associados %}
+                {% for a in pagina.itens %}
                     <tr role="row">
                         <td role="cell" class="principal"><a href="/associados/{{ a.id }}">{{ a.nome }}</a></td>
-                        <td role="cell" data-rotulo="CPF">{{ a.cpf.formatado }}</td>
+                        {# Só o bastante para distinguir duas pessoas de mesmo nome. #}
+                        <td role="cell" data-rotulo="CPF">{{ a.cpf.mascarado }}</td>
                         <td role="cell" data-rotulo="Categoria">{{ categorias[a.categoriaId]|default('—') }}</td>
-                        <td role="cell" data-rotulo="Situação">{{ a.situacao.rotulo }}</td>
+                        {# Quem procurou pelo dependente precisa entender por que este titular apareceu. #}
+                        {% if termo %}<td role="cell" data-rotulo="Dependentes">{{ a.dependentes ? a.dependentes|map(d => d.nome)|join(', ') : '—' }}</td>{% endif %}
+                        <td role="cell">{{ c.situacao(a.situacao) }}</td>
                     </tr>
                 {% else %}
-                    <tr role="row"><td role="cell" colspan="4" class="suave">Nenhum associado cadastrado ainda. Comece cadastrando o primeiro.</td></tr>
+                    <tr role="row"><td role="cell" colspan="5" class="suave">
+                        {% if termo %}Nada encontrado para “{{ termo }}”. Confira a grafia ou procure por outra informação.
+                        {% elseif situacao %}Nenhum associado nesta situação.
+                        {% else %}Nenhum associado cadastrado ainda. Comece cadastrando o primeiro.{% endif %}
+                    </td></tr>
                 {% endfor %}
             </tbody>
         </table>
+
+        {{ t.paginas(pagina, '/associados', (termo ? {busca: termo} : {})|merge(situacao ? {situacao: situacao} : {})) }}
     </div>
 {% endblock %}

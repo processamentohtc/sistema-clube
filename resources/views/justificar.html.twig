@@ -1,6 +1,7 @@
 {#
   Pede o motivo antes de algo que não se desfaz com facilidade. Recebe: titulo, explicacao, acao (endereço do
-  envio), botao, voltar, valores, erros, erro. Use com Shared\Justificativa.
+  envio), botao, voltar, valores, erros, erro. Se não for "Motivo", rotulo; se não desfaz nada, perigoso: false.
+  Use com Shared\Justificativa.
 #}
 {% extends "layout.html.twig" %}
 {% import "componentes/tela.html.twig" as t %}
@@ -17,10 +18,14 @@
         <p>{{ explicacao }}</p>
 
         <form method="post" action="{{ acao }}">
-            {{ f.texto_longo('justificativa', 'Motivo *', valores, erros, {rows: 3, maxlength: constant('Clube\\Shared\\Justificativa::MAXIMO'), required: true},
+            {{ f.texto_longo('justificativa', rotulo|default('Motivo') ~ ' *', valores, erros, {rows: 3, maxlength: constant('Clube\\Shared\\Justificativa::MAXIMO'), required: true},
                 'Uma frase curta. Fica na auditoria, com o seu nome.') }}
             <div class="acoes">
-                <button type="submit" class="btn btn-danger acao-principal">{{ botao }}</button>
+                {% if perigoso ?? true %}{# |default trocaria false por true #}
+                    <button type="submit" class="btn btn-danger acao-principal">{{ botao }}</button>
+                {% else %}
+                    <button type="submit" class="btn btn-primary acao-principal">{{ botao }}</button>
+                {% endif %}
                 <a class="btn btn-outline-primary acao-principal" href="{{ voltar }}">Voltar</a>
             </div>
         </form>

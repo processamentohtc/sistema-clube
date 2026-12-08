@@ -3,36 +3,52 @@
 
 {% block titulo %}Pagamentos · {{ evento.titulo }} · {{ app_nome }}{% endblock %}
 
-{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Pagamentos'} %}{% endblock %}
 
 {% block conteudo %}
+    {% set endereco = '/gestao/eventos/' ~ evento.id %}
+    <h2>{{ evento.titulo }}</h2>
+    {% if resumo.a_devolver %}
+        {{ t.aviso('atencao', 'Há dinheiro recebido sem uma inscrição que o justifique: a pessoa cancelou, pagou duas vezes ou o evento foi cancelado. Combine com ela. A devolução é feita no provedor de pagamento, não aqui.') }}
+    {% endif %}
+
     <div class="cartao">
-        <h1>Pagamentos — {{ evento.titulo }}</h1>
-        <p class="suave">Total recebido: <strong>{{ recebido }}</strong></p>
+        <dl class="dados">
+            <dt>Recebido pelo site</dt><dd>{{ resumo.recebido }}</dd>
+            {% if resumo.pela_equipe %}<dt>Confirmadas pela equipe</dt><dd>{{ resumo.pela_equipe }}</dd>{% endif %}
+        </dl>
+
+        {{ t.filtros(endereco ~ '/pagamentos', 'mostrar', filtros, mostrar) }}
 
         <table class="lista" role="table">
             <thead role="rowgroup">
                 <tr role="row">
                     <th role="columnheader" scope="col">Nome</th>
                     <th role="columnheader" scope="col">Valor</th>
-                    <th role="columnheader" scope="col">Situação</th>
                     <th role="columnheader" scope="col">Pago em</th>
+                    <th role="columnheader" scope="col">Situação</th>
                 </tr>
             </thead>
             <tbody role="rowgroup">
-                {% for linha in linhas %}
+                {% for linha in pagina.itens %}
+                    {% set p = linha.pagamento %}
                     <tr role="row">
-                        <td role="cell" class="principal">{{ linha.nome }}</td>
-                        <td role="cell" data-rotulo="Valor">{{ linha.pagamento.valor.formatado }}</td>
-                        <td role="cell" data-rotulo="Situação">{{ linha.pagamento.situacao.rotulo }}{% if linha.avaliar_devolucao %} · <strong class="text-danger">Avaliar devolução</strong>{% endif %}</td>
-                        <td role="cell" data-rotulo="Pago em">{{ linha.pagamento.pagoEm ? linha.pagamento.pagoEm|date('d/m/Y H:i') : '—' }}</td>
+                        <td role="cell" class="principal">{% if pode('inscricoes.ver') %}<a href="/gestao/eventos/inscricao/{{ p.inscricaoId }}">{{ linha.nome }}</a>{% else %}{{ linha.nome }}{% endif %}</td>
+                        <td role="cell" data-rotulo="Valor">{{ p.valor.formatado }}</td>
+                        <td role="cell" data-rotulo="Pago em">{{ p.pagoEm ? p.pagoEm|quando : '—' }}</td>
+                        <td role="cell">
+                            {% if linha.a_devolver %}{{ t.situacao('erro', 'Avaliar devolução') }}
+                            {% else %}{{ t.situacao({aguardando: 'atencao', pago: 'certo', recusado: 'erro', cancelado: 'neutro'}[p.situacao.value], p.situacao.rotulo) }}{% endif %}
+                        </td>
                     </tr>
                 {% else %}
-                    <tr role="row"><td role="cell" colspan="4" class="suave">Nenhum pagamento iniciado neste evento ainda.</td></tr>
+                    <tr role="row"><td role="cell" colspan="4" class="suave">{{ mostrar ? 'Nenhum pagamento nesta situação.' : 'Nenhum pagamento iniciado neste evento ainda.' }}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        {{ t.voltar('/gestao/eventos/' ~ evento.id, 'Voltar ao evento') }}
+        {{ t.paginas(pagina, endereco ~ '/pagamentos', mostrar ? {mostrar: mostrar} : {}) }}
     </div>
+
+    {{ t.voltar(endereco, 'Voltar ao evento') }}
 {% endblock %}

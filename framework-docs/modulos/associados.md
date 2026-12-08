@@ -39,5 +39,8 @@ A edição (`EditarAssociado`) segue o mesmo desenho: valida, permite trocar a *
 ## Ligações e permissões
 Declaradas em `AssociadosModule`: `ligacoes()` e `permissoes()`. As categorias iniciais (Titular, Familiar, Temporário) vêm de uma migration do módulo.
 
-## Próximos passos
-Busca e páginas na lista (E5.3).
+## Lista e ficha
+- **Busca** pelo que a pessoa diz no balcão ou ao telefone: nome, CPF ou telefone (com ou sem pontuação), e-mail ou **nome de um dependente**. A coluna `busca` é montada no repositório a cada gravação.
+- **Filtro** por situação e páginas de 20. Na lista, o CPF aparece mascarado: basta para distinguir duas pessoas de mesmo nome.
+- **Ficha:** telefone e e-mail tocáveis, inscrições em eventos que ainda vão acontecer (do módulo Inscrições, se ligado) e, por último, as ações menos comuns.
+- **Dependentes:** o formulário mostra uma linha em branco e o botão "Acrescentar dependente". Sem JavaScript, três linhas.

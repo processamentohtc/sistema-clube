@@ -6,6 +6,7 @@ namespace Clube\Modules\Identidade\Presentation;
 
 use Clube\Kernel\Auth\ConfirmacaoDeIdentidade;
 use Clube\Kernel\Auth\MeiosDeAutenticacao;
+use Clube\Kernel\Auth\Recados;
 use Clube\Kernel\Entrada\Aceito;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
@@ -47,6 +48,7 @@ final class UsuarioController
         private readonly GerarLinkDeSenha $gerarLink,
         private readonly MeiosDeAutenticacao $meios,
         private readonly ConfirmacaoDeIdentidade $confirmacao,
+        private readonly Recados $recados,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -112,6 +114,7 @@ final class UsuarioController
         } catch (\DomainException | \InvalidArgumentException $e) {
             return $this->formulario($request, $usuario, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
+        $this->recados->deixar($usuario === null ? 'Conta criada. Agora envie o link para a pessoa criar a senha.' : 'Alterações salvas.');
 
         return $this->irPara('/gestao/usuarios/' . $id);
     }
@@ -129,6 +132,7 @@ final class UsuarioController
         } catch (\DomainException | \InvalidArgumentException $e) {
             return $this->ficha($request, $usuario, $e->getMessage());
         }
+        $this->recados->deixar($situacao === 'ativa' ? 'Conta reativada.' : 'Conta desativada.');
 
         return $this->irPara('/gestao/usuarios/' . $usuario->id);
     }
@@ -187,6 +191,7 @@ final class UsuarioController
         } catch (\DomainException | \InvalidArgumentException $e) {
             return $this->telaDoAdministrador($request, $usuario, $e->getMessage());
         }
+        $this->recados->deixar($acesso === 'total' ? 'Agora esta pessoa é administradora.' : 'Esta pessoa não é mais administradora.');
 
         return $this->irPara('/gestao/usuarios/' . $usuario->id);
     }
@@ -222,6 +227,7 @@ final class UsuarioController
         } catch (\DomainException | \InvalidArgumentException $e) {
             return $this->telaDoAssociado((int) $vars['id'], $associado->nome(), $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
+        $this->recados->deixar('Acesso criado. Agora envie o link para a pessoa criar a senha.');
 
         return $this->irPara('/gestao/usuarios/' . $id);
     }

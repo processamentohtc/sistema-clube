@@ -73,6 +73,36 @@ final class SqlInscricaoRepository implements InscricaoRepository
         ) > 0;
     }
 
+    public function confirmarPelaEquipe(int $id): bool
+    {
+        return (int) $this->connection->db()->executeStatement(
+            "UPDATE inscricoes SET situacao = 'confirmada', confirmada_pela_equipe_em = ? WHERE id = ? AND situacao = 'pendente'",
+            [Carimbo::gravar($this->relogio->now()), $id],
+        ) > 0;
+    }
+
+    public function tirarDaEspera(int $id, SituacaoInscricao $para): bool
+    {
+        return (int) $this->connection->db()->executeStatement(
+            "UPDATE inscricoes SET situacao = ? WHERE id = ? AND situacao = 'lista_espera'",
+            [$para->value, $id],
+        ) > 0;
+    }
+
+    public function contarPorSituacao(int $eventoId): array
+    {
+        $linhas = $this->connection->db()->fetchAllKeyValue(
+            'SELECT situacao, COUNT(*) FROM inscricoes WHERE evento_id = ? GROUP BY situacao',
+            [$eventoId],
+        );
+        $quantas = [];
+        foreach (SituacaoInscricao::cases() as $situacao) {
+            $quantas[$situacao->value] = (int) ($linhas[$situacao->value] ?? 0);
+        }
+
+        return $quantas;
+    }
+
     public function doAssociado(int $associadoId): array
     {
         return $this->varias('SELECT * FROM inscricoes WHERE associado_id = ? ORDER BY id DESC', $associadoId);
@@ -149,6 +179,7 @@ final class SqlInscricaoRepository implements InscricaoRepository
             convidado: $convidado,
             consentimentoEm: Carimbo::ler($row['consentimento_em']),
             codigo: $row['codigo'] !== null ? (string) $row['codigo'] : null,
+            confirmadaPelaEquipeEm: Carimbo::ler($row['confirmada_pela_equipe_em']),
         );
     }
 }

@@ -27,7 +27,15 @@ enum SituacaoInscricao: string
     }
 
     /**
-     * Ocupa vaga / conta como inscrição viva (não cancelada)?
+     * Tem lugar garantido no evento? Quem espera, não.
+     */
+    public function ocupaVaga(): bool
+    {
+        return $this === self::Pendente || $this === self::Confirmada;
+    }
+
+    /**
+     * Inscrição viva (não cancelada)?
      */
     public function estaAtiva(): bool
     {

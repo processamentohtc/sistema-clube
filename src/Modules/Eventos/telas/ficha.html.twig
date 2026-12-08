@@ -1,60 +1,77 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/tela.html.twig" as t %}
+{% import "@Eventos/componentes.html.twig" as c %}
 
 {% block titulo %}{{ e.titulo }} · {{ app_nome }}{% endblock %}
 
 {% block topo %}{% include "_nav.html.twig" %}{% endblock %}
 
 {% block conteudo %}
+    {% set endereco = '/gestao/eventos/' ~ e.id %}
+    {% set rascunho = e.situacao.value == 'rascunho' %}
     <div class="cartao">
         <h1>{{ e.titulo }}</h1>
-        <div class="acoes">
-            {% if pode('eventos.editar') %}<a class="btn btn-primary" href="/gestao/eventos/{{ e.id }}/editar">Editar</a>{% endif %}
-            {% if pode('inscricoes.ver') and tela_existe('/gestao/eventos/' ~ e.id ~ '/inscricoes') %}
-                <a class="btn btn-outline-primary" href="/gestao/eventos/{{ e.id }}/inscricoes">Ver inscritos</a>
-            {% endif %}
-            {% if pode('pagamentos.ver') and tela_existe('/gestao/eventos/' ~ e.id ~ '/pagamentos') %}
-                <a class="btn btn-outline-primary" href="/gestao/eventos/{{ e.id }}/pagamentos">Ver pagamentos</a>
-            {% endif %}
-            {% if e.situacao.ehPublico %}
-                <a class="btn btn-outline-primary" href="/eventos/{{ e.id }}" target="_blank" rel="noopener">Ver página pública</a>
-            {% endif %}
-            {% if pode('eventos.editar') and e.situacao.value != 'cancelado' %}<a class="btn btn-outline-danger" href="/gestao/eventos/{{ e.id }}/cancelar">Cancelar evento</a>{% endif %}
-            {% if pode('eventos.excluir') %}<a class="btn btn-outline-danger" href="/gestao/eventos/{{ e.id }}/excluir">Excluir</a>{% endif %}
-        </div>
+        {{ t.aviso('erro', erro) }}
+        <p>{{ t.situacao(c.tipo(e, agora)|trim, c.rotulo(e, agora)) }}</p>
+        {% if rascunho %}<p>Só a equipe vê este evento. Confira os dados e publique para divulgar e receber inscrições.</p>{% endif %}
 
         <dl class="dados">
-            <dt>Situação</dt><dd>{{ e.situacao.rotulo }}</dd>
-            <dt>Início</dt><dd>{{ e.inicioEm|date('d/m/Y H:i') }}</dd>
-            <dt>Inscrições até</dt><dd>{{ e.inscricoesAte ? e.inscricoesAte|date('d/m/Y H:i') : 'até o início' }}</dd>
-            <dt>Local</dt><dd>{{ e.local|default('—') }}</dd>
-            <dt>Vagas</dt><dd>{{ e.vagas is null ? 'sem limite' : e.vagas }}</dd>
-            <dt>Taxa associado</dt><dd>{{ e.taxaAssociado.formatado }}</dd>
-            <dt>Taxa convidado</dt><dd>{{ e.taxaConvidado.formatado }}</dd>
+            <dt>Quando</dt><dd>{{ e.inicioEm|quando }}</dd>
+            <dt>Onde</dt><dd>{{ e.local|default('—') }}</dd>
+            <dt>Inscrições</dt><dd>{{ e.inscricoesAte ? 'até ' ~ e.inscricoesAte|quando : 'até o início do evento' }}</dd>
+            <dt>Vagas</dt><dd>{{ e.vagas is null ? 'Sem limite' : e.vagas }}</dd>
+            <dt>Taxa</dt><dd>Associado: {{ t.valor(e.taxaAssociado) }}<br>Convidado: {{ t.valor(e.taxaConvidado) }}</dd>
+            {% if e.descricao %}<dt>Descrição</dt><dd>{{ e.descricao|nl2br }}</dd>{% endif %}
         </dl>
 
-        {% if e.descricao %}
-            <h2>Descrição</h2>
-            <p>{{ e.descricao|nl2br }}</p>
-        {% endif %}
-
-        <h2>Link de convidados</h2>
-        {% if e.tokenConvite %}
-            <p class="suave">Compartilhe este link para convidados (sem conta) se inscreverem:</p>
-            <p class="endereco"><a href="/convite/{{ e.tokenConvite }}">/convite/{{ e.tokenConvite }}</a></p>
-            <p>{{ t.compartilhar('Enviar o link', 'Convite: ' ~ e.titulo, '/convite/' ~ e.tokenConvite) }}</p>
-            <form method="post" action="/gestao/eventos/{{ e.id }}/convite" class="mb-3"
-                  data-confirmar="Gerar um novo link? O link atual deixará de funcionar." data-confirmar-acao="Gerar novo link">
-                <button type="submit" class="btn btn-outline-primary">Gerar novo link</button>
-            </form>
-        {% else %}
-            <p class="suave">Nenhum link de convite gerado ainda.</p>
-            <form method="post" action="/gestao/eventos/{{ e.id }}/convite" class="mb-3">
-                <button type="submit" class="btn btn-outline-primary">Gerar link de convidados</button>
-            </form>
-        {% endif %}
-
-        {{ t.historico('Evento', e.id) }}
-        {{ t.voltar('/gestao/eventos', 'Voltar aos eventos') }}
+        <div class="acoes">
+            {% if pode('eventos.editar') %}
+                {% if rascunho %}
+                    <form method="post" action="{{ endereco }}/publicar">
+                        <button type="submit" class="btn btn-primary acao-principal">Publicar</button>
+                    </form>
+                {% endif %}
+                <a class="btn {{ rascunho ? 'btn-outline-primary' : 'btn-primary' }} acao-principal" href="{{ endereco }}/editar">Editar</a>
+            {% endif %}
+            {% if e.situacao.ehPublico %}
+                <a class="btn btn-outline-primary acao-principal" href="/eventos/{{ e.id }}">Ver como o público vê</a>
+            {% endif %}
+        </div>
     </div>
+
+    {% set inscricoes = servico('inscricoes') %}
+    {% if inscricoes and pode('inscricoes.ver') %}
+        {{ t.cartao_link(endereco ~ '/inscricoes', 'Inscritos', inscricoes.resumo(e)) }}
+    {% endif %}
+    {% set pagamentos = servico('pagamentos') %}
+    {% if pagamentos and pode('pagamentos.ver') %}
+        {% set resumo = pagamentos.resumo(e) %}
+        {{ t.cartao_link(endereco ~ '/pagamentos', 'Pagamentos', resumo.texto, resumo.a_devolver ? 'Avaliar devolução (' ~ resumo.a_devolver ~ ')' : null, 'erro') }}
+    {% endif %}
+
+    {% if inscricoes and not rascunho %}
+        <div class="cartao">
+            <h2>Link para convidados</h2>
+            <p>Quem não é associado se inscreve por este link, sem precisar de conta.</p>
+            {% if e.tokenConvite %}
+                <p class="endereco"><a href="/convite/{{ e.tokenConvite }}">/convite/{{ e.tokenConvite }}</a></p>
+            {% endif %}
+            <div class="acoes">
+                {% if e.tokenConvite %}{{ t.compartilhar('Enviar o link', 'Convite: ' ~ e.titulo, '/convite/' ~ e.tokenConvite, true) }}{% endif %}
+                {% if pode('eventos.editar') %}
+                    <form method="post" action="{{ endereco }}/convite"{% if e.tokenConvite %} data-confirmar="Trocar o link? O atual deixa de funcionar para quem já o recebeu." data-confirmar-acao="Trocar o link"{% endif %}>
+                        <button type="submit" class="btn btn-outline-primary acao-principal">{{ e.tokenConvite ? 'Trocar o link' : 'Criar o link' }}</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="acoes">
+        {% if pode('eventos.editar') and e.situacao.value != 'cancelado' and not rascunho %}<a class="btn btn-outline-danger acao-principal" href="{{ endereco }}/cancelar">Cancelar evento</a>{% endif %}
+        {% if pode('eventos.excluir') %}<a class="btn btn-outline-danger acao-principal" href="{{ endereco }}/excluir">Excluir</a>{% endif %}
+    </div>
+
+    {{ t.historico('Evento', e.id) }}
+    {{ t.voltar('/gestao/eventos', 'Voltar aos eventos') }}
 {% endblock %}

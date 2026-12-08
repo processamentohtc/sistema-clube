@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Associados\Presentation;
 
+use Clube\Kernel\Auth\Recados;
 use Clube\Kernel\Entrada\Aceito;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
@@ -35,14 +36,21 @@ final class AssociadoController
         private readonly CadastrarAssociado $cadastrar,
         private readonly EditarAssociado $editar,
         private readonly ExcluirAssociado $excluir,
+        private readonly Recados $recados,
         private readonly Psr17Factory $psr17,
     ) {
     }
 
     public function index(ServerRequestInterface $request): string
     {
+        [$termo, $pagina] = Entrada::daLista($request);
+        $situacao = Entrada::filtroDaLista($request, 'situacao', array_column(SituacaoAssociado::cases(), 'value'));
+
         return $this->twig->render('@Associados/lista.html.twig', [
-            'associados' => $this->associados->todos(),
+            'pagina' => $this->associados->procurar($termo, SituacaoAssociado::tryFrom($situacao), $pagina),
+            'termo' => $termo,
+            'situacao' => $situacao,
+            'situacoes' => SituacaoAssociado::cases(),
             'categorias' => $this->mapaCategorias(),
         ]);
     }
@@ -61,6 +69,7 @@ final class AssociadoController
                 ...$this->campos($l),
                 consentimentoLgpd: $l->marcado('consentimento'),
             )));
+            $this->recados->deixar('Associado cadastrado.');
 
             return $this->redirecionar('/associados/' . $id);
         } catch (\DomainException | \InvalidArgumentException $e) {
@@ -123,6 +132,7 @@ final class AssociadoController
                     SituacaoAssociado::Ativo->value,
                 ),
             )));
+            $this->recados->deixar('Alterações salvas.');
 
             return $this->redirecionar('/associados/' . $id);
         } catch (\DomainException | \InvalidArgumentException $e) {
@@ -195,6 +205,8 @@ final class AssociadoController
         } catch (\DomainException | \InvalidArgumentException $e) {
             return $this->telaDeExclusao($associado, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
+
+        $this->recados->deixar('Cadastro de ' . $associado->nome() . ' excluído.');
 
         return $this->redirecionar('/associados');
     }

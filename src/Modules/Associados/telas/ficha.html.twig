@@ -1,5 +1,6 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/tela.html.twig" as t %}
+{% import "@Associados/componentes.html.twig" as c %}
 
 {% block titulo %}{{ a.nome }} · {{ app_nome }}{% endblock %}
 
@@ -8,37 +9,42 @@
 {% block conteudo %}
     <div class="cartao">
         <h1>{{ a.nome }}</h1>
-        <div class="acoes">
-            {% if pode('associados.editar') %}<a href="/associados/{{ a.id }}/editar" class="btn btn-primary">Editar</a>{% endif %}
-            {% if pode('identidade.editar') and tela_existe('/gestao/associados/' ~ a.id ~ '/acesso') %}
-                <a href="/gestao/associados/{{ a.id }}/acesso" class="btn btn-outline-primary">Acesso ao portal</a>
-            {% endif %}
-            <a href="/associados/{{ a.id }}/exportar" class="btn btn-outline-primary">Exportar (LGPD)</a>
-            {% if pode('associados.excluir') %}<a class="btn btn-outline-danger" href="/associados/{{ a.id }}/excluir">Excluir</a>{% endif %}
-        </div>
+        <p>{{ c.situacao(a.situacao) }}</p>
 
         <dl class="dados">
-            <dt>CPF</dt><dd>{{ a.cpf.formatado }}</dd>
-            <dt>E-mail</dt><dd>{{ a.email|default('—') }}</dd>
-            <dt>Telefone</dt><dd>{{ a.telefone|default('—') }}</dd>
+            <dt>Telefone</dt><dd>{{ t.telefone(a.telefone) }}</dd>
+            <dt>E-mail</dt><dd>{{ t.email(a.email) }}</dd>
             <dt>Categoria</dt><dd>{{ categoria|default('—') }}</dd>
-            <dt>Situação</dt><dd>{{ a.situacao.rotulo }}</dd>
-            <dt>Consentimento LGPD</dt>
-            <dd>{% if a.consentimentoEm %}Registrado em {{ a.consentimentoEm|date('d/m/Y') }}{% else %}— (cadastro anterior ao registro de consentimento){% endif %}</dd>
+            <dt>CPF</dt><dd>{{ a.cpf.formatado }}</dd>
+            <dt>Dependentes</dt>
+            <dd>{% for d in a.dependentes %}{{ d.nome }}{% if d.parentesco %} ({{ d.parentesco }}){% endif %}{% if not loop.last %}<br>{% endif %}{% else %}Nenhum{% endfor %}</dd>
+            <dt>Aceite da Política de Privacidade</dt>
+            <dd>{% if a.consentimentoEm %}{{ a.consentimentoEm|date('d/m/Y') }}{% else %}Cadastro anterior a este registro{% endif %}</dd>
         </dl>
 
-        <h2>Dependentes</h2>
-        {% if a.dependentes is empty %}
-            <p class="suave">Nenhum dependente.</p>
-        {% else %}
-            <ul>
-                {% for d in a.dependentes %}
-                    <li>{{ d.nome }}{% if d.parentesco %} — {{ d.parentesco }}{% endif %}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-
-        {{ t.historico('Associado', a.id) }}
-        {{ t.voltar('/associados', 'Voltar à lista') }}
+        {% if pode('associados.editar') %}<a href="/associados/{{ a.id }}/editar" class="btn btn-primary acao-principal">Editar</a>{% endif %}
     </div>
+
+    {% set inscricoes = pode('inscricoes.ver') ? servico('inscricoes') : null %}
+    {% if inscricoes %}
+        {% set atuais = inscricoes.doAssociado(a.id) %}
+        <h2>Próximos eventos</h2>
+        {% for item in atuais %}
+            {{ t.cartao_link(item.endereco, item.titulo, item.quando|quando, item.situacao, item.tipo) }}
+        {% else %}
+            <p class="suave">Sem inscrição em eventos que ainda vão acontecer.</p>
+        {% endfor %}
+    {% endif %}
+
+    <h2>Outras ações</h2>
+    <div class="acoes">
+        {% if pode('identidade.editar') and tela_existe('/gestao/associados/' ~ a.id ~ '/acesso') %}
+            <a href="/gestao/associados/{{ a.id }}/acesso" class="btn btn-outline-primary acao-principal">Acesso ao portal</a>
+        {% endif %}
+        <a href="/associados/{{ a.id }}/exportar" class="btn btn-outline-primary acao-principal">Baixar os dados (LGPD)</a>
+        {% if pode('associados.excluir') %}<a class="btn btn-outline-danger acao-principal" href="/associados/{{ a.id }}/excluir">Excluir</a>{% endif %}
+    </div>
+
+    {{ t.historico('Associado', a.id) }}
+    {{ t.voltar('/associados', 'Voltar aos associados') }}
 {% endblock %}

@@ -36,6 +36,20 @@
     {% endif %}
 {% endmacro %}
 
+{# Escolher o que a lista mostra. opcoes: lista de {valor, rotulo, quantos}; valor "" é a de abertura. outros: o que deve continuar no endereço. #}
+{% macro filtros(endereco, nome, opcoes, atual, outros = {}) %}
+    <nav class="filtros" aria-label="Mostrar">
+        {% for opcao in opcoes %}
+            {% set campos = opcao.valor == '' ? outros : outros|merge({(nome): opcao.valor}) %}
+            <a href="{{ endereco }}{% if campos %}?{{ campos|url_encode }}{% endif %}"{% if opcao.valor == atual %} aria-current="true"{% endif %}>{{ opcao.rotulo }}{% if opcao.quantos is defined %} ({{ opcao.quantos }}){% endif %}</a>
+        {% endfor %}
+    </nav>
+{% endmacro %}
+
+{# Tocar liga ou escreve. Sem valor, um traço. #}
+{% macro telefone(valor) %}{% if valor %}<a href="tel:{{ (valor starts with '+' ? '' : '+55') ~ valor|replace({'(': '', ')': '', ' ': '', '-': ''}) }}">{{ valor }}</a>{% else %}—{% endif %}{% endmacro %}
+{% macro email(valor) %}{% if valor %}<a href="mailto:{{ valor }}">{{ valor }}</a>{% else %}—{% endif %}{% endmacro %}
+
 {# Valor a pagar: "Gratuito" em vez de "R$ 0,00". #}
 {% macro valor(dinheiro) %}{{ dinheiro.ehZero ? 'Gratuito' : dinheiro.formatado }}{% endmacro %}
 

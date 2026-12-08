@@ -72,6 +72,10 @@ final class EventosModule extends Modulo
             'permission' => 'eventos.editar',
             'auditoria' => ['Edição', 'Enviou a alteração de um evento.', 'Evento'],
         ]);
+        $routes->post('/gestao/eventos/{id:\d+}/publicar', [EventoController::class, 'publicar'], [
+            'permission' => 'eventos.editar',
+            'auditoria' => ['Edição', 'Pediu para publicar um evento.', 'Evento'],
+        ]);
         $routes->get('/gestao/eventos/{id:\d+}/cancelar', [EventoController::class, 'confirmarCancelamento'], [
             'permission' => 'eventos.editar',
             'auditoria' => ['Cancelamento', 'Abriu o cancelamento de um evento.', 'Evento'],

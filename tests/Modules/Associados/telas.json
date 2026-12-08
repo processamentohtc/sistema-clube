@@ -1,5 +1,6 @@
 [
     {"nome": "associados", "endereco": "/associados", "quem": "equipe"},
+    {"nome": "associados-busca", "endereco": "/associados?busca=carlos", "quem": "equipe"},
     {"nome": "associado", "endereco": "/associados/1", "quem": "equipe"},
     {"nome": "associado-novo", "endereco": "/associados/novo", "quem": "equipe"},
     {"nome": "associado-editar", "endereco": "/associados/1/editar", "quem": "equipe"},

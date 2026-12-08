@@ -509,6 +509,9 @@ body:has(input:focus, select:focus, textarea:focus) .barra-inferior { display: n
 .dados dt { color: var(--clube-suave); font-weight: 400; }
 .dados dd { margin-bottom: 0.75rem; font-weight: 600; overflow-wrap: anywhere; }
 
+/* Telefone e e-mail, que se tocam. */
+.dados dd > a { display: inline-flex; align-items: center; min-height: var(--clube-alvo-minimo); min-width: var(--clube-alvo-minimo); }
+
 @media (min-width: 576px) {
     .dados { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.5rem 1.5rem; }
     .dados dd { margin-bottom: 0; }
@@ -577,6 +580,30 @@ summary { min-height: var(--clube-alvo-minimo); padding-block: 0.6rem; color: va
 /* ---------------------------------------------------------------- Busca e páginas */
 .busca { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
 .busca > input { flex: 1; min-width: 0; }
+
+/* Escolher o que a lista mostra. */
+.filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+
+.filtros > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--clube-alvo-minimo);
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--clube-borda-campo);
+    border-radius: var(--clube-raio);
+    color: var(--clube-tinta);
+    text-decoration: none;
+}
+
+.filtros > a:hover { border-color: var(--clube-primaria); }
+
+.filtros > a[aria-current] {
+    border-color: var(--clube-primaria);
+    background: var(--clube-primaria-clara);
+    color: var(--clube-primaria-escura);
+    font-weight: 700;
+}
+
 .paginas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
 .paginas > span { flex: 1; text-align: center; }
 

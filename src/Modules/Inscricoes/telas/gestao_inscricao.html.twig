@@ -1,0 +1,52 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "@Inscricoes/componentes.html.twig" as i %}
+
+{% block titulo %}{{ pessoa.nome }} · Inscrição · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    {% set endereco = '/gestao/eventos/inscricao/' ~ inscricao.id %}
+    {% set situacao = inscricao.situacao.value %}
+    {% set pagamentos = servico('pagamentos') %}
+    <div class="cartao">
+        <h1>{{ pessoa.nome }}</h1>
+        {{ t.aviso('erro', erro) }}
+        <p>{{ i.situacao(inscricao) }}</p>
+        {% if situacao == 'pendente' and pagamentos and pagamentos.naoAprovado(inscricao.id) %}
+            <p>O último pagamento online não foi aprovado.</p>
+        {% endif %}
+
+        <dl class="dados">
+            <dt>Evento</dt>
+            <dd>{{ evento ? evento.titulo : 'Evento excluído' }}{% if evento %}<br>{{ evento.inicioEm|quando }}{% endif %}</dd>
+            <dt>{{ pessoa.tipo }}</dt>
+            <dd>{% if pessoa.associadoId and pode('associados.ver') %}<a href="/associados/{{ pessoa.associadoId }}">Ver o cadastro</a>{% else %}{{ pessoa.convidado ? 'Inscrito pelo link' : '—' }}{% endif %}</dd>
+            <dt>Telefone</dt><dd>{{ t.telefone(pessoa.telefone) }}</dd>
+            <dt>E-mail</dt><dd>{{ t.email(pessoa.email) }}</dd>
+            <dt>Taxa</dt><dd>{{ t.valor(inscricao.valor) }}</dd>
+            {% if inscricao.criadoEm %}<dt>Inscrição feita</dt><dd>{{ inscricao.criadoEm|quando }}</dd>{% endif %}
+            {% if inscricao.confirmadaPelaEquipeEm %}<dt>Confirmada pela equipe</dt><dd>{{ inscricao.confirmadaPelaEquipeEm|quando }}</dd>{% endif %}
+            {% if inscricao.canceladoEm %}<dt>Cancelada</dt><dd>{{ inscricao.canceladoEm|quando }}</dd>{% endif %}
+        </dl>
+
+        {% if pode('inscricoes.editar') and valendo %}
+            {% if situacao == 'pendente' %}
+                <a class="btn btn-primary acao-principal" href="{{ endereco }}/confirmar">Confirmar sem pagamento online</a>
+            {% elseif situacao == 'lista_espera' %}
+                <form method="post" action="{{ endereco }}/chamar">
+                    <button type="submit" class="btn btn-primary acao-principal">Dar a vaga a esta pessoa</button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="acoes">
+        {% if inscricao.codigo %}{{ t.compartilhar('Enviar o comprovante', 'Sua inscrição' ~ (evento ? ': ' ~ evento.titulo : ''), '/inscricao/' ~ inscricao.codigo) }}{% endif %}
+        {% if pode('inscricoes.editar') and situacao != 'cancelada' %}<a class="btn btn-outline-danger acao-principal" href="{{ endereco }}/cancelar">Cancelar inscrição</a>{% endif %}
+    </div>
+
+    {{ t.historico('Inscrição', inscricao.id) }}
+    {{ evento ? t.voltar('/gestao/eventos/' ~ evento.id ~ '/inscricoes', 'Voltar aos inscritos') : t.voltar('/gestao/eventos', 'Voltar aos eventos') }}
+{% endblock %}

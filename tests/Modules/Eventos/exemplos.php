@@ -21,6 +21,7 @@ $evento = [
 return [
     'POST /gestao/eventos' => ['admin@clube.test', $evento],
     'POST /gestao/eventos/{id:\d+}' => ['admin@clube.test', $evento],
+    'POST /gestao/eventos/{id:\d+}/publicar' => ['admin@clube.test', []],
     'POST /gestao/eventos/{id:\d+}/cancelar' => ['admin@clube.test', ['justificativa' => 'Previsão de chuva forte.']],
     'POST /gestao/eventos/{id:\d+}/excluir' => ['admin@clube.test', ['justificativa' => 'Cadastrado por engano.']],
 ];

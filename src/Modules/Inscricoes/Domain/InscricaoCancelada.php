@@ -17,16 +17,22 @@ final readonly class InscricaoCancelada implements DomainEvent
         public int $inscricaoId,
         public int $eventoId,
         public string $eventoTitulo,
+        public ?string $pessoa = null,
+        public ?string $justificativa = null,
     ) {
     }
 
     public function descricaoAuditoria(): string
     {
-        return sprintf('Inscrição no evento "%s" foi cancelada.', $this->eventoTitulo);
+        return $this->pessoa === null
+            ? sprintf('Inscrição no evento "%s" foi cancelada.', $this->eventoTitulo)
+            : sprintf('Inscrição de %s no evento "%s" foi cancelada pela equipe.', $this->pessoa, $this->eventoTitulo);
     }
 
     public function fato(): Fato
     {
-        return Fato::sobre('Cancelou', 'Inscrição', $this->inscricaoId, $this->eventoTitulo, '/gestao/eventos/' . $this->eventoId . '/inscricoes')->sensivel();
+        $fato = Fato::sobre('Cancelou', 'Inscrição', $this->inscricaoId, $this->eventoTitulo, '/gestao/eventos/inscricao/' . $this->inscricaoId)->sensivel();
+
+        return $this->justificativa === null ? $fato : $fato->porque($this->justificativa);
     }
 }

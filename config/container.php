@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Clube\Kernel\Audit\AuditLogger;
 use Clube\Kernel\Auth\LimiteDeTentativas;
+use Clube\Kernel\Auth\Recados;
 use Clube\Kernel\Auth\SqlLimiteDeTentativas;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Http\RouteCollector;
@@ -69,6 +70,7 @@ return [
         RouteCollector $rotas,
         Catalogo $catalogo,
         ServicosDeTela $servicos,
+        Recados $recados,
     ): Environment {
         $loader = new FilesystemLoader($config->basePath . '/resources/views');
         foreach ($catalogo->telas() as $modulo => $pasta) {
@@ -83,6 +85,8 @@ return [
         // Recados dos módulos para a equipe, mostrados no topo das telas internas.
         $twig->addGlobal('avisos_internos', $avisos);
         $twig->addGlobal('navegacao', $navegacao);
+        // "Associado cadastrado.": o que a pessoa acabou de fazer deu certo.
+        $twig->addGlobal('recados', $recados);
         // recurso('clube.css'): endereço de um arquivo de public/assets.
         $twig->addFunction(new TwigFunction('recurso', $recursos->endereco(...)));
         // tela_existe('/eventos'): só oferece o link se o módulo dono da tela estiver ligado.

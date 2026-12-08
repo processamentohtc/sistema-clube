@@ -1,0 +1,6 @@
+{# Peças das telas de associados. Uso: {% import "@Associados/componentes.html.twig" as a %} #}
+
+{% macro situacao(situacao) %}
+    {% import "componentes/tela.html.twig" as t %}
+    {{ t.situacao({ativo: 'certo', inadimplente: 'atencao', suspenso: 'erro'}[situacao.value], situacao.rotulo) }}
+{% endmacro %}

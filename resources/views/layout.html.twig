@@ -24,6 +24,7 @@
     <a href="#conteudo" class="pular">Pular para o conteúdo</a>
     {% block topo %}<header class="barra-topo">{{ t.marca(app_nome) }}</header>{% endblock %}
     <main id="conteudo" tabindex="-1" class="pagina {% block classe_da_pagina %}{% endblock %}">
+        {{ t.aviso('certo', recados.tirar) }}
         {% block conteudo %}{% endblock %}
     </main>
     <footer class="rodape">

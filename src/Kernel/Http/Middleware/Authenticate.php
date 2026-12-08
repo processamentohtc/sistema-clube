@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Http\Middleware;
 
+use Clube\Kernel\Auth\Recados;
 use Clube\Kernel\Auth\SessionAuth;
 use Clube\Kernel\Auth\TokenAuth;
 use Clube\Kernel\Support\Navegacao;
@@ -26,6 +27,7 @@ final class Authenticate implements MiddlewareInterface
         private readonly SessionAuth $sessao,
         private readonly TokenAuth $token,
         private readonly Navegacao $navegacao,
+        private readonly Recados $recados,
     ) {
     }
 
@@ -34,12 +36,16 @@ final class Authenticate implements MiddlewareInterface
         $maquina = $this->porToken($request);
         $usuario = $maquina ?? $this->sessao->usuarioAtual();
         $this->navegacao->situar($usuario, $request->getUri()->getPath());
+        $this->recados->situar($request->getUri()->getPath());
 
-        return $handler->handle(
+        $resposta = $handler->handle(
             $request
                 ->withAttribute('user', $usuario)
                 ->withAttribute('por_token', $maquina !== null)
         );
+        $this->recados->entregar($resposta->getHeaderLine('Location'));
+
+        return $resposta;
     }
 
     /**

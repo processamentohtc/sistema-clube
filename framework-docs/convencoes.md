@@ -58,6 +58,9 @@ Celular primeiro ([ADR 0014](adr/0014-celular-primeiro.md)), com Bootstrap local
 - **Início do portal:** registre uma fonte em `DestaquesDoPortal`, no `register()`. Modelo: `AgendaDoAssociado`.
 - **Uma decisão por tela.** Lista leva ao detalhe; o detalhe tem endereço próprio e a ação. Depois de gravar, responda com redirecionamento 303.
 - **Listas** têm busca e páginas: `Entrada::daLista($request)`, `f.busca(...)`, `t.paginas(...)` e, no repositório, `TextoDeBusca` e `Pagina`. Modelo: `Setores`.
+- **Filtro de uma lista:** `Entrada::filtroDaLista($request, 'situacao', $opcoes)` e `t.filtros(...)`. Modelo: `Associados`.
+- **Lista pequena por natureza**, já na memória: `Pagina::de($linhas, $pagina)` e `TextoDeBusca::acha($termo, $texto)`. Modelo: inscritos de um evento.
+- **Diga que deu certo.** Antes de redirecionar, `$this->recados->deixar('Associado cadastrado.')`. Aparece uma vez, no alto da próxima tela.
 - **Só ofereça o que a pessoa pode fazer:** `{% if pode('setores.editar') %}`. É conforto; quem barra é a rota.
 - **Algo de outro módulo na tela:** `{% set pagamentos = servico('pagamentos') %}`, nulo se ele estiver desligado.
 - **Tela nova** entra em `tests/Modules/<Nome>/telas.json`; fluxo com vários passos, em `tests/celular/fluxos.spec.js`.

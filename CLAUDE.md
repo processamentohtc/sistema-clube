@@ -132,8 +132,8 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/portal/inscricoes`, área 'portal', **escopo por dono**): pendente (taxa > 0) / confirmada (gratuito) /
   lista de espera (vagas), cancelamento do próprio; (b) **convidado por token** — página **pública**
   `/convite/{token}` (sem conta) com consentimento LGPD e comprovante; o token vive em `eventos.token_convite`
-  (gerenciado fora do `salvar()` do evento), gerado na gestão. Gestão vê inscritos e gera o link
-  (`/gestao/eventos/{id}/inscricoes` e `.../convite`). Ver `framework-docs/modulos/inscricoes.md`.
+  (gerenciado fora do `salvar()` do evento), gerado na gestão. A equipe (`inscricoes.editar`) inscreve
+  associados, confirma quem pagou no balcão, chama da espera e cancela (`/gestao/eventos/{id}/inscricoes`, `/gestao/eventos/inscricao/{id}`). Ver `framework-docs/modulos/inscricoes.md`.
 
 - Módulo **Pagamentos** — pagamento online da taxa: porta `GatewayPagamento` + provedor **simulado** (recusado fora
   de `APP_ENV=local/testing`). Só o **aviso autenticado** do provedor (`POST /pagamentos/aviso`) confirma; idempotente;
@@ -141,13 +141,15 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**425 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**458 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
 
 > **Contas e papéis** (ADR `0019`): ninguém dá o que não tem nem muda o próprio acesso. A regra mora em `Autoridade`; nunca a
 > contorne nem repita. Ao mexer nela, desligue cada regra de propósito e confirme que `AdministracaoDeContasTest` acusa.
+
+> **Resposta a cada ação:** `Recados::deixar('Alterações salvas.')` antes de redirecionar.
 
 > **Recusas:** em um controller, `throw new NaoEncontrado('...')`; a tela sai pronta. Nunca monte uma resposta 4xx à mão.
 
@@ -161,14 +163,14 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
 - `auditoria:conferir` e `auditoria:descartar` ainda não estão agendados (E7).
-- Evento cancelado não avisa os inscritos: depende de Notificações.
+- Ninguém é avisado de evento cancelado, inscrição cancelada ou vaga que surgiu: depende de Notificações.
 - Sem envio de e-mail: o link de senha é entregue por quem administra (WhatsApp), e ninguém é avisado de mudança na própria conta.
 - **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E5.3, E6...). Depois, Fase 3 do produto:
+**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E6, E7...). Depois, Fase 3 do produto:
 Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

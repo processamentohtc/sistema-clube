@@ -12,6 +12,9 @@ use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\Dependente;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
 use Clube\Shared\Cpf;
+use Clube\Shared\Pagina;
+use Clube\Shared\TextoDeBusca;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection as DbalConnection;
 use Psr\Clock\ClockInterface;
 
@@ -69,6 +72,50 @@ final class SqlAssociadoRepository implements AssociadoRepository
         );
     }
 
+    public function porIds(array $ids): array
+    {
+        $associados = [];
+        $linhas = $ids === [] ? [] : $this->connection->db()->fetchAllAssociative(
+            'SELECT * FROM associados WHERE id IN (?) AND excluido_em IS NULL',
+            [array_values(array_unique($ids))],
+            [ArrayParameterType::INTEGER],
+        );
+        foreach ($linhas as $linha) {
+            $associados[(int) $linha['id']] = $this->hidratar($linha, []);
+        }
+
+        return $associados;
+    }
+
+    public function procurar(string $termo, ?SituacaoAssociado $situacao, int $pagina): Pagina
+    {
+        $db = $this->connection->db();
+        $onde = "FROM associados WHERE excluido_em IS NULL AND busca LIKE ? ESCAPE '!'" . ($situacao === null ? '' : ' AND situacao = ?');
+        $valores = [TextoDeBusca::trecho($termo), ...($situacao === null ? [] : [$situacao->value])];
+        $linhas = $db->fetchAllAssociative(
+            sprintf('SELECT * %s ORDER BY busca, id LIMIT %d OFFSET %d', $onde, Pagina::POR_PAGINA, Pagina::inicio($pagina)),
+            $valores,
+        );
+
+        $dependentes = [];
+        $ids = array_map(static fn (array $linha): int => (int) $linha['id'], $linhas);
+        foreach (
+            $ids === [] ? [] : $db->fetchAllAssociative(
+                'SELECT * FROM dependentes WHERE associado_id IN (?) ORDER BY id',
+                [$ids],
+                [ArrayParameterType::INTEGER],
+            ) as $dependente
+        ) {
+            $dependentes[(int) $dependente['associado_id']][] = $dependente;
+        }
+
+        return new Pagina(
+            array_map(fn (array $linha): Associado => $this->hidratar($linha, $dependentes[(int) $linha['id']] ?? []), $linhas),
+            $pagina,
+            (int) $db->fetchOne('SELECT COUNT(*) ' . $onde, $valores),
+        );
+    }
+
     public function todos(): array
     {
         $rows = $this->connection->db()
@@ -97,7 +144,18 @@ final class SqlAssociadoRepository implements AssociadoRepository
      */
     private function colunas(Associado $associado): array
     {
+        $telefone = (string) $associado->telefone();
+
         return [
+            'busca' => TextoDeBusca::de(
+                $associado->nome(),
+                $associado->cpf()->valor(),
+                $associado->cpf()->formatado(),
+                (string) $associado->email(),
+                $telefone,
+                (string) preg_replace('/\D/', '', $telefone),
+                ...array_map(static fn (Dependente $d): string => $d->nome, $associado->dependentes()),
+            ),
             'nome' => $associado->nome(),
             'cpf' => $associado->cpf()->valor(),
             'email' => $associado->email(),

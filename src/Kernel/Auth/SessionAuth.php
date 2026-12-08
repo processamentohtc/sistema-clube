@@ -16,6 +16,8 @@ final class SessionAuth
     private const string USUARIO = 'user_id';
     private const string VERSAO = 'versao';
     private const string PENDENTE = 'acesso_pendente';
+    private const string RECADO = 'recados';
+    private const int MAXIMO_DE_RECADOS = 10;
 
     public function __construct(private readonly Connection $connection)
     {
@@ -111,6 +113,40 @@ final class SessionAuth
     {
         $this->retomarSessao();
         unset($_SESSION[self::PENDENTE]);
+    }
+
+    /**
+     * Para {@see Recados}: um texto que só a tela deste endereço mostra. Sem sessão, não guarda.
+     */
+    public function guardarRecado(string $endereco, string $texto): void
+    {
+        $this->retomarSessao();
+        if (PHP_SAPI === 'cli' || session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION[self::RECADO] = [$endereco => $texto] + $this->recados();
+            // O de uma tela que nunca chegou a abrir não se acumula.
+            $_SESSION[self::RECADO] = array_slice($_SESSION[self::RECADO], 0, self::MAXIMO_DE_RECADOS, true);
+        }
+    }
+
+    public function tirarRecado(string $endereco): ?string
+    {
+        $this->retomarSessao();
+        $recado = $this->recados()[$endereco] ?? null;
+        if ($recado !== null) {
+            unset($_SESSION[self::RECADO][$endereco]);
+        }
+
+        return $recado;
+    }
+
+    /**
+     * @return array<string,string> endereço => texto
+     */
+    private function recados(): array
+    {
+        $recados = $_SESSION[self::RECADO] ?? [];
+
+        return is_array($recados) ? $recados : [];
     }
 
     /**

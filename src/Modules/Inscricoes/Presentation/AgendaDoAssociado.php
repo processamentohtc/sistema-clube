@@ -88,6 +88,19 @@ final class AgendaDoAssociado
     }
 
     /**
+     * A cor da situação (t.situacao).
+     */
+    public static function tipo(SituacaoInscricao $situacao): string
+    {
+        return match ($situacao) {
+            SituacaoInscricao::Confirmada => 'certo',
+            SituacaoInscricao::Pendente => 'atencao',
+            SituacaoInscricao::ListaEspera => 'info',
+            SituacaoInscricao::Cancelada => 'neutro',
+        };
+    }
+
+    /**
      * Para o início do portal: primeiro o que falta pagar, depois as inscrições, depois convites a participar.
      *
      * @return list<Destaque>
@@ -106,11 +119,7 @@ final class AgendaDoAssociado
                 endereco: '/portal/inscricoes/' . $inscricao->id(),
                 ordem: $situacao === SituacaoInscricao::Pendente ? 10 : 60,
                 situacao: $situacao->rotulo(),
-                tipo: match ($situacao) {
-                    SituacaoInscricao::Confirmada => 'certo',
-                    SituacaoInscricao::Pendente => 'atencao',
-                    default => 'info',
-                },
+                tipo: self::tipo($situacao),
             );
         }
 

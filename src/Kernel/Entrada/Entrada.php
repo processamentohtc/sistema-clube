@@ -80,6 +80,20 @@ final class Entrada
     }
 
     /**
+     * A opção escolhida em um filtro da lista (componente t.filtros), ou "" se nenhuma ou estranha.
+     *
+     * @param list<string> $opcoes
+     */
+    public static function filtroDaLista(ServerRequestInterface $request, string $nome, array $opcoes): string
+    {
+        try {
+            return self::doEndereco($request)->ler(static fn (Leitor $l): string => $l->opcaoOpcional($nome, 'Filtro', $opcoes) ?? '');
+        } catch (EntradaInvalida) {
+            return '';
+        }
+    }
+
+    /**
      * @template T
      * @param \Closure(Leitor): T $leitura
      * @return T

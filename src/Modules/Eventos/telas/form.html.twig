@@ -18,18 +18,20 @@
         <form method="post" action="{{ acao }}">
             {{ f.campo('titulo', 'Título *', valores, erros, {required: true, maxlength: 150}) }}
             {{ f.texto_longo('descricao', 'Descrição', valores, erros, {rows: 3, maxlength: 5000}) }}
-            {{ f.campo('local', 'Local', valores, erros, {maxlength: 150}) }}
             <div class="linha-de-campos">
                 {{ f.campo('inicio_em', 'Início *', valores, erros, {type: 'datetime-local', required: true}) }}
-                {{ f.campo('inscricoes_ate', 'Inscrições até', valores, erros, {type: 'datetime-local'}) }}
+                {{ f.campo('local', 'Local', valores, erros, {maxlength: 150}) }}
             </div>
             <div class="linha-de-campos">
-                {{ f.campo('vagas', 'Vagas', valores, erros, {type: 'number', min: 0, max: 100000, inputmode: 'numeric', placeholder: 'sem limite'}) }}
-                {{ f.campo('taxa_associado', 'Taxa associado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}
-                {{ f.campo('taxa_convidado', 'Taxa convidado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}
+                {{ f.campo('inscricoes_ate', 'Inscrições até', valores, erros, {type: 'datetime-local'}, 'Em branco, até o início do evento.') }}
+                {{ f.campo('vagas', 'Vagas', valores, erros, {type: 'number', min: 0, max: 100000, inputmode: 'numeric'}, 'Em branco, sem limite.') }}
+            </div>
+            <div class="linha-de-campos">
+                {{ f.campo('taxa_associado', 'Taxa do associado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}
+                {{ f.campo('taxa_convidado', 'Taxa do convidado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}
             </div>
             {{ f.selecao('situacao', 'Situação', situacoes|map(s => {valor: s.value, rotulo: s.rotulo}), {situacao: valores.situacao|default('rascunho')}, erros, null,
-                'Só eventos publicados aparecem na página pública de divulgação e aceitam inscrição.') }}
+                'Só o evento publicado aparece no site e recebe inscrições.') }}
 
             <div class="acoes">
                 <button type="submit" class="btn btn-primary acao-principal">{{ edicao ? 'Salvar alterações' : 'Criar evento' }}</button>

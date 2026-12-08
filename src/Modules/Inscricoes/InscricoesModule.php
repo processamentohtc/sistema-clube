@@ -13,12 +13,14 @@ use Clube\Kernel\Support\AvisosInternos;
 use Clube\Kernel\Support\DestaquesDoPortal;
 use Clube\Kernel\Support\ItemDeMenu;
 use Clube\Kernel\Support\Navegacao;
+use Clube\Kernel\Support\ServicosDeTela;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Domain\InscricoesBarradas;
 use Clube\Modules\Inscricoes\Infrastructure\SqlInscricaoRepository;
 use Clube\Modules\Inscricoes\Infrastructure\SqlInscricoesBarradas;
 use Clube\Modules\Inscricoes\Presentation\AgendaDoAssociado;
 use Clube\Modules\Inscricoes\Presentation\AvisoDeInscricoesBarradas;
+use Clube\Modules\Inscricoes\Presentation\ConsultaInscricoes;
 use Clube\Modules\Inscricoes\Presentation\ConviteController;
 use Clube\Modules\Inscricoes\Presentation\InscricaoGestaoController;
 use Clube\Modules\Inscricoes\Presentation\PortalInscricaoController;
@@ -26,7 +28,7 @@ use Psr\Container\ContainerInterface;
 
 /**
  * Módulo Inscrições (Fase 2): o associado logado se inscreve em eventos pelo
- * portal (escopo por dono) e a gestão vê os inscritos de cada evento.
+ * portal (escopo por dono), o convidado por um link, e a equipe cuida dos inscritos.
  *
  * Depende dos contratos de domínio de Eventos e Associados (via container) —
  * não reimplementa nada. Desligá-lo não afeta o núcleo nem Eventos.
@@ -40,6 +42,11 @@ final class InscricoesModule extends Modulo
     ): void {
         $container->get(AvisosInternos::class)->registrar(
             static fn (): array => $container->get(AvisoDeInscricoesBarradas::class)->avisos()
+        );
+
+        $container->get(ServicosDeTela::class)->oferecer(
+            'inscricoes',
+            static fn (): ConsultaInscricoes => $container->get(ConsultaInscricoes::class),
         );
 
         $container->get(DestaquesDoPortal::class)->registrar(
@@ -76,10 +83,46 @@ final class InscricoesModule extends Modulo
             'auditoria' => ['Cancelamento', 'Pediu para cancelar uma inscrição própria.', 'Inscrição'],
         ]);
 
-        // Gestão interna: inscritos de um evento + gerar link de convite.
+        // Equipe: inscritos de um evento e o que se faz com cada um.
         $routes->get('/gestao/eventos/{id:\d+}/inscricoes', [InscricaoGestaoController::class, 'doEvento'], [
             'permission' => 'inscricoes.ver',
             'auditoria' => ['Consulta de dados pessoais', 'Consultou os inscritos de um evento.', 'Evento'],
+        ]);
+        $routes->get('/gestao/eventos/{id:\d+}/inscricoes/planilha', [InscricaoGestaoController::class, 'planilha'], [
+            'permission' => 'inscricoes.ver',
+            'auditoria' => ['Exportação', 'Baixou a planilha de inscritos de um evento.', 'Evento'],
+        ]);
+        $routes->get('/gestao/eventos/{id:\d+}/inscrever', [InscricaoGestaoController::class, 'escolherAssociado'], [
+            'permission' => 'inscricoes.editar',
+            'auditoria' => ['Consulta de dados pessoais', 'Procurou um associado para inscrever em um evento.', 'Evento'],
+        ]);
+        $routes->post('/gestao/eventos/{id:\d+}/inscrever', [InscricaoGestaoController::class, 'inscrever'], [
+            'permission' => 'inscricoes.editar',
+            'auditoria' => ['Inscrição', 'Pediu para inscrever um associado em um evento.', 'Evento'],
+        ]);
+        $routes->get('/gestao/eventos/inscricao/{id:\d+}', [InscricaoGestaoController::class, 'ver'], [
+            'permission' => 'inscricoes.ver',
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou uma inscrição.', 'Inscrição'],
+        ]);
+        $routes->get('/gestao/eventos/inscricao/{id:\d+}/confirmar', [InscricaoGestaoController::class, 'pedirConfirmacao'], [
+            'permission' => 'inscricoes.editar',
+            'auditoria' => ['Confirmação', 'Abriu a confirmação de uma inscrição.', 'Inscrição'],
+        ]);
+        $routes->post('/gestao/eventos/inscricao/{id:\d+}/confirmar', [InscricaoGestaoController::class, 'confirmar'], [
+            'permission' => 'inscricoes.editar',
+            'auditoria' => ['Confirmação', 'Pediu para confirmar uma inscrição.', 'Inscrição'],
+        ]);
+        $routes->post('/gestao/eventos/inscricao/{id:\d+}/chamar', [InscricaoGestaoController::class, 'chamar'], [
+            'permission' => 'inscricoes.editar',
+            'auditoria' => ['Lista de espera', 'Pediu para chamar alguém da lista de espera.', 'Inscrição'],
+        ]);
+        $routes->get('/gestao/eventos/inscricao/{id:\d+}/cancelar', [InscricaoGestaoController::class, 'pedirCancelamento'], [
+            'permission' => 'inscricoes.editar',
+            'auditoria' => ['Cancelamento', 'Abriu o cancelamento de uma inscrição.', 'Inscrição'],
+        ]);
+        $routes->post('/gestao/eventos/inscricao/{id:\d+}/cancelar', [InscricaoGestaoController::class, 'cancelar'], [
+            'permission' => 'inscricoes.editar',
+            'auditoria' => ['Cancelamento', 'Pediu para cancelar a inscrição de alguém.', 'Inscrição'],
         ]);
         $routes->post('/gestao/eventos/{id:\d+}/convite', [InscricaoGestaoController::class, 'gerarConvite'], [
             'permission' => 'eventos.editar',
@@ -121,6 +164,7 @@ final class InscricoesModule extends Modulo
     {
         return [
             new Permissao('inscricoes.ver', 'Ver inscrições em eventos', [Papel::Secretaria]),
+            new Permissao('inscricoes.editar', 'Inscrever associados, confirmar, chamar da espera e cancelar inscrições', [Papel::Secretaria]),
         ];
     }
 }

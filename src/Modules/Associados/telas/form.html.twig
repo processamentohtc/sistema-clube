@@ -25,7 +25,7 @@
                 {{ f.selecao('situacao', 'Situação', situacoes|map(s => {valor: s.value, rotulo: s.rotulo}), {situacao: valores.situacao|default('ativo')}, erros) }}
             {% endif %}
 
-            <fieldset class="grupo">
+            <fieldset class="grupo" data-repetir="Acrescentar dependente">
                 <legend>Dependentes (opcional)</legend>
                 {{ f.erro('dependentes', erros) }}
                 {% for d in valores.dependentes|default([])|merge([{}, {}, {}]) %}
@@ -35,7 +35,7 @@
                     </div>
                 {% endfor %}
                 <p class="form-text">
-                    {% if edicao %}Linhas em branco são ignoradas. Apague o nome para remover um dependente.{% else %}Preencha quantos precisar; linhas em branco são ignoradas.{% endif %}
+                    {% if edicao %}Para remover um dependente, apague o nome dele.{% else %}Linhas em branco são ignoradas.{% endif %}
                 </p>
             </fieldset>
 

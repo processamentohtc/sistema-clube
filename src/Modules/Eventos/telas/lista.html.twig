@@ -1,5 +1,7 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+{% import "@Eventos/componentes.html.twig" as c %}
 
 {% block titulo %}Eventos · {{ app_nome }}{% endblock %}
 
@@ -10,28 +12,20 @@
     <a href="/gestao/eventos/novo" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Novo evento</a>
     {% endif %}
 
-    <div class="cartao">
-        <table class="lista" role="table">
-            <thead role="rowgroup">
-                <tr role="row">
-                    <th role="columnheader" scope="col">Evento</th>
-                    <th role="columnheader" scope="col">Início</th>
-                    <th role="columnheader" scope="col">Taxa (associado)</th>
-                    <th role="columnheader" scope="col">Situação</th>
-                </tr>
-            </thead>
-            <tbody role="rowgroup">
-                {% for e in eventos %}
-                    <tr role="row">
-                        <td role="cell" class="principal"><a href="/gestao/eventos/{{ e.id }}">{{ e.titulo }}</a></td>
-                        <td role="cell" data-rotulo="Início">{{ e.inicioEm|date('d/m/Y H:i') }}</td>
-                        <td role="cell" data-rotulo="Taxa (associado)">{{ e.taxaAssociado.formatado }}</td>
-                        <td role="cell" data-rotulo="Situação">{{ e.situacao.rotulo }}</td>
-                    </tr>
-                {% else %}
-                    <tr role="row"><td role="cell" colspan="4" class="suave">Nenhum evento cadastrado ainda. Comece criando o primeiro.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    {{ f.busca('/gestao/eventos', termo, 'Título ou local') }}
+    {{ t.filtros('/gestao/eventos', 'quando', [{valor: '', rotulo: 'Próximos'}, {valor: 'anteriores', rotulo: 'Anteriores'}], termo ? null : quando) }}
+
+    {% set inscricoes = pode('inscricoes.ver') ? servico('inscricoes') : null %}
+    {% for e in pagina.itens %}
+        {% set detalhe = e.inicioEm|quando ~ (inscricoes ? ' · ' ~ inscricoes.vagas(e) : '') %}
+        {{ t.cartao_link('/gestao/eventos/' ~ e.id, e.titulo, detalhe, c.rotulo(e, agora), c.tipo(e, agora)|trim) }}
+    {% else %}
+        <p class="cartao suave">
+            {% if termo %}Nada encontrado para “{{ termo }}”.
+            {% elseif quando %}Nenhum evento anterior.
+            {% else %}Nenhum evento marcado. Os que já aconteceram estão em “Anteriores”.{% endif %}
+        </p>
+    {% endfor %}
+
+    {{ t.paginas(pagina, '/gestao/eventos', termo ? {busca: termo} : (quando ? {quando: quando} : {})) }}
 {% endblock %}

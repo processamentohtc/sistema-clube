@@ -1,41 +1,53 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+{% import "@Inscricoes/componentes.html.twig" as i %}
 
 {% block titulo %}Inscritos · {{ evento.titulo }} · {{ app_nome }}{% endblock %}
 
-{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Inscritos'} %}{% endblock %}
 
 {% block conteudo %}
+    {% set endereco = '/gestao/eventos/' ~ evento.id %}
+    <h2>{{ evento.titulo }}</h2>
+    <p class="suave">{{ evento.inicioEm|quando }} · {{ vagas }}</p>
+
+    <div class="acoes">
+        {% if aberto and pode('inscricoes.editar') %}
+            <a class="btn btn-primary acao-principal" href="{{ endereco }}/inscrever">{{ t.icone('mais') }}Inscrever associado</a>
+        {% endif %}
+        {% if pagina.total %}<a class="btn btn-outline-primary acao-principal" href="{{ endereco }}/inscricoes/planilha">Baixar planilha</a>{% endif %}
+    </div>
+
     <div class="cartao">
-        <h1>Inscritos — {{ evento.titulo }}</h1>
-        <p class="suave">
-            {{ evento.inicioEm|date('d/m/Y H:i') }}
-            {% if evento.vagas is not null %} · {{ linhas|length }} de {{ evento.vagas }} vaga(s){% else %} · {{ linhas|length }} inscrito(s){% endif %}
-        </p>
+        {{ f.busca(endereco ~ '/inscricoes', termo, 'Nome do inscrito') }}
+        {{ t.filtros(endereco ~ '/inscricoes', 'situacao', filtros, situacao, termo ? {busca: termo} : {}) }}
 
         <table class="lista" role="table">
             <thead role="rowgroup">
                 <tr role="row">
                     <th role="columnheader" scope="col">Nome</th>
                     <th role="columnheader" scope="col">Tipo</th>
-                    <th role="columnheader" scope="col">Valor</th>
+                    <th role="columnheader" scope="col">Taxa</th>
                     <th role="columnheader" scope="col">Situação</th>
                 </tr>
             </thead>
             <tbody role="rowgroup">
-                {% for linha in linhas %}
+                {% for linha in pagina.itens %}
                     <tr role="row">
-                        <td role="cell" class="principal">{{ linha.nome }}</td>
-                        <td role="cell" data-rotulo="Tipo">{{ linha.tipo }}</td>
-                        <td role="cell" data-rotulo="Valor">{{ linha.inscricao.valor.formatado }}</td>
-                        <td role="cell" data-rotulo="Situação">{{ linha.inscricao.situacao.rotulo }}</td>
+                        <td role="cell" class="principal"><a href="/gestao/eventos/inscricao/{{ linha.inscricao.id }}">{{ linha.pessoa.nome }}</a></td>
+                        <td role="cell" data-rotulo="Tipo">{{ linha.pessoa.tipo }}</td>
+                        <td role="cell" data-rotulo="Taxa">{{ t.valor(linha.inscricao.valor) }}</td>
+                        <td role="cell">{{ i.situacao(linha.inscricao) }}</td>
                     </tr>
                 {% else %}
-                    <tr role="row"><td role="cell" colspan="4" class="suave">Nenhuma inscrição neste evento ainda.</td></tr>
+                    <tr role="row"><td role="cell" colspan="4" class="suave">{{ termo ? 'Nada encontrado para “' ~ termo ~ '”.' : 'Nenhuma inscrição ainda.' }}</td></tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        {{ t.voltar('/gestao/eventos/' ~ evento.id, 'Voltar ao evento') }}
+        {{ t.paginas(pagina, endereco ~ '/inscricoes', (termo ? {busca: termo} : {})|merge(situacao ? {situacao: situacao} : {})) }}
     </div>
+
+    {{ t.voltar(endereco, 'Voltar ao evento') }}
 {% endblock %}

@@ -2,5 +2,6 @@
     {"nome": "portal-eventos", "endereco": "/portal/eventos", "quem": "associado"},
     {"nome": "portal-evento", "endereco": "/portal/eventos/1", "quem": "associado"},
     {"nome": "portal-inscricoes", "endereco": "/portal/inscricoes", "quem": "associado"},
-    {"nome": "gestao-inscritos", "endereco": "/gestao/eventos/1/inscricoes", "quem": "equipe"}
+    {"nome": "gestao-inscritos", "endereco": "/gestao/eventos/1/inscricoes", "quem": "equipe"},
+    {"nome": "gestao-inscrever", "endereco": "/gestao/eventos/1/inscrever?busca=carlos", "quem": "equipe"}
 ]

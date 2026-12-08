@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\__Modulo__\Presentation;
 
+use Clube\Kernel\Auth\Recados;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
 use Clube\Kernel\Http\NaoEncontrado;
@@ -23,6 +24,7 @@ final class __Entidade__Controller
         private readonly __Entidade__Repository $__variaveis__,
         private readonly Salvar__Entidade__ $salvar,
         private readonly Excluir__Entidade__ $excluir,
+        private readonly Recados $recados,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -70,7 +72,7 @@ final class __Entidade__Controller
             return $this->formulario($id, $entrada->valores(), $e->getMessage(), $entrada->erros());
         }
 
-        return $this->voltarALista();
+        return $this->voltarALista('Alterações salvas.');
     }
 
     /**
@@ -80,7 +82,7 @@ final class __Entidade__Controller
     {
         $this->excluir->executar((int) $this->encontrar($vars)->id());
 
-        return $this->voltarALista();
+        return $this->voltarALista('Exclusão feita.');
     }
 
     /**
@@ -106,8 +108,10 @@ final class __Entidade__Controller
         ]);
     }
 
-    private function voltarALista(): ResponseInterface
+    private function voltarALista(string $recado): ResponseInterface
     {
+        $this->recados->deixar($recado);
+
         return $this->psr17->createResponse(303)->withHeader('Location', '__endereco__');
     }
 }

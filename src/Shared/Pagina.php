@@ -27,6 +27,19 @@ final readonly class Pagina
     }
 
     /**
+     * Uma página de uma lista que já está na memória. Para listas pequenas por natureza, como os
+     * inscritos de um evento; as outras, pagine no banco.
+     *
+     * @template I
+     * @param list<I> $todos
+     * @return self<I>
+     */
+    public static function de(array $todos, int $numero): self
+    {
+        return new self(array_slice($todos, self::inicio($numero), self::POR_PAGINA), $numero, count($todos));
+    }
+
+    /**
      * Quantos itens pular para chegar a esta página.
      */
     public static function inicio(int $numero, int $porPagina = self::POR_PAGINA): int

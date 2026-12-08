@@ -24,6 +24,7 @@ final class Inscricao
         private ?DadosConvidado $convidado = null,
         private ?\DateTimeImmutable $consentimentoEm = null,
         private readonly ?string $codigo = null,
+        private readonly ?\DateTimeImmutable $confirmadaPelaEquipeEm = null,
     ) {
     }
 
@@ -84,6 +85,14 @@ final class Inscricao
     public function codigo(): ?string
     {
         return $this->codigo;
+    }
+
+    /**
+     * Quando a equipe confirmou, sem pagamento online. Nulo em todas as outras.
+     */
+    public function confirmadaPelaEquipeEm(): ?\DateTimeImmutable
+    {
+        return $this->confirmadaPelaEquipeEm;
     }
 
     /**

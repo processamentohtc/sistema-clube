@@ -170,6 +170,38 @@
 
     document.querySelectorAll('[data-compartilhar]').forEach(prepararCompartilhar);
 
+    /* ---------------------------------------------------------- Linhas repetidas de um formulário
+       <fieldset data-repetir="Acrescentar dependente"> com várias .linha-de-campos. Mostra só as
+       preenchidas e uma em branco; o botão acrescenta outra. Sem JavaScript, ficam todas. */
+    const prepararRepetidas = (grupo) => {
+        const linhas = () => [...grupo.querySelectorAll('.linha-de-campos')];
+        const emBranco = (linha) => [...linha.querySelectorAll('input')].every((campo) => campo.value === '');
+        linhas().filter(emBranco).slice(1).forEach((linha) => linha.remove());
+
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'btn btn-outline-primary mb-3';
+        botao.append(icone('mais'), grupo.dataset.repetir);
+        botao.addEventListener('click', () => {
+            const numero = linhas().length + 1;
+            const nova = linhas()[numero - 2].cloneNode(true);
+            nova.querySelectorAll('input').forEach((campo) => {
+                campo.value = '';
+                campo.removeAttribute('value');
+                campo.id = campo.id.replace(/\d+$/, numero);
+            });
+            nova.querySelectorAll('label').forEach((rotulo) => {
+                rotulo.htmlFor = rotulo.htmlFor.replace(/\d+$/, numero);
+                rotulo.textContent = rotulo.textContent.replace(/\d+\s*$/, numero);
+            });
+            botao.before(nova);
+            nova.querySelector('input').focus();
+        });
+        linhas()[linhas().length - 1].after(botao);
+    };
+
+    document.querySelectorAll('[data-repetir]').forEach(prepararRepetidas);
+
     document.querySelectorAll('[data-imprimir]').forEach((botao) => {
         botao.hidden = false;
         botao.addEventListener('click', () => window.print());

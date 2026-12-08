@@ -17,7 +17,7 @@ for (const [conta, arquivo] of [['ADMIN', ADMIN], ['PORTAL', ASSOCIADO]]) {
 
         if (arquivo === ADMIN) {
             await page.goto('/gestao/eventos/1');
-            await page.getByRole('button', { name: 'Gerar link de convidados' }).click();
+            await page.getByRole('button', { name: 'Criar o link' }).click();
             writeFileSync(CONVITE, await page.locator('.endereco a').getAttribute('href'));
         }
     });

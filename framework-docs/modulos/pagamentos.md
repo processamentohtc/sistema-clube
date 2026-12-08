@@ -20,7 +20,8 @@ Pagamento online da **taxa de evento**. Ao ser pago, a inscrição **pendente** 
 | Inscrição em lista de espera, cancelada ou já confirmada | não abre cobrança |
 | Evento não publicado (cancelado, encerrado) | não abre cobrança |
 | Inscrição cancelada com cobrança aberta | a cobrança é cancelada no sistema |
-| Dinheiro chega para inscrição cancelada ou já paga | registrado como pago + **Avaliar devolução** |
+| A equipe confirma quem pagou no balcão | a cobrança online em aberto é cancelada no sistema |
+| Dinheiro chega para inscrição cancelada, já paga ou acertada no balcão | registrado como pago + **Avaliar devolução** |
 | Provedor fora do ar | mensagem amigável; nova tentativa usa a mesma referência |
 
 `pago` é definitivo: nenhum aviso posterior o desfaz.
@@ -29,7 +30,7 @@ Pagamento online da **taxa de evento**. Ao ser pago, a inscrição **pendente** 
 - **Domain**: `Pagamento`, `SituacaoPagamento`, `PagamentoRepository`, porta `GatewayPagamento` (+ `Cobranca`, `AvisoPagamento`, `AvisoInvalido`, `FalhaNoGateway`) e os eventos auditados `PagamentoIniciado`, `PagamentoConfirmado`, `PagamentoRecusado`, `PagamentoDivergente`, `PagamentoADevolver`.
 - **Application**: `IniciarPagamento`, `ProcessarAviso`.
 - **Infrastructure**: `SqlPagamentoRepository`, `GatewayFactory`, `GatewaySimulado`, `GatewayIndisponivel`.
-- **Presentation**: `PagamentoController`, `PagamentoGestaoController` (`/gestao/eventos/{id}/pagamentos`, permissão `pagamentos.ver`), `PagamentoSimuladoController` (rotas só existem com o provedor simulado) e `ConsultaPagamentos`.
+- **Presentation**: `PagamentoController`, `PagamentoGestaoController` (`/gestao/eventos/{id}/pagamentos`, permissão `pagamentos.ver`), `PagamentosDoEvento` (o que pede devolução vem primeiro; o total do site, separado do que a equipe confirmou), `PagamentoSimuladoController` (rotas só existem com o provedor simulado) e `ConsultaPagamentos`.
 - **Estrutura** em `0001_base.php`: tabela `pagamentos` (a coluna única `em_aberto_de` garante uma só cobrança em aberto) e `inscricoes.codigo`.
 
 ## Modularidade
@@ -48,4 +49,3 @@ Navegador: convidado não aprovado → avisado → nova tentativa → confirmada
 - Adaptador do provedor real.
 - Expirar inscrições pendentes há muito tempo (hoje seguram a vaga).
 - Envio do comprovante por e-mail (depende de Notificações): hoje o convidado precisa guardar o endereço da página.
-- Registro manual, pela secretaria, de taxa paga no balcão.

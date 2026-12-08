@@ -26,6 +26,21 @@ interface InscricaoRepository
     public function confirmarPendente(int $id): bool;
 
     /**
+     * O mesmo, por decisão da equipe: registra quando.
+     */
+    public function confirmarPelaEquipe(int $id): bool;
+
+    /**
+     * Tira da lista de espera, SOMENTE se ainda estiver nela. Devolve se tirou.
+     */
+    public function tirarDaEspera(int $id, SituacaoInscricao $para): bool;
+
+    /**
+     * @return array<string,int> situação => quantas
+     */
+    public function contarPorSituacao(int $eventoId): array;
+
+    /**
      * Inscrições de um associado (mais recentes primeiro).
      *
      * @return list<Inscricao>

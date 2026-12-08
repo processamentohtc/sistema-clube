@@ -4,30 +4,24 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Pagamentos\Presentation;
 
+use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Http\NaoEncontrado;
-use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Eventos\Domain\EventoRepository;
-use Clube\Modules\Eventos\Domain\SituacaoEvento;
-use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
-use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
-use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Modules\Pagamentos\Domain\SituacaoPagamento;
-use Clube\Shared\Dinheiro;
+use Clube\Shared\Pagina;
 use Psr\Http\Message\ServerRequestInterface;
 use Twig\Environment;
 
 /**
- * Visão interna dos pagamentos de um evento (permissão 'pagamentos.ver').
- * Destaca o dinheiro recebido que não sustenta uma inscrição — a devolução é
- * decisão de pessoas e acontece no provedor, não aqui.
+ * Pagamentos online de um evento, para a equipe (permissão 'pagamentos.ver'). Só leitura.
  */
 final class PagamentoGestaoController
 {
+    private const string A_DEVOLVER = 'a_devolver';
+
     public function __construct(
-        private readonly PagamentoRepository $pagamentos,
+        private readonly PagamentosDoEvento $pagamentos,
         private readonly EventoRepository $eventos,
-        private readonly InscricaoRepository $inscricoes,
-        private readonly AssociadoRepository $associados,
         private readonly Environment $twig,
     ) {
     }
@@ -37,44 +31,35 @@ final class PagamentoGestaoController
      */
     public function doEvento(ServerRequestInterface $request, array $vars): string
     {
-        $evento = $this->eventos->porId((int) $vars['id']);
-        if ($evento === null) {
-            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
+        $evento = $this->eventos->porId((int) $vars['id'])
+            ?? throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
+        [, $pagina] = Entrada::daLista($request);
+        $mostrar = Entrada::filtroDaLista($request, 'mostrar', [self::A_DEVOLVER, ...array_column(SituacaoPagamento::cases(), 'value')]);
+
+        $linhas = $this->pagamentos->linhas($evento);
+        $escolher = static fn (string $opcao): array => array_values(array_filter(
+            $linhas,
+            static fn (array $l): bool => $opcao === '' || ($opcao === self::A_DEVOLVER ? $l['a_devolver'] : $l['pagamento']->situacao->value === $opcao),
+        ));
+
+        $filtros = [];
+        $rotulos = ['' => 'Todos', self::A_DEVOLVER => 'Avaliar devolução'];
+        foreach (SituacaoPagamento::cases() as $situacao) {
+            $rotulos[$situacao->value] = $situacao->rotulo();
         }
-
-        $eventoCancelado = $evento->situacao() === SituacaoEvento::Cancelado;
-        $linhas = [];
-        $recebido = 0;
-        /** @var array<int,true> $jaPagas inscrições que já têm um pagamento anterior */
-        $jaPagas = [];
-
-        foreach ($this->pagamentos->doEvento((int) $vars['id']) as $pagamento) {
-            $inscricao = $this->inscricoes->porId($pagamento->inscricaoId);
-            $associadoId = $inscricao?->associadoId();
-            $nome = $associadoId !== null
-                ? $this->associados->porId($associadoId)?->nome()
-                : $inscricao?->nomeConvidado();
-
-            $avaliarDevolucao = false;
-            if ($pagamento->situacao === SituacaoPagamento::Pago) {
-                $recebido += $pagamento->valor->centavos();
-                $avaliarDevolucao = $eventoCancelado
-                    || isset($jaPagas[$pagamento->inscricaoId])
-                    || $inscricao?->situacao() !== SituacaoInscricao::Confirmada;
-                $jaPagas[$pagamento->inscricaoId] = true;
+        foreach ($rotulos as $valor => $rotulo) {
+            $quantos = count($escolher($valor));
+            if ($valor === '' || $quantos > 0 || $valor === $mostrar) {
+                $filtros[] = ['valor' => $valor, 'rotulo' => $rotulo, 'quantos' => $quantos];
             }
-
-            $linhas[] = [
-                'pagamento' => $pagamento,
-                'nome' => $nome ?? 'Cadastro removido',
-                'avaliar_devolucao' => $avaliarDevolucao,
-            ];
         }
 
         return $this->twig->render('@Pagamentos/gestao_lista.html.twig', [
             'evento' => $evento,
-            'linhas' => $linhas,
-            'recebido' => $recebido > 0 ? (new Dinheiro($recebido))->formatado() : 'R$ 0,00',
+            'pagina' => Pagina::de($escolher($mostrar), $pagina),
+            'filtros' => $filtros,
+            'mostrar' => $mostrar,
+            'resumo' => $this->pagamentos->resumo($evento),
         ]);
     }
 }

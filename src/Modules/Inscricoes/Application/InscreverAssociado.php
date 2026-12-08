@@ -12,7 +12,8 @@ use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
 
 /**
- * Caso de uso: inscrever o associado logado em um evento.
+ * Caso de uso: inscrever um associado em um evento. Ele mesmo, pelo portal, ou a equipe, por
+ * quem ligou ou veio à secretaria.
  *
  * Regras: o evento precisa existir e estar com inscrições abertas; não pode
  * haver inscrição ativa do mesmo associado; esgotadas as vagas, entra em lista
@@ -27,7 +28,10 @@ final class InscreverAssociado
     ) {
     }
 
-    public function executar(int $eventoId, int $associadoId): int
+    /**
+     * @param string|null $pessoa nome do associado, quando quem inscreve é a equipe
+     */
+    public function executar(int $eventoId, int $associadoId, ?string $pessoa = null): int
     {
         $evento = $this->eventos->porId($eventoId);
         if ($evento === null) {
@@ -39,7 +43,7 @@ final class InscreverAssociado
         }
 
         if ($this->inscricoes->existeAtivaDoAssociado($eventoId, $associadoId)) {
-            throw new \DomainException('Você já está inscrito neste evento.');
+            throw new \DomainException($pessoa === null ? 'Você já está inscrito neste evento.' : $pessoa . ' já tem inscrição neste evento.');
         }
 
         $valor = $evento->taxaAssociado();
@@ -55,7 +59,7 @@ final class InscreverAssociado
 
         $id = $this->inscricoes->salvar($inscricao);
 
-        $this->events->dispatch(new InscricaoRealizada($id, $eventoId, $evento->titulo(), $situacao->rotulo()));
+        $this->events->dispatch(new InscricaoRealizada($id, $eventoId, $evento->titulo(), $situacao->rotulo(), $pessoa));
 
         return $id;
     }

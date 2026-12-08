@@ -59,6 +59,7 @@ Nas telas: `{% import "componentes/tela.html.twig" as t %}` e `{% import "compon
 | Caixa de marcar | `f.marcar(nome, texto, marcado, atributos)` |
 | Escolher vários de uma lista | `f.marcar_varios(nome, título, opções, marcados, erros)`; no controller, `$l->marcados(...)` |
 | Vários campos com o mesmo nome | `f.campo_repetido(nome, número, rótulo, valor, atributos)` |
+| Acrescentar linhas de campos | `<fieldset class="grupo" data-repetir="Acrescentar dependente">` com várias `linha-de-campos` |
 | Campos lado a lado | `<div class="linha-de-campos">`; no celular ficam um embaixo do outro |
 | Campos que formam um conjunto | `<fieldset class="grupo">` com `<legend>` |
 | Ação principal | `btn btn-primary`, um por tela |
@@ -71,16 +72,19 @@ Nas telas: `{% import "componentes/tela.html.twig" as t %}` e `{% import "compon
 | Lista de registros | `<table class="lista">` com `data-rotulo` em cada `<td>` e `class="principal"` no título. Vira cartões no celular |
 | Procurar em uma lista | `f.busca(endereço, termo, rótulo)` |
 | Ir às outras páginas da lista | `t.paginas(pagina, endereço, {busca: termo})` |
+| Escolher o que a lista mostra | `t.filtros(endereço, nome, opções, atual, outros)`; opções são `{valor, rotulo, quantos}` |
+| Dizer que deu certo | no controller, `Recados::deixar(texto)`; o layout mostra |
 | Cartão que leva a outra tela | `t.cartao_link(endereço, título, texto, situação, tipo)` |
 | Situação em poucas palavras | `t.situacao('certo' \| 'atencao' \| 'info' \| 'neutro' \| 'erro', texto)`. O texto diz tudo; a cor só reforça |
 | Valor em dinheiro | `t.valor(dinheiro)`, que escreve "Gratuito" em vez de "R$ 0,00" |
 | Enviar um link | `t.compartilhar(rótulo, título, endereço, principal)` |
 | Dados de um registro | `<dl class="dados">` |
+| Telefone e e-mail que se tocam | `t.telefone(valor)`, `t.email(valor)` |
 | Itens separados por linha | `class="item"` |
 | Texto menos importante | `class="suave"` |
 | Voltar | `t.voltar(endereço, texto)` |
 | Histórico do registro, só para quem vê a auditoria | `t.historico(tipo, id)` |
-| Pedir o motivo antes de algo grave | tela comum `justificar.html.twig` |
+| Pedir o motivo antes de algo grave | tela comum `justificar.html.twig`; com `perigoso: false` e `rotulo`, para o que não desfaz nada |
 | Imprimir ou salvar em PDF | botão com `data-imprimir hidden`; `.nao-imprimir` no que não vai para o papel |
 | Ícone | `t.icone('nome')`, sempre com texto ao lado. Nomes em `public/assets/vendor/versoes.json` |
 | Logotipo | `t.marca(app_nome)` |
