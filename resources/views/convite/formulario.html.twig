@@ -1,47 +1,34 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/formulario.html.twig" as f %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% block titulo %}Inscrição · {{ evento.titulo }} · {{ app_nome }}{% endblock %}
 
 {% block conteudo %}
     <div class="cartao">
-        <h1 style="margin-top:0;">Inscrição — {{ evento.titulo }}</h1>
-        <p style="color:#5a5f6a;">
+        <h1>Inscrição — {{ evento.titulo }}</h1>
+        <p class="suave">
             {{ evento.inicioEm|date('d/m/Y') }} às {{ evento.inicioEm|date('H:i') }}
             {% if evento.local %} · {{ evento.local }}{% endif %}
             · Taxa: {{ evento.taxaConvidado.formatado }}
         </p>
 
         {% if not aberto %}
-            <div style="margin-top:1rem; padding:1rem; background:#fdecea; border-radius:8px;">
-                <strong>Inscrições encerradas.</strong>
-                <p style="margin:.4rem 0 0; color:#30363d;">O prazo de inscrição deste evento não está aberto.</p>
-            </div>
+            {% set encerradas %}<strong>Inscrições encerradas.</strong> O prazo de inscrição deste evento não está aberto.{% endset %}
+            {{ t.aviso('atencao', encerradas) }}
         {% else %}
-            {% if erro %}
-                <p role="alert" style="color:#b00020; font-weight:600;">{{ erro }}</p>
-            {% endif %}
+            {{ t.aviso('erro', erro) }}
 
-            <p style="color:#5a5f6a;">Preencha seus dados para se inscrever como convidado.</p>
+            <p>Preencha seus dados para se inscrever como convidado.</p>
             <form method="post" action="/convite/{{ token }}">
                 {{ f.campo('nome', 'Nome completo *', valores, erros, {required: true, maxlength: 120, autocomplete: 'name'}) }}
                 {{ f.campo('email', 'E-mail', valores, erros, {type: 'email', maxlength: 254, autocomplete: 'email'}) }}
                 {{ f.campo('telefone', 'Telefone', valores, erros, {type: 'tel', maxlength: 30, autocomplete: 'tel', placeholder: '(00) 00000-0000'}) }}
-                <p style="margin-top:1rem;">
-                    <label style="display:flex; gap:.6rem; align-items:flex-start;">
-                        <input type="checkbox" name="consentimento" value="1" required
-                               {{ valores.consentimento|default('') ? 'checked' : '' }}
-                               style="margin-top:.35rem; width:1.15rem; height:1.15rem;">
-                        <span>Li e concordo com a
-                            <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
-                            e autorizo o tratamento dos meus dados para esta inscrição (LGPD). *</span>
-                    </label>
-                </p>
-                <p style="margin-top:1.25rem;">
-                    <button type="submit" class="btn btn-primary">
-                        Confirmar inscrição
-                    </button>
-                </p>
+                {% set consentimento %}Li e concordo com a
+                    <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
+                    e autorizo o tratamento dos meus dados para esta inscrição (LGPD). *{% endset %}
+                {{ f.marcar('consentimento', consentimento, valores.consentimento|default('') != '', {required: true}) }}
+                <button type="submit" class="btn btn-primary acao-principal">Confirmar inscrição</button>
             </form>
         {% endif %}
     </div>

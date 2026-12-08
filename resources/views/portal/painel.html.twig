@@ -7,20 +7,20 @@
 {% block conteudo %}
     <div class="cartao">
         <h1>Olá, {{ a.nome }}</h1>
-        <p style="color:#5a5f6a;">Bem-vindo(a) à sua área de associado.</p>
+        <p class="suave">Bem-vindo(a) à sua área de associado.</p>
 
-        <h2 style="margin-top:1.25rem;">Meus dados</h2>
-        <dl style="display:grid; grid-template-columns:160px 1fr; gap:.5rem 1rem;">
-            <dt><strong>CPF</strong></dt><dd>{{ a.cpf.formatado }}</dd>
-            <dt><strong>E-mail</strong></dt><dd>{{ a.email|default('—') }}</dd>
-            <dt><strong>Telefone</strong></dt><dd>{{ a.telefone|default('—') }}</dd>
-            <dt><strong>Categoria</strong></dt><dd>{{ categoria|default('—') }}</dd>
-            <dt><strong>Situação</strong></dt><dd>{{ a.situacao.rotulo }}</dd>
+        <h2>Meus dados</h2>
+        <dl class="dados">
+            <dt>CPF</dt><dd>{{ a.cpf.formatado }}</dd>
+            <dt>E-mail</dt><dd>{{ a.email|default('—') }}</dd>
+            <dt>Telefone</dt><dd>{{ a.telefone|default('—') }}</dd>
+            <dt>Categoria</dt><dd>{{ categoria|default('—') }}</dd>
+            <dt>Situação</dt><dd>{{ a.situacao.rotulo }}</dd>
         </dl>
 
-        <h2 style="margin-top:1.5rem;">Meus dependentes</h2>
+        <h2>Meus dependentes</h2>
         {% if a.dependentes is empty %}
-            <p style="color:#5a5f6a;">Você não tem dependentes cadastrados.</p>
+            <p class="suave">Você não tem dependentes cadastrados.</p>
         {% else %}
             <ul>
                 {% for d in a.dependentes %}
@@ -29,20 +29,13 @@
             </ul>
         {% endif %}
 
-        <h2 style="margin-top:1.5rem;">Seus dados e privacidade</h2>
-        <p style="color:#5a5f6a;">
+        <h2>Seus dados e privacidade</h2>
+        <p class="suave">
             {% if a.consentimentoEm %}Consentimento registrado em {{ a.consentimentoEm|date('d/m/Y') }}.{% endif %}
             Você pode baixar uma cópia dos seus dados a qualquer momento (LGPD).
         </p>
         <p>
-            <a href="/portal/meus-dados.json" class="btn btn-primary">
-                Baixar meus dados
-            </a>
-        </p>
-
-        <p style="margin-top:1.5rem;">
-            <a href="/portal/eventos">Ver eventos e inscrever-se</a> ·
-            <a href="/portal/inscricoes">Minhas inscrições</a>
+            <a href="/portal/meus-dados.json" class="btn btn-outline-primary acao-principal">Baixar meus dados</a>
         </p>
     </div>
 {% endblock %}

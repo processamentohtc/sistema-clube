@@ -1,4 +1,5 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% block titulo %}Pagamentos · {{ evento.titulo }} · {{ app_nome }}{% endblock %}
 
@@ -6,45 +7,32 @@
 
 {% block conteudo %}
     <div class="cartao">
-        <h1 style="margin-top:0;">Pagamentos — {{ evento.titulo }}</h1>
-        <p style="color:#5a5f6a;">Total recebido: <strong>{{ recebido }}</strong></p>
+        <h1>Pagamentos — {{ evento.titulo }}</h1>
+        <p class="suave">Total recebido: <strong>{{ recebido }}</strong></p>
 
-        <div style="overflow-x:auto;">
-            <table style="width:100%; border-collapse:collapse; margin-top:1rem;">
-                <thead>
-                    <tr style="text-align:left; border-bottom:2px solid #e2e5ea;">
-                        <th scope="col" style="padding:.5rem;">Nome</th>
-                        <th scope="col" style="padding:.5rem;">Valor</th>
-                        <th scope="col" style="padding:.5rem;">Situação</th>
-                        <th scope="col" style="padding:.5rem;">Pago em</th>
+        <table class="lista" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader" scope="col">Nome</th>
+                    <th role="columnheader" scope="col">Valor</th>
+                    <th role="columnheader" scope="col">Situação</th>
+                    <th role="columnheader" scope="col">Pago em</th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                {% for linha in linhas %}
+                    <tr role="row">
+                        <td role="cell" class="principal">{{ linha.nome }}</td>
+                        <td role="cell" data-rotulo="Valor">{{ linha.pagamento.valor.formatado }}</td>
+                        <td role="cell" data-rotulo="Situação">{{ linha.pagamento.situacao.rotulo }}{% if linha.avaliar_devolucao %} · <strong class="text-danger">Avaliar devolução</strong>{% endif %}</td>
+                        <td role="cell" data-rotulo="Pago em">{{ linha.pagamento.pagoEm ? linha.pagamento.pagoEm|date('d/m/Y H:i') : '—' }}</td>
                     </tr>
-                </thead>
-                <tbody>
-                    {% for linha in linhas %}
-                        <tr style="border-bottom:1px solid #eef0f3;">
-                            <td style="padding:.5rem;">{{ linha.nome }}</td>
-                            <td style="padding:.5rem; white-space:nowrap;">{{ linha.pagamento.valor.formatado }}</td>
-                            <td style="padding:.5rem;">
-                                {{ linha.pagamento.situacao.rotulo }}
-                                {% if linha.avaliar_devolucao %}
-                                    <br><strong style="color:#b00020;">Avaliar devolução</strong>
-                                {% endif %}
-                            </td>
-                            <td style="padding:.5rem;">
-                                {{ linha.pagamento.pagoEm ? linha.pagamento.pagoEm|date('d/m/Y H:i') : '—' }}
-                            </td>
-                        </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="4" style="padding:1rem; color:#5a5f6a;">
-                                Nenhum pagamento iniciado neste evento ainda.
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                {% else %}
+                    <tr role="row"><td role="cell" colspan="4" class="suave">Nenhum pagamento iniciado neste evento ainda.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-        <p style="margin-top:1.5rem;"><a href="/gestao/eventos/{{ evento.id }}">← Voltar ao evento</a></p>
+        {{ t.voltar('/gestao/eventos/' ~ evento.id, 'Voltar ao evento') }}
     </div>
 {% endblock %}

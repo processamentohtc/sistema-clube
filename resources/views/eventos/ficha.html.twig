@@ -1,4 +1,5 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% block titulo %}{{ e.titulo }} · {{ app_nome }}{% endblock %}
 
@@ -6,65 +7,52 @@
 
 {% block conteudo %}
     <div class="cartao">
-        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
-            <h1 style="margin:0; margin-right:auto;">{{ e.titulo }}</h1>
-            {% if e.situacao.ehPublico %}
-                <a href="/eventos/{{ e.id }}" target="_blank" rel="noopener">Ver página pública</a>
-            {% endif %}
-            <a href="/gestao/eventos/{{ e.id }}/inscricoes">Ver inscritos</a>
+        <h1>{{ e.titulo }}</h1>
+        <div class="acoes">
+            <a class="btn btn-primary" href="/gestao/eventos/{{ e.id }}/editar">Editar</a>
+            <a class="btn btn-outline-primary" href="/gestao/eventos/{{ e.id }}/inscricoes">Ver inscritos</a>
             {% if pagamentos %}
-                <a href="/gestao/eventos/{{ e.id }}/pagamentos">Ver pagamentos</a>
+                <a class="btn btn-outline-primary" href="/gestao/eventos/{{ e.id }}/pagamentos">Ver pagamentos</a>
             {% endif %}
-            <a href="/gestao/eventos/{{ e.id }}/editar">Editar</a>
-            <form method="post" action="/gestao/eventos/{{ e.id }}/excluir" style="display:inline; margin:0;"
+            {% if e.situacao.ehPublico %}
+                <a class="btn btn-outline-primary" href="/eventos/{{ e.id }}" target="_blank" rel="noopener">Ver página pública</a>
+            {% endif %}
+            <form method="post" action="/gestao/eventos/{{ e.id }}/excluir"
                   data-confirmar="Excluir este evento? O registro é preservado para histórico e auditoria." data-confirmar-acao="Excluir">
-                <button type="submit"
-                        style="background:none; border:none; color:#b00020; cursor:pointer; font-size:1rem; padding:0;">
-                    Excluir
-                </button>
+                <button type="submit" class="btn btn-outline-danger">Excluir</button>
             </form>
         </div>
 
-        <dl style="display:grid; grid-template-columns:auto 1fr; gap:.5rem 1.5rem; margin-top:1.25rem;">
-            <dt style="font-weight:600;">Situação</dt><dd style="margin:0;">{{ e.situacao.rotulo }}</dd>
-            <dt style="font-weight:600;">Início</dt><dd style="margin:0;">{{ e.inicioEm|date('d/m/Y H:i') }}</dd>
-            <dt style="font-weight:600;">Inscrições até</dt>
-            <dd style="margin:0;">{{ e.inscricoesAte ? e.inscricoesAte|date('d/m/Y H:i') : 'até o início' }}</dd>
-            <dt style="font-weight:600;">Local</dt><dd style="margin:0;">{{ e.local|default('—') }}</dd>
-            <dt style="font-weight:600;">Vagas</dt><dd style="margin:0;">{{ e.vagas is null ? 'sem limite' : e.vagas }}</dd>
-            <dt style="font-weight:600;">Taxa associado</dt><dd style="margin:0;">{{ e.taxaAssociado.formatado }}</dd>
-            <dt style="font-weight:600;">Taxa convidado</dt><dd style="margin:0;">{{ e.taxaConvidado.formatado }}</dd>
+        <dl class="dados">
+            <dt>Situação</dt><dd>{{ e.situacao.rotulo }}</dd>
+            <dt>Início</dt><dd>{{ e.inicioEm|date('d/m/Y H:i') }}</dd>
+            <dt>Inscrições até</dt><dd>{{ e.inscricoesAte ? e.inscricoesAte|date('d/m/Y H:i') : 'até o início' }}</dd>
+            <dt>Local</dt><dd>{{ e.local|default('—') }}</dd>
+            <dt>Vagas</dt><dd>{{ e.vagas is null ? 'sem limite' : e.vagas }}</dd>
+            <dt>Taxa associado</dt><dd>{{ e.taxaAssociado.formatado }}</dd>
+            <dt>Taxa convidado</dt><dd>{{ e.taxaConvidado.formatado }}</dd>
         </dl>
 
         {% if e.descricao %}
-            <h2 style="font-size:1.1rem; margin-top:1.5rem;">Descrição</h2>
-            <p style="margin-top:.25rem;">{{ e.descricao|nl2br }}</p>
+            <h2>Descrição</h2>
+            <p>{{ e.descricao|nl2br }}</p>
         {% endif %}
 
-        <h2 style="font-size:1.1rem; margin-top:1.5rem;">Link de convidados</h2>
+        <h2>Link de convidados</h2>
         {% if e.tokenConvite %}
-            <p style="margin:.25rem 0; color:#5a5f6a;">
-                Compartilhe este link para convidados (sem conta) se inscreverem:
-            </p>
-            <p style="word-break:break-all;">
-                <a href="/convite/{{ e.tokenConvite }}">/convite/{{ e.tokenConvite }}</a>
-            </p>
-            <form method="post" action="/gestao/eventos/{{ e.id }}/convite" style="margin:0;"
+            <p class="suave">Compartilhe este link para convidados (sem conta) se inscreverem:</p>
+            <p class="endereco"><a href="/convite/{{ e.tokenConvite }}">/convite/{{ e.tokenConvite }}</a></p>
+            <form method="post" action="/gestao/eventos/{{ e.id }}/convite" class="mb-3"
                   data-confirmar="Gerar um novo link? O link atual deixará de funcionar." data-confirmar-acao="Gerar novo link">
-                <button type="submit"
-                        style="background:none; border:1px solid #c7ccd4; border-radius:8px; padding:.4rem .9rem; cursor:pointer; font-size:.95rem;">
-                    Gerar novo link
-                </button>
+                <button type="submit" class="btn btn-outline-primary">Gerar novo link</button>
             </form>
         {% else %}
-            <p style="margin:.25rem 0; color:#5a5f6a;">Nenhum link de convite gerado ainda.</p>
-            <form method="post" action="/gestao/eventos/{{ e.id }}/convite" style="margin:0;">
-                <button type="submit" class="btn btn-primary">
-                    Gerar link de convidados
-                </button>
+            <p class="suave">Nenhum link de convite gerado ainda.</p>
+            <form method="post" action="/gestao/eventos/{{ e.id }}/convite" class="mb-3">
+                <button type="submit" class="btn btn-outline-primary">Gerar link de convidados</button>
             </form>
         {% endif %}
 
-        <p style="margin-top:1.5rem;"><a href="/gestao/eventos">← Voltar aos eventos</a></p>
+        {{ t.voltar('/gestao/eventos', 'Voltar aos eventos') }}
     </div>
 {% endblock %}

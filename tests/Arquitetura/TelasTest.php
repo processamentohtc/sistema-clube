@@ -14,32 +14,6 @@ final class TelasTest extends TestCase
 {
     private const string TERCEIROS = 'public/assets/vendor/';
 
-    /**
-     * Telas ainda com estilo embutido e quantos. Só pode diminuir: ao converter uma tela,
-     * baixe o número ou apague a linha. A lista acaba na E5.5.
-     */
-    private const array ESTILOS_A_CONVERTER = [
-        'resources/views/associados/ficha.html.twig' => 9,
-        'resources/views/associados/form.html.twig' => 14,
-        'resources/views/auditoria/lista.html.twig' => 19,
-        'resources/views/convite/comprovante.html.twig' => 18,
-        'resources/views/convite/formulario.html.twig' => 10,
-        'resources/views/convite/indisponivel.html.twig' => 2,
-        'resources/views/eventos/ficha.html.twig' => 29,
-        'resources/views/eventos/form.html.twig' => 11,
-        'resources/views/eventos/lista.html.twig' => 14,
-        'resources/views/eventos/publico_detalhe.html.twig' => 12,
-        'resources/views/eventos/publico_lista.html.twig' => 6,
-        'resources/views/inscricoes/gestao_lista.html.twig' => 15,
-        'resources/views/inscricoes/portal_eventos.html.twig' => 10,
-        'resources/views/inscricoes/portal_minhas.html.twig' => 11,
-        'resources/views/pagamentos/gestao_lista.html.twig' => 17,
-        'resources/views/pagamentos/indisponivel.html.twig' => 1,
-        'resources/views/pagamentos/simulado.html.twig' => 5,
-        'resources/views/portal/painel.html.twig' => 8,
-        'resources/views/site/privacidade.html.twig' => 2,
-    ];
-
     public function testNenhumaTelaTemScriptEmbutido(): void
     {
         self::assertSame(
@@ -53,21 +27,43 @@ final class TelasTest extends TestCase
         );
     }
 
-    public function testEstiloEmbutidoSoDiminui(): void
+    public function testNenhumaTelaTemEstiloProprio(): void
     {
-        $restantes = [];
-        foreach (CodigoFonte::arquivos('resources/views', '.twig') as $tela) {
-            $quantos = preg_match_all('#\sstyle\s*=|<style\b#i', CodigoFonte::ler($tela));
-            if ($quantos > 0) {
-                $restantes[$tela] = $quantos;
-            }
-        }
+        self::assertSame(
+            [],
+            CodigoFonte::queContem('#\sstyle\s*=|<style\b#i', CodigoFonte::arquivos('resources/views', '.twig')),
+            'A aparência vem do design system (framework-docs/design-system.md). Falta uma classe? Crie-a em clube.css.',
+        );
+    }
+
+    public function testCamposSoNascemNosComponentes(): void
+    {
+        $telas = array_filter(
+            CodigoFonte::arquivos('resources/views', '.twig'),
+            static fn (string $tela): bool => !str_starts_with($tela, 'resources/views/componentes/'),
+        );
 
         self::assertSame(
-            self::ESTILOS_A_CONVERTER,
-            $restantes,
-            'Aparência vem das classes do Bootstrap e de public/assets/clube.css. Nunca aumente os números.',
+            [],
+            CodigoFonte::queContem('#<(select|textarea)\b|<input\b(?![^>]*type="hidden")#i', array_values($telas)),
+            'Use f.campo, f.selecao, f.texto_longo, f.marcar ou f.campo_repetido: assim todos ficam iguais e acessíveis.',
         );
+        self::assertSame(
+            [],
+            CodigoFonte::queContem('#<button\b(?![^>]*class="btn btn-)#i', array_values($telas)),
+            'Todo botão usa btn btn-primary, btn-outline-primary ou btn-outline-danger.',
+        );
+    }
+
+    public function testCoresECantosSaemSoDoBlocoDeValores(): void
+    {
+        [$valores, $regras] = explode('FIM DOS VALORES */', CodigoFonte::ler('public/assets/clube.css'));
+
+        preg_match_all('/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\([^)]*\)|border-radius:(?! var\(--clube-raio)[^;]*;/i', $regras, $soltos);
+        self::assertSame([], $soltos[0], 'Declare o valor no bloco VALORES de clube.css e use var(--clube-...).');
+
+        preg_match_all('/--clube-raio[a-z-]*:/', $valores, $cantos);
+        self::assertSame(['--clube-raio:', '--clube-raio-cartao:'], $cantos[0], 'O sistema tem só dois cantos.');
     }
 
     public function testArquivosDeTerceirosSaoOsOriginais(): void

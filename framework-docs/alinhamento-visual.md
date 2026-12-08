@@ -1,12 +1,12 @@
 # Alinhamento visual: referências do clube × projeto
 
-> **Estado: direção visual APROVADA pelo clube** em 08/12/2026, com um acréscimo: botão de mostrar a senha em todos os campos de senha ([ADR 0014](adr/0014-celular-primeiro.md)). A E5.1 está liberada. Seguem em aberto as [decisões](#decisões-que-dependem-do-clube) sobre identidade visual, prazo de guarda da auditoria (necessária para a E5.4), mensagens e quem testa no iPhone.
+> **Estado: direção visual APROVADA pelo clube** em 08/12/2026, com um acréscimo: botão de mostrar a senha em todos os campos de senha ([ADR 0014](adr/0014-celular-primeiro.md)). O clube depois enviou o logotipo, definiu as mensagens e adiou o teste em iPhone real. Segue em aberto só a [auditoria](#decisões-que-dependem-do-clube), necessária para a E5.4. **O padrão em vigor está no [design system](design-system.md)**; este documento guarda a análise que levou a ele.
 
 O clube enviou três arquivos: uma especificação de auditoria para ERP, o protótipo em HTML dela e uma lista de 14 referências (4 de auditoria, 10 de chat e e-mail). Pediu telas **pensadas primeiro para o celular, com atenção ao iPhone**. Este documento diz o que aproveitar, o que adaptar e o que muda no plano.
 
 ![Esboço de três telas no celular](prototipos/telas-celular.jpg)
 
-Esboço aberto em [prototipos/telas-celular.html](prototipos/telas-celular.html). As cores são provisórias.
+Esboço aberto em [prototipos/telas-celular.html](prototipos/telas-celular.html). As cores do esboço eram provisórias.
 
 ## O que foi visto
 - Especificação e protótipo: lidos por inteiro. O protótipo foi aberto e usado em tamanho de iPhone.
@@ -57,18 +57,13 @@ As duas referências do Figma têm o mesmo problema da tabela. Ou seja: aproveit
 ## Chat e e-mail
 Não existe esse módulo no projeto, e ele **não faz parte da E5**. As referências mostram caminhos diferentes: atendimento ao cliente, conversa de equipe e caixa de e-mail. Quase todas têm 3 ou 4 colunas, só de computador; apenas uma mostra o celular, com o padrão certo: **lista → conversa → voltar**.
 
-**Recomendação:** um módulo **Mensagens** entre associado e secretaria, por assunto, na Fase 3, junto com Notificações.
-- Aproveitar: lista com nome, assunto, trecho e hora; balões com lados diferentes; "marcar como resolvido"; campo de escrever fixo embaixo.
-- Não aproveitar: escrita por IA (mandaria dados de associados a terceiros), presença on-line, áudio e vídeo.
-- Sem promessa de resposta imediata: um chat ao vivo exige alguém de plantão.
-
-Assim que o clube confirmar quem conversa com quem, entra no plano do produto.
+**Decidido pelo clube:** e-mails internos, como no Adianti, e não chat. Ver [ADR 0017](adr/0017-mensagens-e-avisos-internos.md). Das referências, aproveitamos a lista com nome, assunto, trecho e hora. Ficam fora a escrita por IA (mandaria dados de associados a terceiros), a presença on-line, o áudio e o vídeo.
 
 ## O que muda no plano
 1. **ADR 0014 (novo, aceito):** celular primeiro, iPhone como referência de teste.
 2. **ADR 0015 (novo, proposto):** auditoria com registro afetado, antes e depois, relevância e justificativa.
 3. **Fase E5 dividida em etapas**, começando pelo que o associado usa no celular ([planejamento](planejamento.md)).
-4. **Módulo Mensagens** registrado como candidato à Fase 3.
+4. **Mensagens e avisos internos** na Fase 3 (ADR 0017).
 
 ## Problemas nossos que a comparação revelou
 - **94% da trilha é ruído:** de 606 registros no banco de desenvolvimento, 571 são simples aberturas de tela. O doc 15 §5 já dizia para não registrar leitura de listas comuns.
@@ -77,7 +72,6 @@ Assim que o clube confirmar quem conversa com quem, entra no plano do produto.
 - **Sem paginação nem período:** a tela mostra só os 200 últimos registros.
 
 ## Decisões que dependem do clube
-1. **Identidade visual:** há logotipo e cores oficiais? Sem isso, sigo com azul e neutros, trocáveis em um único arquivo.
-2. **Auditoria (ADR 0015):** aprovar o antes e depois. Ele guarda dados pessoais antigos na trilha, então precisa de um **prazo de guarda**. Sugestão: 5 anos, a confirmar com o jurídico.
-3. **Mensagens:** entre quem? Sugestão: associado e secretaria, na Fase 3.
-4. **Teste em iPhone real:** quem do clube pode testar? O navegador usado aqui simula o tamanho, **não o Safari**.
+1. **Auditoria (ADR 0015):** aprovar o antes e depois. Ele guarda dados pessoais antigos na trilha, então precisa de um **prazo de guarda**. Sugestão: 5 anos, a confirmar com o jurídico.
+
+**Já respondidas em 08/12/2026:** identidade visual (logotipo enviado; seguir o site), mensagens (ADR 0017) e teste em iPhone (adiado; só o tamanho, no motor do Safari).

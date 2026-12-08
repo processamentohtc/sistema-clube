@@ -11,7 +11,7 @@ No layout base (`resources/views/layout.html.twig`), herdado por todas as telas:
 - **`prefers-reduced-motion`**: reduz animações/transições para quem configurou isso no S.O. (WCAG 2.3.3).
 - Rodapé com link para a **Política de Privacidade** em todas as páginas.
 
-Nas telas: rótulos (`<label>`) associados a cada campo, mensagens de erro com `role="alert"`, e `<details>` para "dados técnicos" na auditoria. A conversão das telas para o padrão do [ADR 0014](adr/0014-celular-primeiro.md) está em andamento (fase E5). Nas já convertidas, o GitHub confere tamanho de letra, alvos de toque e letra ampliada. Contraste medido e leitor de tela (VoiceOver) ficam para a E5.5.
+Nas telas: rótulos (`<label>`) associados a cada campo, mensagens de erro com `role="alert"`, e `<details>` para "dados técnicos" na auditoria. Todas as telas seguem o [design system](design-system.md), com o contraste das cores calculado. O GitHub confere tamanho de letra, alvos de toque e letra ampliada. A revisão com leitor de tela fica para a E5.5.
 
 ## LGPD (mínimo do MVP)
 

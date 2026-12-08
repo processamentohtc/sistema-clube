@@ -1,11 +1,12 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% block titulo %}Política de Privacidade · {{ app_nome }}{% endblock %}
 
 {% block conteudo %}
     <article class="cartao">
         <h1>Política de Privacidade</h1>
-        <p style="color:#5a5f6a;">
+        <p class="suave">
             Esta página explica, em linguagem simples, como o {{ app_nome }} trata os
             dados pessoais de associados, dependentes e convidados, em conformidade
             com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).
@@ -45,6 +46,6 @@
         <p>Dúvidas ou solicitações sobre seus dados podem ser encaminhadas à secretaria
         do clube.</p>
 
-        <p style="margin-top:1.5rem;"><a href="/">← Voltar ao início</a></p>
+        {{ t.voltar('/', 'Voltar ao início') }}
     </article>
 {% endblock %}

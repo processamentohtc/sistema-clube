@@ -1,7 +1,7 @@
 # ADR 0014 — Celular primeiro, com o iPhone como referência
 
 - **Data:** 2026-12-08
-- **Status:** aceito pelo clube em 08/12/2026. Em uso desde a E5.1; as telas são convertidas por etapas. Complementa o ADR 0010. Contexto em [alinhamento visual](../alinhamento-visual.md).
+- **Status:** aceito pelo clube em 08/12/2026. Em uso em todas as telas. Complementa o ADR 0010. Contexto em [alinhamento visual](../alinhamento-visual.md).
 
 ## Contexto
 O clube informou que as telas são usadas principalmente no celular e que boa parte das pessoas tem iPhone. O público inclui pessoas idosas e com baixa visão (especificação, doc 14). Hoje o sistema foi desenhado para computador: quatro telas estouram a largura do celular, e a maioria dos alvos de toque tem menos de 44 px.
@@ -47,7 +47,7 @@ No iPhone, Chrome e outros navegadores usam, na prática, o mesmo motor do Safar
 **Versões:** iOS 16 ou mais novo com a experiência completa. Em versões anteriores, tudo que é essencial continua funcionando.
 
 ### Fonte
-A do próprio aparelho. No iPhone é a San Francisco. Não baixa nada e respeita a letra ampliada.
+A do próprio aparelho. No iPhone é a San Francisco e, nos títulos, a New York. Não baixa nada e respeita a letra ampliada.
 
 ## Alternativas descartadas
 | Opção | Por quê |
@@ -58,9 +58,8 @@ A do próprio aparelho. No iPhone é a San Francisco. Não baixa nada e respeita
 
 ## Trava
 - `tests/celular` abre as telas em navegadores de verdade, com o tamanho de um iPhone, de um iPhone pequeno (320 px), de um Android e de um computador. Os dois iPhones usam o WebKit, o motor do Safari. Falha se a página rolar para o lado (também com a letra no dobro do tamanho), se um alvo tiver menos de 44 px, se um texto ou campo tiver menos de 16 px ou se faltar o olho em um campo de senha.
-- Tela ainda não convertida está marcada como pendente, com a etapa, e só precisa abrir sem erro.
 - Roda na verificação do GitHub. Node e navegadores de teste **não** são necessários para rodar ou publicar o sistema.
-- **Nenhuma etapa da E5 é concluída sem teste em um iPhone de verdade**, feito por uma pessoa.
+- **Teste em um iPhone de verdade: adiado.** O clube não tem um disponível (08/12/2026). Até lá, vale o tamanho de iPhone no motor do Safari, e isso basta para concluir as etapas. O que ele não alcança está na [lista para quando houver um aparelho](../planejamento.md#quando-houver-um-iphone).
 
 ## Consequências
 Telas internas com muita informação (inscritos, auditoria) terão menos itens por tela no celular. A secretaria, que usa computador, ganha a versão em tabela.

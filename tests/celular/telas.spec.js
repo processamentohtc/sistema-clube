@@ -1,35 +1,36 @@
 import { expect, test } from '@playwright/test';
-import { medir } from './medidas.js';
+import { medir, medirPadrao } from './medidas.js';
 import { ADMIN, ASSOCIADO } from './playwright.config.js';
 
 const VISITANTE = { cookies: [], origins: [] };
 
 /**
- * Tela nova entra aqui. "pendente" é a etapa que vai convertê-la: até lá ela só precisa
- * abrir sem erro. Ao converter, apague o "pendente"; nunca acrescente um.
+ * Tela nova entra aqui.
  * "longa": ainda sem páginas, não cabe em uma foto; fotografa só o começo.
  */
 const TELAS = [
+    { nome: 'design-system', endereco: '/design-system', quem: VISITANTE },
     { nome: 'entrar', endereco: '/entrar', quem: VISITANTE },
-    { nome: 'privacidade', endereco: '/privacidade', quem: VISITANTE, pendente: 'E5.2' },
-    { nome: 'eventos-publicos', endereco: '/eventos', quem: VISITANTE, pendente: 'E5.2' },
-    { nome: 'evento-publico', endereco: '/eventos/1', quem: VISITANTE, pendente: 'E5.2' },
+    { nome: 'privacidade', endereco: '/privacidade', quem: VISITANTE },
+    { nome: 'eventos-publicos', endereco: '/eventos', quem: VISITANTE },
+    { nome: 'evento-publico', endereco: '/eventos/1', quem: VISITANTE },
 
     { nome: 'conta-associado', endereco: '/conta', quem: ASSOCIADO },
-    { nome: 'portal', endereco: '/portal', quem: ASSOCIADO, pendente: 'E5.2' },
-    { nome: 'portal-eventos', endereco: '/portal/eventos', quem: ASSOCIADO, pendente: 'E5.2' },
-    { nome: 'portal-inscricoes', endereco: '/portal/inscricoes', quem: ASSOCIADO, pendente: 'E5.2' },
+    { nome: 'portal', endereco: '/portal', quem: ASSOCIADO },
+    { nome: 'portal-eventos', endereco: '/portal/eventos', quem: ASSOCIADO },
+    { nome: 'portal-inscricoes', endereco: '/portal/inscricoes', quem: ASSOCIADO },
 
     { nome: 'conta-equipe', endereco: '/conta', quem: ADMIN },
     { nome: 'associados', endereco: '/associados', quem: ADMIN },
-    { nome: 'associado', endereco: '/associados/1', quem: ADMIN, pendente: 'E5.3' },
-    { nome: 'associado-novo', endereco: '/associados/novo', quem: ADMIN, pendente: 'E5.3' },
-    { nome: 'gestao-eventos', endereco: '/gestao/eventos', quem: ADMIN, pendente: 'E5.3' },
-    { nome: 'gestao-evento', endereco: '/gestao/eventos/1', quem: ADMIN, pendente: 'E5.3' },
-    { nome: 'gestao-evento-novo', endereco: '/gestao/eventos/novo', quem: ADMIN, pendente: 'E5.3' },
-    { nome: 'gestao-inscritos', endereco: '/gestao/eventos/1/inscricoes', quem: ADMIN, pendente: 'E5.3' },
-    { nome: 'gestao-pagamentos', endereco: '/gestao/eventos/1/pagamentos', quem: ADMIN, pendente: 'E5.3' },
-    { nome: 'auditoria', endereco: '/auditoria', quem: ADMIN, pendente: 'E5.4', longa: true },
+    { nome: 'associado', endereco: '/associados/1', quem: ADMIN },
+    { nome: 'associado-novo', endereco: '/associados/novo', quem: ADMIN },
+    { nome: 'associado-editar', endereco: '/associados/1/editar', quem: ADMIN },
+    { nome: 'gestao-eventos', endereco: '/gestao/eventos', quem: ADMIN },
+    { nome: 'gestao-evento', endereco: '/gestao/eventos/1', quem: ADMIN },
+    { nome: 'gestao-evento-novo', endereco: '/gestao/eventos/novo', quem: ADMIN },
+    { nome: 'gestao-inscritos', endereco: '/gestao/eventos/1/inscricoes', quem: ADMIN },
+    { nome: 'gestao-pagamentos', endereco: '/gestao/eventos/1/pagamentos', quem: ADMIN },
+    { nome: 'auditoria', endereco: '/auditoria', quem: ADMIN, longa: true },
 ];
 
 for (const tela of TELAS) {
@@ -43,12 +44,18 @@ for (const tela of TELAS) {
 
             const resposta = await page.goto(tela.endereco);
             expect(resposta.status()).toBe(200);
-            await page.screenshot({ path: `telas/${info.project.name}/${tela.nome}.png`, fullPage: !tela.longa });
             expect(erros).toEqual([]);
+
+            // Por último: para fotografar, o Playwright põe um estilo na página, e a nossa política o recusa.
+            await page.screenshot({ path: `telas/${info.project.name}/${tela.nome}.png`, fullPage: !tela.longa });
+        });
+
+        test('segue o design system', async ({ page }) => {
+            await page.goto(tela.endereco);
+            expect(await page.evaluate(medirPadrao)).toEqual([]);
         });
 
         test('segue as regras do celular', async ({ page }, info) => {
-            test.skip(!!tela.pendente, `será convertida na ${tela.pendente}`);
             await page.goto(tela.endereco);
 
             expect(await page.evaluate(medir)).toEqual([]);

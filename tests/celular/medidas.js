@@ -1,5 +1,6 @@
 /**
- * Roda DENTRO da página e devolve o que fere as regras do celular (ADR 0014).
+ * Roda DENTRO da página e devolve o que fere as regras do celular (ADR 0014)
+ * e do design system.
  * Sem dependências: dá para colar no console do navegador.
  */
 export function medir() {
@@ -47,4 +48,42 @@ export function medir() {
     }
 
     return [...new Set(problemas)];
+}
+
+/** Campos, botões e cartões iguais entre si e aos valores do design system, em qualquer tela. */
+export function medirPadrao() {
+    const problemas = [];
+    const raiz = getComputedStyle(document.documentElement);
+    const emPixels = (valor) => `${parseFloat(raiz.getPropertyValue(valor)) * parseFloat(raiz.fontSize)}px`;
+    const esperado = [
+        ['input:not([type=hidden], [type=checkbox], [type=radio]), select, textarea', '--clube-raio'],
+        ['.btn', '--clube-raio'],
+        ['.aviso, .grupo', '--clube-raio'],
+        ['.cartao', '--clube-raio-cartao'],
+    ];
+    for (const [seletor, canto] of esperado) {
+        for (const e of document.querySelectorAll(seletor)) {
+            const raio = getComputedStyle(e).borderRadius;
+            if (Math.abs(parseFloat(raio) - parseFloat(emPixels(canto))) > 0.1) {
+                problemas.push(`canto de ${raio} em <${e.localName} name="${e.getAttribute('name') || ''}" class="${e.className}">; o padrão é ${emPixels(canto)}`);
+            }
+        }
+    }
+
+    // Um campo nunca é diferente do vizinho: altura mínima, letra, fundo e borda (fora o destaque de erro).
+    const aparencias = new Map();
+    for (const e of document.querySelectorAll(esperado[0][0])) {
+        const s = getComputedStyle(e);
+        const borda = e.classList.contains('is-invalid') || e === document.activeElement ? '' : s.borderTopColor;
+        const chave = [s.minHeight, s.fontSize, s.backgroundColor, s.borderTopWidth].join(' / ');
+        aparencias.set(chave, e.name);
+        if (borda) {
+            aparencias.set(`borda ${borda}`, e.name);
+        }
+    }
+    if (aparencias.size > 2) {
+        problemas.push(`campos diferentes entre si: ${JSON.stringify([...aparencias])}`);
+    }
+
+    return problemas;
 }

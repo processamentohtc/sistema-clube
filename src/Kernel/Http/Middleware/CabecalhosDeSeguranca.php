@@ -41,10 +41,10 @@ final class CabecalhosDeSeguranca implements MiddlewareInterface
         $destinos = implode(' ', ["'self'", ...(array) $this->config->get('seguranca.destinos_de_formulario', [])]);
 
         return [
-            // Script só de arquivo do próprio sistema. O 'unsafe-inline' dos estilos sai na E5.5 (ADR 0010).
+            // Script e estilo só de arquivo do próprio sistema (ADR 0010).
             // data: em imagens é dos desenhos que o Bootstrap traz dentro do CSS, como a seta das listas.
-            'Content-Security-Policy' => "default-src 'self'; script-src 'self'; img-src 'self' data:; "
-                . "style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
+            'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+                . "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
                 . 'form-action ' . $destinos,
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',

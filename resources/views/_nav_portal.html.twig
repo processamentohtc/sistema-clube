@@ -5,7 +5,7 @@
 {% import "componentes/tela.html.twig" as t %}
 {% set itens = navegacao.itens('portal') %}
 <header class="barra-topo">
-    {% if tela|default(null) %}<h1>{{ tela }}</h1>{% else %}<span class="marca">{{ app_nome }}</span>{% endif %}
+    {% if tela|default(null) %}<h1>{{ tela }}</h1>{% else %}{{ t.marca(app_nome) }}{% endif %}
     <nav class="links-topo" aria-label="Principal">{{ t.destinos(itens) }}</nav>
 </header>
 <nav class="barra-inferior" aria-label="Principal">{{ t.destinos(itens) }}</nav>

@@ -88,7 +88,7 @@ final class HttpKernelTest extends TestCase
             $resposta = $this->kernel->handle(new ServerRequest('GET', $caminho));
 
             self::assertStringContainsString("frame-ancestors 'none'", $resposta->getHeaderLine('Content-Security-Policy'));
-            self::assertStringContainsString("script-src 'self';", $resposta->getHeaderLine('Content-Security-Policy'));
+            self::assertStringContainsString("script-src 'self'; style-src 'self';", $resposta->getHeaderLine('Content-Security-Policy'));
             self::assertSame('nosniff', $resposta->getHeaderLine('X-Content-Type-Options'));
             self::assertSame('same-origin', $resposta->getHeaderLine('Referrer-Policy'));
             self::assertSame('no-store', $resposta->getHeaderLine('Cache-Control'));

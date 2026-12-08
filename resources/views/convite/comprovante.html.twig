@@ -1,60 +1,47 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% block titulo %}Sua inscrição · {{ app_nome }}{% endblock %}
 
 {% block conteudo %}
     {% set situacao = inscricao.situacao.value %}
     <div class="cartao">
-        <h1 style="margin-top:0;">
-            {% if situacao == 'confirmada' %}Inscrição confirmada ✓
+        <h1>
+            {% if situacao == 'confirmada' %}Inscrição confirmada
             {% elseif situacao == 'cancelada' %}Inscrição cancelada
-            {% else %}Inscrição recebida ✓{% endif %}
+            {% else %}Inscrição recebida{% endif %}
         </h1>
 
-        <dl style="display:grid; grid-template-columns:auto 1fr; gap:.5rem 1.5rem; margin:1rem 0;">
-            <dt style="font-weight:600;">Evento</dt>
-            <dd style="margin:0;">{{ evento ? evento.titulo : 'Evento removido' }}</dd>
-            <dt style="font-weight:600;">Convidado</dt>
-            <dd style="margin:0;">{{ inscricao.nomeConvidado|default('—') }}</dd>
+        <dl class="dados">
+            <dt>Evento</dt><dd>{{ evento ? evento.titulo : 'Evento removido' }}</dd>
+            <dt>Convidado</dt><dd>{{ inscricao.nomeConvidado|default('—') }}</dd>
             {% if evento %}
-                <dt style="font-weight:600;">Quando</dt>
-                <dd style="margin:0;">{{ evento.inicioEm|date('d/m/Y H:i') }}</dd>
+                <dt>Quando</dt><dd>{{ evento.inicioEm|date('d/m/Y H:i') }}</dd>
             {% endif %}
-            <dt style="font-weight:600;">Valor</dt>
-            <dd style="margin:0;">{{ inscricao.valor.formatado }}</dd>
-            <dt style="font-weight:600;">Situação</dt>
-            <dd style="margin:0;"><strong>{{ inscricao.situacao.rotulo }}</strong></dd>
+            <dt>Valor</dt><dd>{{ inscricao.valor.formatado }}</dd>
+            <dt>Situação</dt><dd>{{ inscricao.situacao.rotulo }}</dd>
         </dl>
 
         {% if situacao == 'pendente' %}
-            <div style="padding:1rem; background:#eef4fb; border-radius:8px;">
-                {% if pagamentos and pagamentos.online %}
-                    {% if pagamentos.naoAprovado(inscricao.id) %}
-                        <p role="status" style="margin:0 0 1rem; color:#b00020; font-weight:600;">
-                            O último pagamento não foi aprovado. Sua inscrição continua guardada; você pode tentar novamente.
-                        </p>
-                    {% endif %}
-                    <p style="margin:0 0 1rem;">
-                        Falta o pagamento da taxa para confirmar sua inscrição. Se você já pagou,
-                        a confirmação aparece aqui em instantes.
-                    </p>
-                    <form method="post" action="/inscricao/{{ inscricao.codigo }}/pagar" style="margin:0;">
-                        <button type="submit" class="btn btn-primary">
-                            Pagar {{ inscricao.valor.formatado }}
-                        </button>
-                    </form>
-                {% else %}
-                    Falta o pagamento da taxa para confirmar sua inscrição. Procure a secretaria do clube.
+            {% if pagamentos and pagamentos.online %}
+                {% if pagamentos.naoAprovado(inscricao.id) %}
+                    {{ t.aviso('erro', 'O último pagamento não foi aprovado. Sua inscrição continua guardada; você pode tentar novamente.') }}
                 {% endif %}
-            </div>
+                <p>
+                    Falta o pagamento da taxa para confirmar sua inscrição. Se você já pagou,
+                    a confirmação aparece aqui em instantes.
+                </p>
+                <form method="post" action="/inscricao/{{ inscricao.codigo }}/pagar" class="mb-3">
+                    <button type="submit" class="btn btn-primary acao-principal">Pagar {{ inscricao.valor.formatado }}</button>
+                </form>
+            {% else %}
+                {{ t.aviso('info', 'Falta o pagamento da taxa para confirmar sua inscrição. Procure a secretaria do clube.') }}
+            {% endif %}
         {% elseif situacao == 'lista_espera' %}
-            <div style="padding:1rem; background:#fff4e5; border-radius:8px;">
-                As vagas se esgotaram — você entrou na <strong>lista de espera</strong>. Nenhum valor é devido por enquanto.
-            </div>
+            {% set espera %}As vagas se esgotaram — você entrou na <strong>lista de espera</strong>. Nenhum valor é devido por enquanto.{% endset %}
+            {{ t.aviso('atencao', espera) }}
         {% endif %}
 
-        <p style="margin-top:1.5rem; color:#5a5f6a;">
-            Guarde o endereço desta página: ele é o seu comprovante. Não o compartilhe.
-        </p>
+        <p class="suave">Guarde o endereço desta página: ele é o seu comprovante. Não o compartilhe.</p>
     </div>
 {% endblock %}

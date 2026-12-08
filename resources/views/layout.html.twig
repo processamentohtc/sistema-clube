@@ -1,3 +1,4 @@
+{% import "componentes/tela.html.twig" as t %}
 {% set bootstrap = constant('Clube\\Kernel\\Support\\Recursos::BOOTSTRAP') %}
 <!DOCTYPE html>
 <html lang="pt-BR" data-bs-theme="light" data-icones="{{ recurso(constant('Clube\\Kernel\\Support\\Recursos::ICONES')) }}">
@@ -9,7 +10,8 @@
     <meta name="format-detection" content="telephone=no">
     <meta name="theme-color" content="#ffffff">
     <title>{% block titulo %}{{ app_nome }}{% endblock %}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ recurso('icone.svg') }}">
+    <link rel="icon" type="image/png" href="{{ recurso('identidade/icone-48.png') }}">
+    <link rel="apple-touch-icon" href="{{ recurso('identidade/icone-180.png') }}">
     <link rel="stylesheet" href="{{ recurso(bootstrap ~ '/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ recurso('clube.css') }}">
     <script defer src="{{ recurso(bootstrap ~ '/bootstrap.bundle.min.js') }}"></script>
@@ -17,12 +19,12 @@
 </head>
 <body>
     <a href="#conteudo" class="pular">Pular para o conteúdo</a>
-    {% block topo %}{% endblock %}
+    {% block topo %}<header class="barra-topo">{{ t.marca(app_nome) }}</header>{% endblock %}
     <main id="conteudo" tabindex="-1" class="pagina {% block classe_da_pagina %}{% endblock %}">
         {% block conteudo %}{% endblock %}
     </main>
     <footer class="rodape">
-        {{ app_nome }} · <a href="/privacidade">Política de Privacidade</a>
+        <span>{{ app_nome }}</span> <a href="/privacidade">Política de Privacidade</a>
     </footer>
 </body>
 </html>

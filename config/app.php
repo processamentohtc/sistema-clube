@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Clube\Modules\Api\ApiModule;
 use Clube\Modules\Associados\AssociadosModule;
 use Clube\Modules\Auditoria\AuditoriaModule;
+use Clube\Modules\DesignSystem\DesignSystemModule;
 use Clube\Modules\Eventos\EventosModule;
 use Clube\Modules\Hello\HelloModule;
 use Clube\Modules\Identidade\IdentidadeModule;
@@ -17,7 +18,7 @@ use Clube\Modules\Site\SiteModule;
  * Configuração geral da aplicação (data-driven: comportamento vem de dados).
  */
 return [
-    'name'  => env('APP_NAME', 'Clube de Tênis'),
+    'name'  => env('APP_NAME', 'Harmonia Tênis Clube'),
     'env'   => env('APP_ENV', 'production'),
     'debug' => (bool) env('APP_DEBUG', false),
 
@@ -44,5 +45,6 @@ return [
         AuditoriaModule::class,
         ApiModule::class,
         HelloModule::class,
+        DesignSystemModule::class,
     ],
 ];

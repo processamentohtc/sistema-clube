@@ -1,4 +1,4 @@
-# Sistema do Clube de Tênis
+# Sistema do Harmonia Tênis Clube
 
 Sistema de gestão do clube de tênis, construído sobre um **framework próprio em PHP** (PSR + DDD + data-driven). Uso interno + acesso externo (associados, parceiros, convidados).
 
@@ -55,4 +55,4 @@ php bin/console app:sobre      # ambiente + módulos ativos
 Mais detalhes e como criar um módulo: [`framework-docs/convencoes.md`](framework-docs/convencoes.md).
 
 ## Licença
-MIT — ver [LICENSE](LICENSE).
+MIT — ver [LICENSE](LICENSE). O nome e o logotipo do Harmonia Tênis Clube (`public/assets/identidade/`) são do clube e não fazem parte da licença.

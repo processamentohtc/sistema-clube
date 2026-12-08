@@ -1,5 +1,6 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/formulario.html.twig" as f %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% set edicao = modo == 'editar' %}
 {% set titulo_pagina = edicao ? 'Editar evento' : 'Novo evento' %}
@@ -12,45 +13,28 @@
     <div class="cartao">
         <h1>{{ titulo_pagina }}</h1>
 
-        {% if erro %}
-            <p role="alert" style="color:#b00020; font-weight:600;">{{ erro }}</p>
-        {% endif %}
+        {{ t.aviso('erro', erro) }}
 
         <form method="post" action="{{ acao }}">
             {{ f.campo('titulo', 'Título *', valores, erros, {required: true, maxlength: 150}) }}
-            <p>
-                <label for="descricao">Descrição</label><br>
-                <textarea id="descricao" name="descricao" rows="3" maxlength="5000" {{ f.atributos_de_erro('descricao', erros) }} class="form-control">{{ valores.descricao|default('') }}</textarea>
-                {{ f.erro('descricao', erros) }}
-            </p>
+            {{ f.texto_longo('descricao', 'Descrição', valores, erros, {rows: 3, maxlength: 5000}) }}
             {{ f.campo('local', 'Local', valores, erros, {maxlength: 150}) }}
-            <div style="display:flex; gap:0 1rem; flex-wrap:wrap;">
-                <div style="flex:1; min-width:220px;">{{ f.campo('inicio_em', 'Início *', valores, erros, {type: 'datetime-local', required: true}) }}</div>
-                <div style="flex:1; min-width:220px;">{{ f.campo('inscricoes_ate', 'Inscrições até', valores, erros, {type: 'datetime-local'}) }}</div>
+            <div class="linha-de-campos">
+                {{ f.campo('inicio_em', 'Início *', valores, erros, {type: 'datetime-local', required: true}) }}
+                {{ f.campo('inscricoes_ate', 'Inscrições até', valores, erros, {type: 'datetime-local'}) }}
             </div>
-            <div style="display:flex; gap:0 1rem; flex-wrap:wrap;">
-                <div style="flex:1; min-width:160px;">{{ f.campo('vagas', 'Vagas', valores, erros, {type: 'number', min: 0, max: 100000, inputmode: 'numeric', placeholder: 'sem limite'}) }}</div>
-                <div style="flex:1; min-width:160px;">{{ f.campo('taxa_associado', 'Taxa associado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}</div>
-                <div style="flex:1; min-width:160px;">{{ f.campo('taxa_convidado', 'Taxa convidado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}</div>
+            <div class="linha-de-campos">
+                {{ f.campo('vagas', 'Vagas', valores, erros, {type: 'number', min: 0, max: 100000, inputmode: 'numeric', placeholder: 'sem limite'}) }}
+                {{ f.campo('taxa_associado', 'Taxa associado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}
+                {{ f.campo('taxa_convidado', 'Taxa convidado (R$)', valores, erros, {inputmode: 'decimal', maxlength: 20, placeholder: '0,00'}) }}
             </div>
-            <p>
-                <label for="situacao">Situação</label><br>
-                <select id="situacao" name="situacao" class="form-select">
-                    {% for s in situacoes %}
-                        <option value="{{ s.value }}" {{ valores.situacao|default('rascunho') == s.value ? 'selected' : '' }}>{{ s.rotulo }}</option>
-                    {% endfor %}
-                </select>
-            </p>
-            <p style="margin:0; color:#5a5f6a; font-size:.9rem;">
-                Só eventos <strong>publicados</strong> aparecem na página pública de divulgação e aceitam inscrição.
-            </p>
+            {{ f.selecao('situacao', 'Situação', situacoes|map(s => {valor: s.value, rotulo: s.rotulo}), {situacao: valores.situacao|default('rascunho')}, erros, null,
+                'Só eventos publicados aparecem na página pública de divulgação e aceitam inscrição.') }}
 
-            <p style="margin-top:1.25rem;">
-                <button type="submit" class="btn btn-primary">
-                    {{ edicao ? 'Salvar alterações' : 'Criar evento' }}
-                </button>
-                <a href="{{ edicao ? acao : '/gestao/eventos' }}" style="margin-left:1rem;">Cancelar</a>
-            </p>
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">{{ edicao ? 'Salvar alterações' : 'Criar evento' }}</button>
+                <a class="btn btn-outline-primary acao-principal" href="{{ edicao ? acao : '/gestao/eventos' }}">Cancelar</a>
+            </div>
         </form>
     </div>
 {% endblock %}

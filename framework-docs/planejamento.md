@@ -11,11 +11,11 @@
 | **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
 | **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
-| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 publicada, falta o teste em um iPhone; próxima, E5.2 |
+| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 concluída, com design system e identidade do clube; próxima, E5.2 |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
 | **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
 
-Depois segue a Fase 3 do produto: quadras, reservas e notificações. Candidato a entrar nela: **Mensagens** entre associado e secretaria ([proposta](alinhamento-visual.md#chat-e-e-mail)), a confirmar com o clube. A E7 pode esperar até perto da publicação.
+Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube. A E7 pode esperar até perto da publicação.
 
 **Regra de toda fase:** testes e PHPStan limpos → documentação → commit e push nos dois repositórios → tabela acima atualizada. Nenhuma fase deixa o sistema quebrado no meio.
 
@@ -99,7 +99,7 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - Cabeçalhos de segurança (tipo de conteúdo, enquadramento, referência); limite de tamanho da requisição; avisos do PHP vão para o log, nunca para a tela.
 - **Pronto quando:** uma bateria de entradas maliciosas passa por todos os formulários sem erro 500, aviso na tela ou dado corrompido.
 - **Entregue:** `Kernel\Entrada` como única porta de leitura; `Email`, `Telefone` e `NomeDePessoa` em `src/Shared`; erros por campo nos formulários (`componentes/formulario.html.twig`); limite de inscrições públicas e de tamanho da requisição (`config/seguranca.php`); cabeçalhos de segurança em todas as respostas; avisos do PHP só no log. `EntradasHostisTest` ataca cada campo de cada rota de escrita com 18 conteúdos maliciosos. Contra o código anterior, a mesma bateria acusou 45 avisos internos e 2 falhas, uma delas com erro 500.
-- **Ficou para depois:** `'unsafe-inline'` na política de conteúdo sai na E5 (o dos scripts já saiu, na E5.1); CAPTCHA só se o limite de envios não bastar; leitura de arquivos enviados, quando houver.
+- **Ficou para depois:** `'unsafe-inline'` na política de conteúdo sai na E5 (já saiu, na E5.1); CAPTCHA só se o limite de envios não bastar; leitura de arquivos enviados, quando houver.
 
 ### E3 — Banco substituível
 - DBAL na `Connection`; relógio da aplicação (PSR-20) no lugar do horário do banco.
@@ -123,30 +123,36 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 ### E5 — Interface em Bootstrap 5, celular primeiro
 > Direção visual **aprovada** pelo clube: [alinhamento visual](alinhamento-visual.md) e [ADR 0014](adr/0014-celular-primeiro.md). A E5.4 ainda depende da aprovação do [ADR 0015](adr/0015-auditoria-detalhada.md) (prazo de guarda do antes e depois).
 
-Cada etapa é publicada sozinha e só termina com teste em um iPhone de verdade.
+Cada etapa é publicada sozinha, com as telas conferidas em tamanho de iPhone no motor do Safari. O teste em um aparelho de verdade foi adiado: o clube não tem um agora.
 
 | Etapa | Entrega | Quem percebe |
 |---|---|---|
-| **E5.1** Base | Bootstrap local, tema do clube, estrutura da página, navegação, componentes (cartão/tabela, campo com **olho na senha**, botão, aviso, confirmação) e testes de celular. Aplicada às telas de entrar, "Minha conta" e lista de associados. **Publicada** | todos |
-| **E5.2** Associado e convidado | eventos, inscrição, pagamento, comprovante, meus dados; telas de "sessão encerrada", "não encontrado" e erro; ícone para a Tela de Início | quem mais usa celular |
-| **E5.3** Equipe | associados, eventos, inscritos e pagamentos | secretaria e diretoria |
+| **E5.1** Base | Bootstrap local, tema do clube, estrutura da página, navegação, componentes (cartão/tabela, campo com **olho na senha**, botão, aviso, confirmação) e testes de celular. Design system, identidade do Harmonia e **todas** as telas no padrão. **Concluída** | todos |
+| **E5.2** Associado e convidado | desenho dos fluxos de eventos, inscrição, pagamento, comprovante, meus dados; telas de "sessão encerrada", "não encontrado" e erro; ícone para a Tela de Início | quem mais usa celular |
+| **E5.3** Equipe | desenho dos fluxos de associados, eventos, inscritos e pagamentos; busca e páginas nas listas | secretaria e diretoria |
 | **E5.4** Auditoria | registro afetado, antes e depois, ações sensíveis, período, histórico do registro, exportação, menos ruído (ADR 0015) e a tela nova | diretoria |
-| **E5.5** Fechamento | fim dos estilos embutidos e do `'unsafe-inline'` deles, revisão com leitor de tela (VoiceOver), teclado e letra ampliada | todos |
+| **E5.5** Fechamento | revisão de teclado, contraste medido e leitor de tela; o VoiceOver depende de um iPhone | todos |
 
 **Entregue na E5.1**
 - Bootstrap 5.3.9 e ícones no repositório, com origem, licença e hash em `public/assets/vendor/versoes.json`.
 - Tema (`clube.css`), comportamentos (`clube.js`), componentes Twig e menu montado pelos módulos (`Navegacao`). Como usar: [convenções](convencoes.md#telas).
 - Olho em todo campo de senha, sem a tela pedir.
-- Testes em navegadores de verdade (`tests/celular`), no motor do Safari e no do Chrome, com fotos de 18 telas em 4 aparelhos guardadas por 14 dias em cada verificação do GitHub.
+- Testes em navegadores de verdade (`tests/celular`), no motor do Safari e no do Chrome, com fotos de 20 telas em 4 aparelhos guardadas por 14 dias em cada verificação do GitHub.
 - **Corrigido no caminho:** a pergunta antes de excluir era um script montado com o nome da pessoa. Com um apóstrofo no nome ("D'Ávila"), a exclusão acontecia **sem perguntar**; com um nome malicioso, o navegador executaria código. Não há mais script dentro das telas, e a política de conteúdo agora os proíbe.
-
-**Ainda falta na E5.1**
-- [ ] Teste em um iPhone de verdade, por uma pessoa: entrar, mostrar a senha sem o teclado fechar, preenchimento com Face ID, trocar a senha, barra inferior e letra ampliada nos Ajustes.
-- [ ] Cores e logotipo do clube. Os atuais são provisórios; a troca fica em `clube.css` e `icone.svg`.
+- **Design system** ([guia](design-system.md), [ADR 0016](adr/0016-identidade-e-design-system.md)), a pedido do clube: cantos, cores e medidas em um lugar só, campos apenas como componentes e testes que medem cada tela. Corrige os campos de dependente sem canto arredondado. O navegador agora recusa qualquer estilo ou script fora dos arquivos do sistema.
+- **Identidade do Harmonia Tênis Clube:** logotipo, ícone, nome e cores do site.
 
 **Encontrado para a E5.2:** quem abre uma tela sem ter entrado, ou depois que a sessão acaba, vê só uma frase em letra miúda, sem botão para entrar.
 
 - **Pronto quando:** o sistema funciona sem internet externa; nenhuma tela rola para o lado em 320 px; o associado se inscreve e paga em um iPhone usando uma mão; teclado e zoom de 200% funcionam.
+
+#### Quando houver um iPhone
+O que o teste automático não alcança. Quinze minutos bastam:
+- [ ] Mostrar a senha sem o teclado fechar; preenchimento com Face ID.
+- [ ] Barra inferior com o teclado aberto e ao rolar a página.
+- [ ] Letra ampliada nos Ajustes do aparelho.
+- [ ] VoiceOver nas telas de entrar, eventos e inscrição.
+- [ ] Adicionar à Tela de Início (a partir da E5.2).
 
 ### E6 — Base de integração
 - Porta no domínio para a **situação das mensalidades**, tabela de vínculo entre identificadores, filas com repetição segura, adaptador **simulado** e roteiro para ligar o Firebird.
@@ -169,12 +175,17 @@ Cada etapa é publicada sozinha e só termina com teste em um iPhone de verdade.
 | Integrar agora? | **Não.** Deixar preparado e documentado | E6 entrega só a base, com adaptador simulado |
 | Para que serve o facial? | **Confirmar que é o associado ou dependente** em uma ação (pedido no cardápio digital, inscrição), sem senha. Não é catraca; sem fornecedor; biblioteca no próprio servidor, sem guardar a foto | porta própria, separada do login (ADR 0012) |
 | Onde será hospedado? | **Ainda não definido**; no clube ou fora, com acesso externo dos associados nos dois casos | nova fase E7 (ADR 0013) |
+| Identidade visual? | Logotipos enviados; **seguir o site** harmoniatenisclube.com.br | [design system](design-system.md) e ADR 0016 |
+| Quem testa no iPhone? | **Ninguém por enquanto**; testar só no tamanho de iPhone | teste no aparelho adiado (ADR 0014) |
+| Mensagens entre quem? | **E-mails internos, não chat:** sistema → usuários, entre usuários e, pouco, secretaria ↔ associado | ADR 0017, na Fase 3 |
 
 ### Perguntas em aberto
-Nenhuma bloqueia as fases planejadas. Responder quando o assunto começar:
+Só a 4 bloqueia uma etapa. Responder quando o assunto começar:
 
 1. **Delphi:** qual a versão do Firebird? Há código-fonte e quem compile? Que dados, além das mensalidades, e com que frequência?
 2. **Facial:** a confirmação será no celular da pessoa ou em um equipamento do clube (totem, tablet)? No celular, a chave de acesso resolve sem o clube guardar biometria.
+3. **Mensagens:** setores e responsáveis; haverá módulo de Compras? ([lista completa](adr/0017-mensagens-e-avisos-internos.md#a-confirmar-com-o-clube))
+4. **Auditoria:** aprovar o antes e depois e o prazo de guarda (ADR 0015). Trava a E5.4.
 
 ## Riscos
 

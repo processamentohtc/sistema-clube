@@ -50,23 +50,11 @@ Celular primeiro ([ADR 0014](adr/0014-celular-primeiro.md)), com Bootstrap local
 {% endblock %}
 ```
 
-| Preciso de | Uso |
-|---|---|
-| Título da tela | `tela` no `include` do topo; vira o `<h1>`. Só um por página |
-| Bloco branco | `class="cartao"` |
-| Campo de texto, e-mail, senha, data | `f.campo(...)`, com rótulo, dica e erro já ligados |
-| Lista de opções, texto longo | `class="form-select"`, `class="form-control"` |
-| Botão | `btn btn-primary` (um por tela), `btn-outline-primary`, `btn-danger`. `acao-principal` ocupa a largura no celular |
-| Lista de registros | `<table class="lista">` com `data-rotulo` em cada `<td>` e `class="principal"` no título. Vira cartões no celular sozinha |
-| Mensagem | `t.aviso('erro' \| 'certo' \| 'atencao' \| 'info', texto)` |
-| Perguntar antes de agir | `<form data-confirmar="Excluir {{ nome }}?" data-confirmar-acao="Excluir">`. Nada mais |
-| Ícone | `t.icone('nome')`, sempre com texto ao lado. Nomes em `public/assets/vendor/versoes.json` |
-| Item no menu | no `register()` do módulo: `$menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu(rótulo, endereço, ícone, ordem, permissão))`. No portal cabem 4 |
-
-- **Olho na senha:** todo `type="password"` ganha o botão sozinho. Não há nada a fazer.
-- **Nunca** escreva `style=`, `<script>` ou `onclick=` na tela. Aparência nova vai para `clube.css`, com a regra do celular solta e a do computador dentro de `@media (min-width: ...)`. Comportamento novo vai para `clube.js`.
+- **Componentes, cores e medidas:** [design system](design-system.md). Exemplos vivos em `/design-system`.
+- **Nunca** escreva `style=`, `<script>`, `onclick=`, `<input>`, `<select>` ou `<textarea>` na tela. Um teste recusa.
+- **Item no menu:** no `register()` do módulo, `$menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu(rótulo, endereço, ícone, ordem, permissão))`. No portal cabem 4.
 - O essencial funciona sem JavaScript. A pergunta de confirmação é conforto: quem impede uma ação indevida é o servidor.
-- **Tela nova ou convertida** entra em `tests/celular/telas.spec.js`, sem `pendente`.
+- **Tela nova** entra em `tests/celular/telas.spec.js`.
 
 **Ver as telas no celular:** depois do push, a verificação do GitHub guarda fotos de cada tela em 4 aparelhos (`gh run download -n telas`). Para rodar na sua máquina, com Node instalado e o banco preparado:
 ```bash
@@ -84,9 +72,9 @@ Ficam em `tests/Arquitetura` e rodam com `composer test`. Se uma falhar, **corri
 | Nenhuma rota de escrita cai, revela avisos ou devolve código ativo diante de conteúdo malicioso | `EntradasHostisTest` (rota nova exige um exemplo válido) |
 | SQL que serve a todos os bancos suportados | `RegrasDeCodigoTest` e a bateria inteira nos três bancos |
 | Sem `\|raw`, sem arquivos de terceiros nas telas, sem caminho de uma máquina | `RegrasDeCodigoTest` |
-| Sem script embutido; estilo embutido só diminui; arquivos de terceiros intactos; ícones existem | `TelasTest` |
+| Aparência, campos e botões só do [design system](design-system.md); arquivos de terceiros intactos; ícones existem | `TelasTest` |
 | Menu só mostra o que a pessoa pode abrir e o que está ligado | `MenuTest` |
-| Nada rola para o lado; alvos, letras e olho na senha | `tests/celular`, no GitHub |
+| Nada rola para o lado; alvos, letras e olho na senha; campos iguais entre si | `tests/celular`, no GitHub |
 | Rota interna exige permissão cadastrada no `Seeder` | `RotasTest` |
 | Toda tela abre sem erro e **nenhum `GET` altera dados** | `RotasTest`, que visita todas as rotas |
 | Desligar qualquer módulo não quebra os outros | `RotasTest` |

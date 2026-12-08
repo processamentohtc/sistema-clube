@@ -3,7 +3,18 @@
 {# Ícone decorativo: sempre acompanhado de texto. Nomes em public/assets/vendor/versoes.json. #}
 {% macro icone(nome) %}<svg class="icone" aria-hidden="true"><use href="{{ recurso(constant('Clube\\Kernel\\Support\\Recursos::ICONES')) }}#{{ nome }}"></use></svg>{% endmacro %}
 
-{# Mensagem em destaque. tipo: erro | certo | atencao | info. Sem texto, não mostra nada. #}
+{# Logotipo do clube. O arquivo é o oficial; nunca redesenhar, recolorir ou esticar. #}
+{% macro marca(nome, endereco = null) %}
+    {% if endereco %}<a class="marca" href="{{ endereco }}">{% else %}<span class="marca">{% endif %}
+        <img src="{{ recurso('identidade/logo.webp') }}" width="320" height="97" alt="{{ nome }}">
+    {% if endereco %}</a>{% else %}</span>{% endif %}
+{% endmacro %}
+
+{# Link para a tela anterior, no fim da página. #}
+{% macro voltar(endereco, texto) %}<a class="voltar" href="{{ endereco }}">{{ _self.icone('voltar') }}{{ texto }}</a>{% endmacro %}
+
+{# Mensagem em destaque. tipo: erro | certo | atencao | info. Sem texto, não mostra nada.
+   Para destacar uma palavra ou pôr um botão: {% set texto %}...{% endset %}. #}
 {% macro aviso(tipo, texto) %}
     {% if texto %}
         <div class="aviso aviso-{{ tipo }}" role="{{ tipo == 'erro' ? 'alert' : 'status' }}">

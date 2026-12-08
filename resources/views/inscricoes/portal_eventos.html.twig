@@ -1,40 +1,36 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% block titulo %}Eventos · {{ app_nome }}{% endblock %}
 
-{% block topo %}{% include "_nav_portal.html.twig" %}{% endblock %}
+{% block topo %}{% include "_nav_portal.html.twig" with {tela: 'Eventos'} %}{% endblock %}
 
 {% block conteudo %}
     <div class="cartao">
-        <h1 style="margin-top:0;">Eventos</h1>
-        <p style="color:#5a5f6a;">Inscreva-se nos próximos eventos do clube.</p>
+        <p class="suave">Inscreva-se nos próximos eventos do clube.</p>
 
-        {% if erro %}
-            <p role="alert" style="color:#b00020; font-weight:600;">{{ erro }}</p>
-        {% endif %}
+        {{ t.aviso('erro', erro) }}
 
         {% for item in itens %}
-            <article style="padding:1rem 0; border-top:1px solid #eef0f3;">
-                <h2 style="font-size:1.2rem; margin:0 0 .25rem;">{{ item.evento.titulo }}</h2>
-                <p style="margin:0 0 .5rem; color:#5a5f6a;">
+            <article class="item">
+                <h2>{{ item.evento.titulo }}</h2>
+                <p class="suave">
                     {{ item.evento.inicioEm|date('d/m/Y H:i') }}
                     {% if item.evento.local %} · {{ item.evento.local }}{% endif %}
                     · Taxa: {{ item.evento.taxaAssociado.formatado }}
                 </p>
                 {% if item.inscrito %}
-                    <span style="color:#1a7f37; font-weight:600;">✓ Você já está inscrito</span>
+                    <p class="fw-semibold">{{ t.icone('certo') }} Você já está inscrito</p>
                 {% elseif item.aberto %}
-                    <form method="post" action="/portal/eventos/{{ item.evento.id }}/inscrever" style="margin:0;">
-                        <button type="submit" class="btn btn-primary">
-                            Inscrever-se
-                        </button>
+                    <form method="post" action="/portal/eventos/{{ item.evento.id }}/inscrever">
+                        <button type="submit" class="btn btn-primary acao-principal">Inscrever-se</button>
                     </form>
                 {% else %}
-                    <span style="color:#5a5f6a;">Inscrições encerradas</span>
+                    <p class="suave">Inscrições encerradas</p>
                 {% endif %}
             </article>
         {% else %}
-            <p style="padding:1rem 0; color:#5a5f6a; border-top:1px solid #eef0f3;">
+            <p class="item suave">
                 Não há eventos abertos no momento. Volte em breve.
             </p>
         {% endfor %}

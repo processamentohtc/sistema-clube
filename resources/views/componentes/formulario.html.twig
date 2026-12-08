@@ -2,6 +2,8 @@
   Componentes de formulário: rótulo, campo, dica e erro sempre ligados entre si (leitor de tela).
   Uso: {% import "componentes/formulario.html.twig" as f %}
 
+  Todo campo do sistema nasce aqui: um teste recusa <input>, <select> e <textarea> escritos na tela.
+
   Campo de senha: basta {type: 'password'}. O botão de mostrar a senha aparece sozinho (ADR 0014).
 #}
 
@@ -10,13 +12,55 @@
         <label class="form-label" for="{{ nome }}">{{ rotulo }}</label>
         {% if atributos.type|default('') == 'password' %}<div class="campo-senha">{% endif %}
         <input class="form-control{{ erros[nome] is defined ? ' is-invalid' }}" id="{{ nome }}" name="{{ nome }}" value="{{ valores[nome]|default('') }}"
-               {% for atributo, valor in atributos %}{% if valor is same as(true) %}{{ atributo }} {% else %}{{ atributo }}="{{ valor }}" {% endif %}{% endfor %}
+               {{ _self.atributos(atributos) }}
                {{ _self.atributos_de_erro(nome, erros, dica) }}>
         {% if atributos.type|default('') == 'password' %}</div>{% endif %}
         {% if dica %}<div class="form-text" id="{{ nome }}-dica">{{ dica }}</div>{% endif %}
         {{ _self.erro(nome, erros) }}
     </div>
 {% endmacro %}
+
+{# Um entre vários com o mesmo nome (nome[]), como as linhas de dependentes. #}
+{% macro campo_repetido(nome, numero, rotulo, valor, atributos = {}) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ nome }}-{{ numero }}">{{ rotulo }}</label>
+        <input class="form-control" id="{{ nome }}-{{ numero }}" name="{{ nome }}[]" value="{{ valor }}" {{ _self.atributos(atributos) }}>
+    </div>
+{% endmacro %}
+
+{# opcoes: lista de {valor, rotulo}. vazio: texto da opção em branco, se houver. #}
+{% macro selecao(nome, rotulo, opcoes, valores, erros, vazio = null, dica = null) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ nome }}">{{ rotulo }}</label>
+        <select class="form-select{{ erros[nome] is defined ? ' is-invalid' }}" id="{{ nome }}" name="{{ nome }}" {{ _self.atributos_de_erro(nome, erros, dica) }}>
+            {% if vazio is not null %}<option value="">{{ vazio }}</option>{% endif %}
+            {% for opcao in opcoes %}
+                <option value="{{ opcao.valor }}"{% if valores[nome]|default('') == opcao.valor %} selected{% endif %}>{{ opcao.rotulo }}</option>
+            {% endfor %}
+        </select>
+        {% if dica %}<div class="form-text" id="{{ nome }}-dica">{{ dica }}</div>{% endif %}
+        {{ _self.erro(nome, erros) }}
+    </div>
+{% endmacro %}
+
+{% macro texto_longo(nome, rotulo, valores, erros, atributos = {}, dica = null) %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ nome }}">{{ rotulo }}</label>
+        <textarea class="form-control{{ erros[nome] is defined ? ' is-invalid' }}" id="{{ nome }}" name="{{ nome }}" {{ _self.atributos(atributos) }} {{ _self.atributos_de_erro(nome, erros, dica) }}>{{ valores[nome]|default('') }}</textarea>
+        {% if dica %}<div class="form-text" id="{{ nome }}-dica">{{ dica }}</div>{% endif %}
+        {{ _self.erro(nome, erros) }}
+    </div>
+{% endmacro %}
+
+{# Caixa de marcar. texto pode trazer um link: {% set texto %}Li a <a href="...">Política</a>{% endset %}. #}
+{% macro marcar(nome, texto, marcado = false, atributos = {}) %}
+    <label class="marcar">
+        <input type="checkbox" name="{{ nome }}" value="1"{% if marcado %} checked{% endif %} {{ _self.atributos(atributos) }}>
+        <span>{{ texto }}</span>
+    </label>
+{% endmacro %}
+
+{% macro atributos(atributos) %}{% for atributo, valor in atributos %}{% if valor is same as(true) %}{{ atributo }} {% else %}{{ atributo }}="{{ valor }}" {% endif %}{% endfor %}{% endmacro %}
 
 {% macro atributos_de_erro(nome, erros, dica = null) %}
     {% set ligados = (dica ? [nome ~ '-dica'] : [])|merge(erros[nome] is defined ? [nome ~ '-erro'] : []) %}

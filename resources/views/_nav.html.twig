@@ -1,15 +1,15 @@
 {#
   Topo da área da equipe. Celular: título e botão Menu. Computador: menu fixo à esquerda.
-  Passe o título da tela: {% include "_nav.html.twig" with {tela: 'Associados'} %}. Sem ele, mostra o nome do clube.
+  Passe o título da tela: {% include "_nav.html.twig" with {tela: 'Associados'} %}. Sem ele, mostra o logotipo, e o título fica no conteúdo.
 #}
 {% import "componentes/tela.html.twig" as t %}
 <div class="offcanvas-lg offcanvas-start menu-lateral" id="menu" tabindex="-1" aria-label="Menu">
     <div class="offcanvas-header">
-        <strong>{{ app_nome }}</strong>
+        {{ t.marca(app_nome) }}
         <a href="#conteudo" class="btn botao-menu ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#menu" role="button">{{ t.icone('fechar') }}Fechar</a>
     </div>
     <div class="offcanvas-body">
-        <span class="marca d-none d-lg-flex">{{ app_nome }}</span>
+        <div class="d-none d-lg-block px-2 mb-3">{{ t.marca(app_nome) }}</div>
         <nav aria-label="Principal" class="w-100">
             {{ t.destinos(navegacao.itens('equipe')) }}
             <a class="destino" href="/sair">{{ t.icone('sair') }}<span>Sair</span></a>
@@ -17,7 +17,7 @@
     </div>
 </div>
 <header class="barra-topo">
-    {% if tela|default(null) %}<h1>{{ tela }}</h1>{% else %}<span class="marca">{{ app_nome }}</span>{% endif %}
+    {% if tela|default(null) %}<h1>{{ tela }}</h1>{% else %}{{ t.marca(app_nome) }}{% endif %}
     <a href="#menu" class="btn botao-menu d-lg-none" data-bs-toggle="offcanvas" role="button" aria-controls="menu">{{ t.icone('menu') }}Menu</a>
 </header>
 {% set avisos = avisos_internos.todos %}

@@ -1,44 +1,79 @@
 /*
- * Tema do clube sobre o Bootstrap (ADRs 0010 e 0014). O Bootstrap nunca é editado.
+ * Aparência do sistema sobre o Bootstrap, que nunca é editado.
+ * Guia e regras: framework-docs/design-system.md. Exemplos vivos: /design-system.
  *
  * CELULAR PRIMEIRO: a regra solta vale para o celular; o computador ACRESCENTA dentro de
  * @media (min-width: ...). Nunca o contrário.
  */
 
-/* ---------------------------------------------------------------- Identidade
-   Cores provisórias. Para adotar as do clube, troque só este bloco e confira o
-   contraste (mínimo 4,5 para texto). */
+/* ================================================================ VALORES
+   Toda cor, canto e medida que se repete nasce aqui. Fora deste bloco, só var(...): um
+   teste confere. Mudou uma cor? Confira o contraste (mínimo 4,5 para texto; 3 para borda). */
 :root {
-    --clube-primaria: #0b5cab;
-    --clube-primaria-rgb: 11, 92, 171;
-    --clube-primaria-escura: #084a8b;
-    --clube-tinta: #1a1f27;
-    --clube-suave: #565c67;
-    --clube-fundo: #f4f6f8;
-    --clube-linha: #dfe3e8;
-    --clube-alvo: 48px; /* altura mínima do que se toca */
+    /* Cores do Harmonia: saibro e creme do site; castanho do logotipo. */
+    --clube-primaria: #b55233;
+    --clube-primaria-rgb: 181, 82, 51;
+    --clube-primaria-escura: #9c4329;
+    --clube-primaria-escura-rgb: 156, 67, 41;
+    --clube-primaria-clara: #f8ebe5;
+    --clube-tinta: #1f2937;
+    --clube-tinta-rgb: 31, 41, 55;
+    --clube-suave: #4b5563;
+    --clube-fundo: #faf7f2;
+    --clube-superficie: #ffffff;
+    --clube-linha: #e6e0d4;
+    --clube-borda-campo: #8a7f72;
+
+    /* Estados. Perigo é vermelho-vivo, para não se confundir com o saibro. */
+    --clube-perigo: #b00020;
+    --clube-perigo-rgb: 176, 0, 32;
+    --clube-perigo-escuro: #8c001a;
+    --clube-erro-texto: #7f1d1d;
+    --clube-erro-fundo: #fdecec;
+    --clube-erro-linha: #e5a0a0;
+    --clube-certo-texto: #064e3b;
+    --clube-certo-fundo: #e9f9ef;
+    --clube-certo-linha: #8fcfa7;
+    --clube-atencao-texto: #6b3a00;
+    --clube-atencao-fundo: #fff6e0;
+    --clube-atencao-linha: #dfb964;
+    --clube-info-texto: #0a3f75;
+    --clube-info-fundo: #eaf3fc;
+    --clube-info-linha: #9cc3e8;
+
+    /* Cantos: só estes dois. */
+    --clube-raio: 0.75rem; /* tudo que se toca ou destaca: campo, botão, aviso, item de menu */
+    --clube-raio-cartao: 1rem; /* o que contém: cartão, janela */
+
+    --clube-alvo: 48px; /* altura de campos e botões */
+    --clube-alvo-minimo: 44px; /* qualquer outra coisa que se toca */
+
+    /* A fonte do aparelho. Nos títulos, a serifada dele, no espírito do logotipo. */
+    --clube-fonte-titulo: ui-serif, "New York", Georgia, "Times New Roman", serif;
 }
 
 :root,
 [data-bs-theme="light"] {
     --bs-primary: var(--clube-primaria);
     --bs-primary-rgb: var(--clube-primaria-rgb);
-    --bs-link-color: var(--clube-primaria);
-    --bs-link-color-rgb: var(--clube-primaria-rgb);
-    --bs-link-hover-color: var(--clube-primaria-escura);
-    --bs-link-hover-color-rgb: 8, 74, 139;
+    --bs-link-color: var(--clube-primaria-escura);
+    --bs-link-color-rgb: var(--clube-primaria-escura-rgb);
+    --bs-link-hover-color: var(--clube-primaria);
+    --bs-link-hover-color-rgb: var(--clube-primaria-rgb);
     --bs-body-color: var(--clube-tinta);
-    --bs-body-color-rgb: 26, 31, 39;
+    --bs-body-color-rgb: var(--clube-tinta-rgb);
     --bs-body-bg: var(--clube-fundo);
     --bs-secondary-color: var(--clube-suave);
     --bs-border-color: var(--clube-linha);
-    --bs-border-radius: 0.75rem;
-    --bs-border-radius-lg: 0.875rem;
-    --bs-danger: #b00020;
-    --bs-danger-rgb: 176, 0, 32;
-    --bs-form-invalid-color: #b00020;
-    --bs-form-invalid-border-color: #b00020;
+    --bs-border-radius: var(--clube-raio);
+    --bs-border-radius-sm: var(--clube-raio);
+    --bs-border-radius-lg: var(--clube-raio-cartao);
+    --bs-danger: var(--clube-perigo);
+    --bs-danger-rgb: var(--clube-perigo-rgb);
+    --bs-form-invalid-color: var(--clube-perigo);
+    --bs-form-invalid-border-color: var(--clube-perigo);
 }
+/* ================================================================ FIM DOS VALORES */
 
 /* ---------------------------------------------------------------- Texto
    Tudo em rem. No iPhone, 1rem acompanha o tamanho de letra escolhido nos Ajustes. */
@@ -59,10 +94,13 @@ body {
     overflow-wrap: break-word;
 }
 
-h1, .h1 { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
-h2, .h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+h1, .h1 { font-family: var(--clube-fonte-titulo); font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+h2, .h2 { font-family: var(--clube-fonte-titulo); font-size: 1.3rem; font-weight: 600; line-height: 1.3; }
 h3, .h3 { font-size: 1.05rem; font-weight: 700; }
 .suave { color: var(--clube-suave); }
+
+/* Com a letra muito ampliada, uma palavra comprida quebra em vez de alargar a página. */
+h1, h2, h3, .btn, .form-label, legend, dt { overflow-wrap: anywhere; }
 
 /* ---------------------------------------------------------------- Estrutura
    env(safe-area-inset-*) afasta do recorte da câmera e da barra de gestos. */
@@ -79,6 +117,10 @@ h3, .h3 { font-size: 1.05rem; font-weight: 700; }
 .pagina-estreita { max-width: 27rem; }
 
 .rodape {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.25rem;
     padding-top: 1.5rem;
     padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
     color: var(--clube-suave);
@@ -88,14 +130,15 @@ h3, .h3 { font-size: 1.05rem; font-weight: 700; }
 .rodape a { color: inherit; display: inline-block; padding-block: 0.7rem; }
 
 .cartao {
-    background: #fff;
+    background: var(--clube-superficie);
     border: 1px solid var(--clube-linha);
-    border-radius: var(--bs-border-radius-lg);
+    border-radius: var(--clube-raio-cartao);
     padding: 1rem;
     margin-bottom: 0.75rem;
 }
 
 .cartao > :last-child { margin-bottom: 0; }
+.cartao h2:not(:first-child) { margin-top: 1.5rem; }
 
 /* "Pular para o conteúdo": escondido até receber foco pelo teclado. */
 .pular {
@@ -103,13 +146,12 @@ h3, .h3 { font-size: 1.05rem; font-weight: 700; }
     left: -9999px;
     top: 0;
     background: var(--clube-primaria);
-    color: #fff;
+    color: var(--clube-superficie);
     padding: 0.8rem 1.1rem;
-    border-radius: 0 0 0.5rem 0;
     z-index: 2000;
 }
 
-.pular:focus { left: 0; color: #fff; }
+.pular:focus { left: 0; color: var(--clube-superficie); }
 
 /* ---------------------------------------------------------------- Foco e movimento */
 a:focus-visible,
@@ -138,12 +180,13 @@ summary:focus-visible,
 /* ---------------------------------------------------------------- Botões */
 .btn {
     --bs-btn-font-weight: 600;
-    --bs-btn-border-radius: 0.75rem;
+    --bs-btn-border-radius: var(--clube-raio);
     min-height: var(--clube-alvo);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    max-width: 100%;
 }
 
 .btn-primary {
@@ -157,23 +200,39 @@ summary:focus-visible,
     --bs-btn-disabled-border-color: var(--clube-primaria);
 }
 
-.btn-danger {
-    --bs-btn-bg: var(--bs-danger);
-    --bs-btn-border-color: var(--bs-danger);
-    --bs-btn-hover-bg: #8c001a;
-    --bs-btn-hover-border-color: #8c001a;
-    --bs-btn-active-bg: #8c001a;
-    --bs-btn-active-border-color: #8c001a;
-}
-
 .btn-outline-primary {
-    --bs-btn-color: var(--clube-primaria);
+    --bs-btn-color: var(--clube-primaria-escura);
+    --bs-btn-bg: var(--clube-superficie);
     --bs-btn-border-color: var(--clube-primaria);
     --bs-btn-hover-bg: var(--clube-primaria);
     --bs-btn-hover-border-color: var(--clube-primaria);
-    --bs-btn-active-bg: var(--clube-primaria);
-    --bs-btn-active-border-color: var(--clube-primaria);
+    --bs-btn-active-bg: var(--clube-primaria-escura);
+    --bs-btn-active-border-color: var(--clube-primaria-escura);
 }
+
+/* Cheio só na janela de confirmação; nas telas, o contorno, para não competir com a ação principal. */
+.btn-danger {
+    --bs-btn-bg: var(--clube-perigo);
+    --bs-btn-border-color: var(--clube-perigo);
+    --bs-btn-hover-bg: var(--clube-perigo-escuro);
+    --bs-btn-hover-border-color: var(--clube-perigo-escuro);
+    --bs-btn-active-bg: var(--clube-perigo-escuro);
+    --bs-btn-active-border-color: var(--clube-perigo-escuro);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--clube-perigo);
+    --bs-btn-bg: var(--clube-superficie);
+    --bs-btn-border-color: var(--clube-perigo);
+    --bs-btn-hover-bg: var(--clube-perigo);
+    --bs-btn-hover-border-color: var(--clube-perigo);
+    --bs-btn-active-bg: var(--clube-perigo-escuro);
+    --bs-btn-active-border-color: var(--clube-perigo-escuro);
+}
+
+/* Vários botões lado a lado; quebram a linha no celular. */
+.acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+.acoes > form { margin: 0; }
 
 /* A ação principal ocupa a largura no celular, ao alcance do polegar. */
 .acao-principal { width: 100%; }
@@ -188,14 +247,54 @@ summary:focus-visible,
 .form-select {
     font-size: max(1rem, 16px);
     min-height: var(--clube-alvo);
-    border-color: #8b93a0;
-    background-color: #fff;
+    color: var(--clube-tinta);
+    border: 1px solid var(--clube-borda-campo);
+    border-radius: var(--clube-raio);
+    background-color: var(--clube-superficie);
 }
 
+/* O Bootstrap dá outra altura mínima ao texto longo. */
+textarea.form-control { min-height: var(--clube-alvo); }
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--clube-primaria);
+    box-shadow: none;
+}
+
+.form-control::placeholder { color: var(--clube-suave); opacity: 0.85; }
 .form-label { font-weight: 600; margin-bottom: 0.35rem; }
 .form-text { color: var(--clube-suave); font-size: 0.95rem; }
 .invalid-feedback { font-size: 0.95rem; font-weight: 600; }
-.form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0; border-color: #6b7280; flex: none; }
+
+/* Caixa de marcar: o texto todo é tocável. */
+.marcar { display: flex; gap: 0.75rem; align-items: flex-start; min-height: var(--clube-alvo-minimo); margin-bottom: 1rem; }
+
+.marcar > span { min-width: 0; overflow-wrap: anywhere; }
+
+.marcar > input {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    accent-color: var(--clube-primaria);
+}
+
+/* Campos lado a lado quando cabem; no celular, um embaixo do outro. */
+.linha-de-campos { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.linha-de-campos > * { flex: 1 1 14rem; min-width: 0; }
+
+/* Campos que formam um conjunto. */
+.grupo {
+    border: 1px solid var(--clube-linha);
+    border-radius: var(--clube-raio);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    min-width: 0;
+}
+
+.grupo > legend { float: none; width: auto; font-size: 1rem; font-weight: 600; padding: 0 0.4rem; margin: 0 0 0 -0.4rem; }
+.grupo > :last-child { margin-bottom: 0; }
 
 /* Senha com o botão de mostrar (criado por clube.js em todo campo de senha). */
 .campo-senha { position: relative; }
@@ -205,13 +304,13 @@ summary:focus-visible,
     position: absolute;
     inset: 0 0 0 auto;
     width: 3.25rem;
-    min-height: 44px;
+    min-height: var(--clube-alvo-minimo);
     display: grid;
     place-items: center;
     border: 0;
     background: none;
     color: var(--clube-suave);
-    border-radius: 0.75rem;
+    border-radius: var(--clube-raio);
 }
 
 .mostrar-senha .icone { width: 1.5rem; height: 1.5rem; }
@@ -228,17 +327,19 @@ input::-ms-clear { display: none; }
     gap: 0.75rem;
     align-items: flex-start;
     border: 1px solid;
-    border-radius: var(--bs-border-radius);
+    border-radius: var(--clube-raio);
     padding: 0.85rem 1rem;
     margin-bottom: 1rem;
 }
 
 .aviso .icone { margin-top: 0.1em; }
-.aviso-erro { color: #7f1d1d; background: #fdecec; border-color: #e5a0a0; }
-.aviso-certo { color: #064e3b; background: #e9f9ef; border-color: #8fcfa7; }
-.aviso-atencao { color: #6b3a00; background: #fff6e0; border-color: #dfb964; }
-.aviso-info { color: #0a3f75; background: #eaf3fc; border-color: #9cc3e8; }
+.aviso-erro { color: var(--clube-erro-texto); background: var(--clube-erro-fundo); border-color: var(--clube-erro-linha); }
+.aviso-certo { color: var(--clube-certo-texto); background: var(--clube-certo-fundo); border-color: var(--clube-certo-linha); }
+.aviso-atencao { color: var(--clube-atencao-texto); background: var(--clube-atencao-fundo); border-color: var(--clube-atencao-linha); }
+.aviso-info { color: var(--clube-info-texto); background: var(--clube-info-fundo); border-color: var(--clube-info-linha); }
 .aviso a { color: inherit; font-weight: 600; }
+.aviso > div { min-width: 0; }
+.aviso > div > :last-child { margin-bottom: 0; }
 
 /* ---------------------------------------------------------------- Barra do topo */
 .barra-topo {
@@ -249,7 +350,7 @@ input::-ms-clear { display: none; }
     align-items: center;
     gap: 0.75rem;
     min-height: 3.5rem;
-    background: #fff;
+    background: var(--clube-superficie);
     border-bottom: 1px solid var(--clube-linha);
     padding: env(safe-area-inset-top) max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
 }
@@ -257,20 +358,14 @@ input::-ms-clear { display: none; }
 .barra-topo .marca,
 .barra-topo h1 { flex: 1; margin: 0; min-width: 0; }
 
-.marca {
-    font-weight: 700;
-    color: var(--clube-tinta);
-    text-decoration: none;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-}
+.marca { display: inline-flex; align-items: center; min-height: var(--clube-alvo-minimo); text-decoration: none; }
+.marca img { height: 2.75rem; max-height: 56px; width: auto; max-width: 100%; }
 
-.botao-menu { --bs-btn-padding-x: 0.75rem; color: var(--clube-primaria); margin-right: -0.5rem; }
+.botao-menu { --bs-btn-padding-x: 0.75rem; color: var(--clube-primaria-escura); margin-right: -0.5rem; }
 
 /* ---------------------------------------------------------------- Menu da equipe
    Celular: gaveta aberta pelo botão Menu. Computador: coluna fixa à esquerda. */
-.menu-lateral { --bs-offcanvas-width: min(20rem, 85vw); background: #fff; }
+.menu-lateral { --bs-offcanvas-width: min(20rem, 85vw); background: var(--clube-superficie); }
 .menu-lateral .offcanvas-header { padding-top: max(1rem, env(safe-area-inset-top)); }
 .menu-lateral ul { list-style: none; margin: 0; padding: 0; width: 100%; }
 
@@ -280,7 +375,7 @@ input::-ms-clear { display: none; }
     gap: 0.85rem;
     min-height: 3.1rem;
     padding: 0.5rem 0.85rem;
-    border-radius: 0.65rem;
+    border-radius: var(--clube-raio);
     color: var(--clube-tinta);
     text-decoration: none;
 }
@@ -288,7 +383,7 @@ input::-ms-clear { display: none; }
 .menu-lateral .destino:hover { background: var(--clube-fundo); }
 
 .menu-lateral .destino[aria-current] {
-    background: #e8f1fa;
+    background: var(--clube-primaria-clara);
     color: var(--clube-primaria-escura);
     font-weight: 700;
 }
@@ -329,7 +424,7 @@ input::-ms-clear { display: none; }
     inset: auto 0 0 0;
     z-index: 1020;
     display: flex;
-    background: #fff;
+    background: var(--clube-superficie);
     border-top: 1px solid var(--clube-linha);
     padding: 0.3rem env(safe-area-inset-right) max(0.3rem, env(safe-area-inset-bottom)) env(safe-area-inset-left);
 }
@@ -350,7 +445,7 @@ input::-ms-clear { display: none; }
 }
 
 .barra-inferior .icone { width: 1.5rem; height: 1.5rem; max-width: 32px; max-height: 32px; }
-.barra-inferior .destino[aria-current] { color: var(--clube-primaria); font-weight: 700; }
+.barra-inferior .destino[aria-current] { color: var(--clube-primaria-escura); font-weight: 700; }
 .barra-inferior ~ .rodape { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 
 /* Com o teclado aberto, a barra cobriria o formulário. */
@@ -367,15 +462,15 @@ body:has(input:focus, select:focus, textarea:focus) .barra-inferior { display: n
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        min-height: 44px;
+        min-height: var(--clube-alvo-minimo);
         padding: 0 0.75rem;
-        border-radius: 0.6rem;
+        border-radius: var(--clube-raio);
         color: var(--clube-tinta);
         text-decoration: none;
     }
 
     .links-topo .destino:hover { background: var(--clube-fundo); }
-    .links-topo .destino[aria-current] { color: var(--clube-primaria-escura); background: #e8f1fa; font-weight: 700; }
+    .links-topo .destino[aria-current] { color: var(--clube-primaria-escura); background: var(--clube-primaria-clara); font-weight: 700; }
 }
 
 /* ---------------------------------------------------------------- Lista
@@ -393,15 +488,51 @@ body:has(input:focus, select:focus, textarea:focus) .barra-inferior { display: n
     .lista td[data-rotulo]::before { content: attr(data-rotulo) ": "; color: var(--clube-suave); }
     .lista td.principal { font-size: 1.1rem; font-weight: 600; }
     .lista td.principal::before { content: none; }
-    .lista td.principal a { display: flex; align-items: center; min-height: 44px; }
+    .lista td.principal a { display: flex; align-items: center; min-height: var(--clube-alvo-minimo); }
 }
 
 @media (min-width: 768px) {
     .lista th { text-align: left; padding: 0.6rem; border-bottom: 2px solid var(--clube-linha); }
     .lista td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--clube-linha); }
-    .lista td.principal a { display: inline-flex; align-items: center; min-height: 44px; }
+    .lista td.principal a { display: inline-flex; align-items: center; min-height: var(--clube-alvo-minimo); }
 }
 
 /* Título da tela com a ação ao lado; quebra no celular. */
 .cabecalho { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem; }
 .cabecalho > :first-child { flex: 1 1 10rem; margin: 0; }
+
+/* ---------------------------------------------------------------- Dados e listas simples
+   <dl class="dados">: rótulo em cima do valor no celular, lado a lado no computador. */
+.dados { margin-bottom: 1rem; }
+.dados dt { color: var(--clube-suave); font-weight: 400; }
+.dados dd { margin-bottom: 0.75rem; font-weight: 600; overflow-wrap: anywhere; }
+
+@media (min-width: 576px) {
+    .dados { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: 0.5rem 1.5rem; }
+    .dados dd { margin-bottom: 0; }
+}
+
+/* Itens um embaixo do outro, separados por uma linha. */
+.item { padding: 1rem 0; border-top: 1px solid var(--clube-linha); }
+.item > :last-child { margin-bottom: 0; }
+.item h2 { margin: 0 0 0.25rem; }
+.item h2 a { display: flex; align-items: center; min-height: var(--clube-alvo-minimo); }
+.itens { list-style: none; margin: 0 0 1rem; padding: 0; }
+
+/* Link de volta, no fim da tela. */
+.voltar { display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--clube-alvo-minimo); }
+
+/* Detalhe que a maioria não precisa abrir. */
+summary { min-height: var(--clube-alvo-minimo); padding-block: 0.6rem; color: var(--clube-primaria-escura); cursor: pointer; }
+
+.tecnico {
+    background: var(--clube-fundo);
+    border: 1px solid var(--clube-linha);
+    border-radius: var(--clube-raio);
+    padding: 0.75rem;
+    font-size: 0.95rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.endereco { overflow-wrap: anywhere; }

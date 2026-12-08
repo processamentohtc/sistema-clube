@@ -4,21 +4,21 @@
 
 {% block conteudo %}
     <div class="cartao">
-        <h1 style="margin-top:0;">Próximos eventos</h1>
-        <p style="color:#5a5f6a;">Confira a agenda do clube. Toque em um evento para ver os detalhes.</p>
+        <h1>Próximos eventos</h1>
+        <p class="suave">Confira a agenda do clube. Toque em um evento para ver os detalhes.</p>
 
         {% for e in eventos %}
-            <article style="padding:1rem 0; border-top:1px solid #eef0f3;">
-                <h2 style="font-size:1.2rem; margin:0 0 .25rem;">
+            <article class="item">
+                <h2>
                     <a href="/eventos/{{ e.id }}">{{ e.titulo }}</a>
                 </h2>
-                <p style="margin:0; color:#5a5f6a;">
+                <p class="suave">
                     {{ e.inicioEm|date('d/m/Y') }} às {{ e.inicioEm|date('H:i') }}
                     {% if e.local %} · {{ e.local }}{% endif %}
                 </p>
             </article>
         {% else %}
-            <p style="padding:1rem 0; color:#5a5f6a; border-top:1px solid #eef0f3;">
+            <p class="item suave">
                 Não há eventos abertos no momento. Volte em breve.
             </p>
         {% endfor %}
