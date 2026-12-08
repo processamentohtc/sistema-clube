@@ -48,10 +48,38 @@
         }
     },
     "scripts": {
-        "serve": "php -S 127.0.0.1:8080 -t public",
-        "smoke": "php bin/smoke.php",
+        "preparar": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php bin/console db:migrate",
+            "@php bin/console db:seed"
+        ],
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S 127.0.0.1:8080 -t public public/index.php"
+        ],
+        "smoke": "@php bin/smoke.php",
         "test": "phpunit",
-        "stan": "phpstan analyse",
-        "cs": "php-cs-fixer fix"
+        "stan": "phpstan analyse --memory-limit=1G",
+        "cs": [
+            "@putenv PHP_CS_FIXER_IGNORE_ENV=1",
+            "php-cs-fixer fix"
+        ],
+        "cs:conferir": [
+            "@putenv PHP_CS_FIXER_IGNORE_ENV=1",
+            "php-cs-fixer fix --dry-run --diff"
+        ],
+        "verificar": [
+            "@cs:conferir",
+            "@stan",
+            "@test",
+            "@smoke"
+        ]
+    },
+    "scripts-descriptions": {
+        "preparar": "Prepara uma máquina nova: .env, migrations e dados de demonstração.",
+        "serve": "Sobe o sistema em http://127.0.0.1:8080.",
+        "cs": "Corrige o estilo do código.",
+        "cs:conferir": "Confere o estilo sem alterar nada.",
+        "verificar": "Roda todos os portões de qualidade (o mesmo que o GitHub roda)."
     }
 }

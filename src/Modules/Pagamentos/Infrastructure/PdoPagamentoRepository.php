@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Clube\Modules\Pagamentos\Infrastructure;
 
 use Clube\Kernel\Database\Connection;
-use Clube\Modules\Eventos\Domain\Dinheiro;
 use Clube\Modules\Pagamentos\Domain\Cobranca;
 use Clube\Modules\Pagamentos\Domain\Pagamento;
 use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Modules\Pagamentos\Domain\SituacaoPagamento;
+use Clube\Shared\Dinheiro;
 
 /**
  * Repositório de Pagamento sobre PDO. A condição de cada UPDATE garante as

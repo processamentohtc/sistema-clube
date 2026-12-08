@@ -6,9 +6,9 @@ namespace Clube\Tests\Kernel;
 
 use Clube\Kernel\Application;
 use Clube\Modules\Eventos\Application\EntradaEvento;
-use Clube\Modules\Eventos\Domain\Dinheiro;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
+use Clube\Shared\Dinheiro;
 use PHPUnit\Framework\TestCase;
 
 final class FusoHorarioTest extends TestCase

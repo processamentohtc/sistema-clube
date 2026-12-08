@@ -8,7 +8,6 @@ use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Events\EventDispatcher;
-use Clube\Modules\Eventos\Domain\Dinheiro;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
 use Clube\Modules\Eventos\Infrastructure\PdoEventoRepository;
@@ -18,6 +17,7 @@ use Clube\Modules\Inscricoes\Domain\DadosConvidado;
 use Clube\Modules\Inscricoes\Domain\InscricaoRealizada;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
 use Clube\Modules\Inscricoes\Infrastructure\PdoInscricaoRepository;
+use Clube\Shared\Dinheiro;
 use DomainException;
 use PHPUnit\Framework\TestCase;
 

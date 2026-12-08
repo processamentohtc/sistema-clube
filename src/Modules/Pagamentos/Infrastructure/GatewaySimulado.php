@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Pagamentos\Infrastructure;
 
-use Clube\Modules\Eventos\Domain\Dinheiro;
 use Clube\Modules\Pagamentos\Domain\AvisoInvalido;
 use Clube\Modules\Pagamentos\Domain\AvisoPagamento;
 use Clube\Modules\Pagamentos\Domain\Cobranca;
 use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
 use Clube\Modules\Pagamentos\Domain\Pagamento;
+use Clube\Shared\Dinheiro;
 
 /**
  * Provedor SIMULADO, para desenvolvimento e testes: nenhum dinheiro circula.

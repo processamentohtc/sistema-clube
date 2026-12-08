@@ -17,15 +17,13 @@ Sistema de gestão do clube de tênis, construído sobre um **framework próprio
 - Dev/testes usam **SQLite** (zero setup). Produção: PostgreSQL/MySQL via `DB_DSN`.
 
 > No Windows, se o PHP CLI não tiver `openssl`/`curl`, rode o Composer como
-> `php -d extension=openssl -d extension=curl C:/composer/composer.phar install`.
+> `php -d extension=openssl -d extension=curl <caminho do composer.phar> install`.
 
 ## Rodar
 ```bash
 composer install
-cp .env.example .env
-php bin/console db:migrate   # cria as tabelas
-php bin/console db:seed      # admin, papéis, permissões e categorias
-composer serve               # http://127.0.0.1:8080
+composer preparar    # cria o .env, as tabelas e os dados de demonstração
+composer serve       # http://127.0.0.1:8080
 ```
 
 - Páginas públicas: `/`, `/privacidade` (Política de Privacidade); login em `/entrar`.
@@ -43,8 +41,8 @@ curl -H "Authorization: Bearer <token>" http://127.0.0.1:8080/api/v1/associados
 
 ## Verificar
 ```bash
-composer smoke                 # testa o core sem servidor
-composer test                  # PHPUnit
+composer verificar             # tudo: estilo, análise, testes e smoke (o mesmo que o GitHub roda)
+composer test                  # só os testes
 php bin/console app:sobre      # ambiente + módulos ativos
 ```
 

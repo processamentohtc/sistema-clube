@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Clube\Tests\Modules\Associados;
+namespace Clube\Tests\Shared;
 
-use Clube\Modules\Associados\Domain\Cpf;
+use Clube\Shared\Cpf;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 

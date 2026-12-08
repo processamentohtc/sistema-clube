@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Pagamentos\Domain;
 
-use Clube\Modules\Eventos\Domain\Dinheiro;
+use Clube\Shared\Dinheiro;
 
 /**
  * Agregado Pagamento: uma tentativa de pagar a taxa de uma inscrição. Guarda só

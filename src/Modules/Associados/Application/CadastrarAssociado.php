@@ -8,9 +8,9 @@ use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Associados\Domain\Associado;
 use Clube\Modules\Associados\Domain\AssociadoCadastrado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
-use Clube\Modules\Associados\Domain\Cpf;
 use Clube\Modules\Associados\Domain\Dependente;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
+use Clube\Shared\Cpf;
 
 /**
  * Caso de uso: cadastrar um associado. Valida, persiste e anuncia o fato.

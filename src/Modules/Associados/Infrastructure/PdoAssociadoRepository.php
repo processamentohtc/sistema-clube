@@ -7,9 +7,9 @@ namespace Clube\Modules\Associados\Infrastructure;
 use Clube\Kernel\Database\Connection;
 use Clube\Modules\Associados\Domain\Associado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
-use Clube\Modules\Associados\Domain\Cpf;
 use Clube\Modules\Associados\Domain\Dependente;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
+use Clube\Shared\Cpf;
 use PDO;
 
 /**

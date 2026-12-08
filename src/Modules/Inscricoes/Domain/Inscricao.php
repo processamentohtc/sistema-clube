@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Inscricoes\Domain;
 
-use Clube\Modules\Eventos\Domain\Dinheiro;
+use Clube\Shared\Dinheiro;
 
 /**
  * Agregado Inscrição: liga um associado a um evento, com o valor da taxa

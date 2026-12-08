@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Eventos\Domain;
 
+use Clube\Shared\Dinheiro;
+
 /**
  * Agregado Evento: uma oferta do clube (torneio, aulão, festa). Protege suas
  * invariantes (título obrigatório; vagas não-negativas) e carrega a taxa por

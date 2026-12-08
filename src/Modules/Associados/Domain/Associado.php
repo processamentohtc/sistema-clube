@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Associados\Domain;
 
+use Clube\Shared\Cpf;
+
 /**
  * Agregado Associado (titular): centro do cadastro. Protege suas invariantes
  * (nome não-vazio; CPF é um objeto de valor válido) e agrega dependentes.

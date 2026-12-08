@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Clube\Modules\Inscricoes\Infrastructure;
 
 use Clube\Kernel\Database\Connection;
-use Clube\Modules\Eventos\Domain\Dinheiro;
 use Clube\Modules\Inscricoes\Domain\DadosConvidado;
 use Clube\Modules\Inscricoes\Domain\Inscricao;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
+use Clube\Shared\Dinheiro;
 
 /**
  * Repositório de Inscrição sobre PDO (data-mapper manual). Valor em centavos.

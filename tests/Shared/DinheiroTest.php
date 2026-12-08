@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Clube\Tests\Modules\Eventos;
+namespace Clube\Tests\Shared;
 
-use Clube\Modules\Eventos\Domain\Dinheiro;
+use Clube\Shared\Dinheiro;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 

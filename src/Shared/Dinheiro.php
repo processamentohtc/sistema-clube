@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Clube\Modules\Eventos\Domain;
+namespace Clube\Shared;
 
 /**
  * Objeto de valor para dinheiro, guardado em CENTAVOS (int) para evitar os

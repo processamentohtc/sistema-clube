@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Clube\Modules\Pagamentos\Presentation;
 
 use Clube\Modules\Associados\Domain\AssociadoRepository;
-use Clube\Modules\Eventos\Domain\Dinheiro;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
 use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Modules\Pagamentos\Domain\SituacaoPagamento;
+use Clube\Shared\Dinheiro;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;

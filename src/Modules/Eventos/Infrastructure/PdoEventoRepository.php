@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Clube\Modules\Eventos\Infrastructure;
 
 use Clube\Kernel\Database\Connection;
-use Clube\Modules\Eventos\Domain\Dinheiro;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
+use Clube\Shared\Dinheiro;
 
 /**
  * Repositório de Evento sobre PDO (data-mapper manual). Datas ficam como texto

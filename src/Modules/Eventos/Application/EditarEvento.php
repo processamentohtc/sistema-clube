@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Clube\Modules\Eventos\Application;
 
 use Clube\Kernel\Events\EventDispatcher;
-use Clube\Modules\Eventos\Domain\Dinheiro;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\EventoAtualizado;
 use Clube\Modules\Eventos\Domain\EventoRepository;
+use Clube\Shared\Dinheiro;
 
 /**
  * Caso de uso: editar um evento existente (inclui publicar/cancelar, via
