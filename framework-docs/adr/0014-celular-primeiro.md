@@ -1,7 +1,7 @@
 # ADR 0014 — Celular primeiro, com o iPhone como referência
 
 - **Data:** 2026-12-08
-- **Status:** **PROPOSTO**, aguardando aprovação. Implementação na fase E5. Complementa o ADR 0010. Contexto em [alinhamento visual](../alinhamento-visual.md).
+- **Status:** aceito pelo clube em 08/12/2026. Implementação na fase E5. Complementa o ADR 0010. Contexto em [alinhamento visual](../alinhamento-visual.md).
 
 ## Contexto
 O clube informou que as telas são usadas principalmente no celular e que boa parte das pessoas tem iPhone. O público inclui pessoas idosas e com baixa visão (especificação, doc 14). Hoje o sistema foi desenhado para computador: quatro telas estouram a largura do celular, e a maioria dos alvos de toque tem menos de 44 px.
@@ -18,6 +18,17 @@ O clube informou que as telas são usadas principalmente no celular e que boa pa
 6. **Detalhe é uma página com endereço próprio**, não uma camada por cima: o gesto de voltar funciona e o link pode ser enviado.
 7. Nada depende de passar o mouse, arrastar ou segurar o dedo.
 8. Datas e horas por extenso: "quinta, 7 de janeiro, às 9h".
+9. **Todo campo de senha tem o botão de mostrar e ocultar** (ícone de olho), por padrão do framework. Ver abaixo.
+
+### Mostrar e ocultar a senha
+Pedido do clube. Vale para **todos** os campos de senha, atuais e futuros, sem a tela precisar pedir:
+- a senha começa oculta; o botão alterna e diz em que estado está, também para leitores de tela ("Mostrar senha", "Ocultar senha");
+- o alvo de toque tem 44 px ou mais, e tocar nele não fecha o teclado do iPhone;
+- ao enviar o formulário, o campo volta a ser de senha antes de sair da tela. Assim o navegador não a guarda como texto comum e o preenchimento automático (Face ID) continua funcionando;
+- cada campo tem o próprio botão: mostrar um não mostra os outros;
+- sem JavaScript, o botão não aparece e o campo funciona normalmente.
+
+Digitar no celular sem ver o que se escreve é a maior causa de erro de senha, ainda mais para pessoas idosas. O risco, alguém ver a tela, é decidido por quem está com o aparelho na mão.
 
 ### Cuidados com o Safari do iPhone
 | Comportamento | O que fazemos |

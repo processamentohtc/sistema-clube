@@ -9,8 +9,8 @@ repositório) a continuar o projeto **no mesmo padrão**, sem depender de memór
 > e `docs/18-ordem-de-construcao.md`.
 >
 > **Onde paramos e o que fazer agora:** `framework-docs/planejamento.md` (tabela de fases).
-> **A fase E5 está PARADA até o clube aprovar** `framework-docs/alinhamento-visual.md` (celular primeiro, iPhone;
-> ADRs `0014` e `0015`, propostos). Não comece as telas antes disso.
+> **Telas:** celular primeiro, com iPhone como referência (ADR `0014`, aprovado). A etapa E5.4 (auditoria) ainda
+> depende de o clube aprovar o ADR `0015`.
 
 ---
 

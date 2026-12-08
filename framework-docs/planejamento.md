@@ -11,7 +11,7 @@
 | **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
 | **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
-| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏸️ **aguarda aprovação** do [alinhamento visual](alinhamento-visual.md) |
+| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento, por etapas |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
 | **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
 
@@ -121,13 +121,13 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - **Ficou para depois:** telas de administração de usuários (criar conta, papéis, redefinir senha), necessárias **antes do uso real**; "esqueci minha senha", que depende de e-mail; um segundo meio real.
 
 ### E5 — Interface em Bootstrap 5, celular primeiro
-> **PROPOSTA, aguardando aprovação.** Reorganizada depois das referências visuais do clube: [alinhamento visual](alinhamento-visual.md), [ADR 0014](adr/0014-celular-primeiro.md) e [ADR 0015](adr/0015-auditoria-detalhada.md). Nenhuma etapa começou.
+> Direção visual **aprovada** pelo clube: [alinhamento visual](alinhamento-visual.md) e [ADR 0014](adr/0014-celular-primeiro.md). A E5.4 ainda depende da aprovação do [ADR 0015](adr/0015-auditoria-detalhada.md) (prazo de guarda do antes e depois).
 
 Cada etapa é publicada sozinha e só termina com teste em um iPhone de verdade.
 
 | Etapa | Entrega | Quem percebe |
 |---|---|---|
-| **E5.1** Base | Bootstrap local, tema do clube, estrutura da página, navegação, componentes (cartão/tabela, campo, botão, aviso, confirmação) e testes de celular. Aplicada às telas de entrar e "Minha conta" | todos |
+| **E5.1** Base | Bootstrap local, tema do clube, estrutura da página, navegação, componentes (cartão/tabela, campo com **olho na senha**, botão, aviso, confirmação) e testes de celular. Aplicada às telas de entrar e "Minha conta" | todos |
 | **E5.2** Associado e convidado | eventos, inscrição, pagamento, comprovante, meus dados; ícone para a Tela de Início | quem mais usa celular |
 | **E5.3** Equipe | associados, eventos, inscritos e pagamentos | secretaria e diretoria |
 | **E5.4** Auditoria | registro afetado, antes e depois, ações sensíveis, período, histórico do registro, exportação, menos ruído (ADR 0015) e a tela nova | diretoria |

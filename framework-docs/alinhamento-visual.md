@@ -1,6 +1,6 @@
 # Alinhamento visual: referências do clube × projeto
 
-> **Estado: PROPOSTA, aguardando aprovação do clube** (08/12/2026). Nada daqui foi construído. A fase E5 só começa depois das [decisões](#decisões-que-dependem-do-clube).
+> **Estado: direção visual APROVADA pelo clube** em 08/12/2026, com um acréscimo: botão de mostrar a senha em todos os campos de senha ([ADR 0014](adr/0014-celular-primeiro.md)). A E5.1 está liberada. Seguem em aberto as [decisões](#decisões-que-dependem-do-clube) sobre identidade visual, prazo de guarda da auditoria (necessária para a E5.4), mensagens e quem testa no iPhone.
 
 O clube enviou três arquivos: uma especificação de auditoria para ERP, o protótipo em HTML dela e uma lista de 14 referências (4 de auditoria, 10 de chat e e-mail). Pediu telas **pensadas primeiro para o celular, com atenção ao iPhone**. Este documento diz o que aproveitar, o que adaptar e o que muda no plano.
 
@@ -65,7 +65,7 @@ Não existe esse módulo no projeto, e ele **não faz parte da E5**. As referên
 Assim que o clube confirmar quem conversa com quem, entra no plano do produto.
 
 ## O que muda no plano
-1. **ADR 0014 (novo, proposto):** celular primeiro, iPhone como referência de teste.
+1. **ADR 0014 (novo, aceito):** celular primeiro, iPhone como referência de teste.
 2. **ADR 0015 (novo, proposto):** auditoria com registro afetado, antes e depois, relevância e justificativa.
 3. **Fase E5 dividida em etapas**, começando pelo que o associado usa no celular ([planejamento](planejamento.md)).
 4. **Módulo Mensagens** registrado como candidato à Fase 3.

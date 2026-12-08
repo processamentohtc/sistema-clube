@@ -1,7 +1,7 @@
 # ADR 0010 — Bootstrap 5 servido localmente
 
 - **Data:** 2026-12-08
-- **Status:** aceito; implementação na fase E5 do [planejamento](../planejamento.md). O [ADR 0014](0014-celular-primeiro.md) (proposto) define como as telas são desenhadas
+- **Status:** aceito; implementação na fase E5 do [planejamento](../planejamento.md). O [ADR 0014](0014-celular-primeiro.md) define como as telas são desenhadas
 
 ## Contexto
 As telas repetem estilo à mão. O pedido é usar Bootstrap 5 sem depender só de CDN.
