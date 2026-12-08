@@ -73,7 +73,7 @@ final class BancoTest extends TestCase
         mkdir($antes);
         try {
             copy($origem . '/0001_base.php', $antes . '/0001_base.php');
-            (new Migrator($conexao, $antes))->run();
+            (new Migrator($conexao, [$antes]))->run();
         } finally {
             unlink($antes . '/0001_base.php');
             rmdir($antes);

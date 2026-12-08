@@ -10,7 +10,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-#[AsCommand(name: 'db:seed', description: 'Popula dados iniciais (admin, papéis, permissões, categorias).')]
+#[AsCommand(name: 'db:seed', description: 'Cria os dados de demonstração (só em desenvolvimento).')]
 final class DbSeedCommand extends Command
 {
     public function __construct(private readonly Seeder $seeder)
@@ -20,8 +20,14 @@ final class DbSeedCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        foreach ($this->seeder->run() as $mensagem) {
-            $output->writeln($mensagem);
+        try {
+            foreach ($this->seeder->run() as $mensagem) {
+                $output->writeln($mensagem);
+            }
+        } catch (\RuntimeException $e) {
+            $output->writeln('<error>' . $e->getMessage() . '</error>');
+
+            return Command::FAILURE;
         }
 
         return Command::SUCCESS;

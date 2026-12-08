@@ -11,7 +11,7 @@ API REST de integração **máquina-a-máquina**, a fundação da integração f
 ```bash
 php bin/console api:token integracao@clube.test "Integração financeiro"
 ```
-O valor aparece **uma única vez** — guarde-o. Em dev, o `db:seed` cria a conta de serviço `integracao@clube.test` (papel **Integração**, só `associados.ver`) e um **token fixo de desenvolvimento** (ver `Seeder`; nunca use token fixo em produção).
+O valor aparece **uma única vez** — guarde-o. Em dev, o `db:seed` cria a conta de serviço `integracao@clube.test` (papel **Integração**, só `associados.ver`) e um **token fixo de desenvolvimento** (ver `ContasDeDemonstracao`, no módulo Identidade; nunca use token fixo em produção).
 
 ## Autorização: área `api` (`Authorize`)
 As rotas declaram `['area' => 'api', 'permission' => '...']`. A regra é a mesma da área interna — exige **acesso operacional** e a **permissão** no RBAC — mas a **negação responde em JSON** (`{"erro": "..."}`), com 401 (sem/!token válido) ou 403 (sem permissão). Um usuário de portal é barrado.

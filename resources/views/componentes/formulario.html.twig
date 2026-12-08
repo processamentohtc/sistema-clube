@@ -60,6 +60,15 @@
     </label>
 {% endmacro %}
 
+{# Procurar em uma lista. Envia ?busca= para o endereço da lista. #}
+{% macro busca(endereco, termo, rotulo = 'Procurar') %}
+    <form method="get" action="{{ endereco }}" role="search" class="busca">
+        <label class="visually-hidden" for="busca">{{ rotulo }}</label>
+        <input class="form-control" id="busca" name="busca" type="search" value="{{ termo }}" placeholder="{{ rotulo }}" maxlength="100" enterkeyhint="search" autocomplete="off">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    </form>
+{% endmacro %}
+
 {% macro atributos(atributos) %}{% for atributo, valor in atributos %}{% if valor is same as(true) %}{{ atributo }} {% else %}{{ atributo }}="{{ valor }}" {% endif %}{% endfor %}{% endmacro %}
 
 {% macro atributos_de_erro(nome, erros, dica = null) %}

@@ -20,61 +20,6 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
 {
     private const string ROTEIRO = '<script>alert(1)</script>';
 
-    /**
-     * Um envio VÁLIDO por rota de escrita: conta que age e campos. Ao criar uma
-     * rota, acrescente o exemplo dela; cada campo será atacado sozinho.
-     */
-    private const array EXEMPLOS = [
-        'POST /entrar' => [null, ['meio' => 'senha', 'email' => 'ninguem@clube.test', 'senha' => 'errada']],
-        'POST /entrar/continuar' => [null, ['meio' => 'senha', 'senha' => 'errada']],
-        'POST /conta/senha' => ['carlos@clube.test', [
-            'senha' => 'portal123',
-            'senha_nova' => 'saque e voleio',
-            'senha_repetida' => 'saque e voleio',
-        ]],
-        'POST /associados' => ['admin@clube.test', self::ASSOCIADO + ['consentimento' => '1']],
-        'POST /associados/{id:\d+}' => ['admin@clube.test', ['cpf' => '529.982.247-25', 'situacao' => 'ativo'] + self::ASSOCIADO],
-        'POST /associados/{id:\d+}/excluir' => ['admin@clube.test', []],
-        'POST /gestao/eventos' => ['admin@clube.test', self::EVENTO],
-        'POST /gestao/eventos/{id:\d+}' => ['admin@clube.test', self::EVENTO],
-        'POST /gestao/eventos/{id:\d+}/excluir' => ['admin@clube.test', []],
-        'POST /gestao/eventos/{id:\d+}/convite' => ['admin@clube.test', []],
-        'POST /portal/eventos/{id:\d+}/inscrever' => ['carlos@clube.test', []],
-        'POST /portal/inscricoes/{id:\d+}/cancelar' => ['carlos@clube.test', []],
-        'POST /portal/inscricoes/{id:\d+}/pagar' => ['carlos@clube.test', []],
-        'POST /convite/{token:[A-Za-z0-9_]+}' => [null, [
-            'nome' => "Joana D'Ávila",
-            'email' => 'joana@exemplo.com',
-            'telefone' => '(11) 98888-0000',
-            'consentimento' => '1',
-        ]],
-        'POST /inscricao/{codigo:ins_[a-f0-9]+}/pagar' => [null, []],
-        'POST /pagamentos/aviso' => [null, []],
-        'POST /pagamento-simulado/{referencia:pag_[a-f0-9]+}' => [null, ['resultado' => 'aprovado']],
-    ];
-
-    private const array ASSOCIADO = [
-        'nome' => 'Ana Souza',
-        'cpf' => '168.995.350-09',
-        'email' => 'ana@exemplo.com',
-        'telefone' => '11988880000',
-        'categoria_id' => '1',
-        'dep_nome' => ['Pedro Souza', ''],
-        'dep_parentesco' => ['Filho', ''],
-    ];
-
-    private const array EVENTO = [
-        'titulo' => 'Aulão de saque',
-        'descricao' => "Primeira linha\nSegunda linha",
-        'local' => 'Quadra 2',
-        'inicio_em' => '2099-03-10T09:00',
-        'inscricoes_ate' => '2099-03-01T18:00',
-        'vagas' => '20',
-        'taxa_associado' => '1.250,50',
-        'taxa_convidado' => '80',
-        'situacao' => 'publicado',
-    ];
-
     public function testTodaRotaDeEscritaTemExemplo(): void
     {
         $rotas = [];
@@ -83,17 +28,17 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
                 $rotas[] = $rota['method'] . ' ' . $rota['path'];
             }
         }
-        $exemplos = array_keys(self::EXEMPLOS);
+        $exemplos = array_keys(self::exemplos());
         sort($rotas);
         sort($exemplos);
 
-        self::assertSame($rotas, $exemplos, 'Acrescente em EXEMPLOS um envio válido para a rota nova.');
+        self::assertSame($rotas, $exemplos, 'Acrescente um envio válido para a rota nova em tests/Modules/<Módulo>/exemplos.php.');
     }
 
     #[DataProvider('cadaRota')]
     public function testAtaqueACadaCampo(string $rota): void
     {
-        [$conta, $campos] = self::EXEMPLOS[$rota];
+        [$conta, $campos] = self::exemplos()[$rota];
         $container = $this->subir(self::modulos());
         $container->get(AuditSubscriber::class)->subscribe($container->get(EventDispatcher::class));
 
@@ -118,7 +63,7 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
     #[DataProvider('cadaFormulario')]
     public function testOExemploValidoEAceito(string $rota): void
     {
-        [$conta, $campos] = self::EXEMPLOS[$rota];
+        [$conta, $campos] = self::exemplos()[$rota];
         $resposta = $this->enviar($this->subir(self::modulos()), $rota, $conta, $campos);
 
         // Redireciona só quem foi aceito; recusado recebe o formulário de volta.
@@ -156,11 +101,26 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
     }
 
     /**
+     * Os exemplos de cada módulo.
+     *
+     * @return array<string, array{?string, array<string,mixed>}> rota => [conta que age, campos válidos]
+     */
+    private static function exemplos(): array
+    {
+        $exemplos = [];
+        foreach (glob(CodigoFonte::raiz() . '/tests/Modules/*/exemplos.php') ?: [] as $arquivo) {
+            $exemplos += require $arquivo;
+        }
+
+        return $exemplos;
+    }
+
+    /**
      * @return iterable<string, array{string}>
      */
     public static function cadaRota(): iterable
     {
-        foreach (array_keys(self::EXEMPLOS) as $rota) {
+        foreach (array_keys(self::exemplos()) as $rota) {
             yield $rota => [$rota];
         }
     }
@@ -172,7 +132,7 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
      */
     public static function cadaFormulario(): iterable
     {
-        foreach (self::EXEMPLOS as $rota => [, $campos]) {
+        foreach (self::exemplos() as $rota => [, $campos]) {
             if ($campos !== [] && !str_starts_with($rota, 'POST /entrar') && $rota !== 'POST /conta/senha') {
                 yield $rota => [$rota];
             }

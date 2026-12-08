@@ -41,7 +41,7 @@ final class AssociadoController
 
     public function index(ServerRequestInterface $request): string
     {
-        return $this->twig->render('associados/lista.html.twig', [
+        return $this->twig->render('@Associados/lista.html.twig', [
             'associados' => $this->associados->todos(),
             'categorias' => $this->mapaCategorias(),
         ]);
@@ -82,7 +82,7 @@ final class AssociadoController
             ? $this->categorias->porId($associado->categoriaId())
             : null;
 
-        return $this->twig->render('associados/ficha.html.twig', [
+        return $this->twig->render('@Associados/ficha.html.twig', [
             'a' => $associado,
             'categoria' => $categoria?->nome,
         ]);
@@ -277,7 +277,7 @@ final class AssociadoController
      */
     private function formulario(?int $id, array $valores, ?string $erro = null, array $erros = []): string
     {
-        return $this->twig->render('associados/form.html.twig', [
+        return $this->twig->render('@Associados/form.html.twig', [
             'modo' => $id === null ? 'novo' : 'editar',
             'acao' => '/associados' . ($id === null ? '' : '/' . $id),
             'categorias' => $this->categorias->ativas(),

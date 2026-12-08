@@ -42,7 +42,7 @@ final class PortalInscricaoController
      */
     public function eventos(ServerRequestInterface $request, array $vars = []): string
     {
-        return $this->twig->render('inscricoes/portal_eventos.html.twig', [
+        return $this->twig->render('@Inscricoes/portal_eventos.html.twig', [
             'itens' => $this->agenda->proximosEventos($this->meuAssociadoId($request)),
         ]);
     }
@@ -77,7 +77,7 @@ final class PortalInscricaoController
     public function minhas(ServerRequestInterface $request, array $vars = []): string
     {
         return $this->twig->render(
-            'inscricoes/portal_minhas.html.twig',
+            '@Inscricoes/portal_minhas.html.twig',
             $this->agenda->inscricoes($this->meuAssociadoId($request)),
         );
     }
@@ -113,7 +113,7 @@ final class PortalInscricaoController
             throw new NaoEncontrado('Este evento não existe ou não está mais disponível.');
         }
 
-        return $this->twig->render('inscricoes/portal_evento.html.twig', [
+        return $this->twig->render('@Inscricoes/portal_evento.html.twig', [
             'item' => $this->agenda->item($evento, $associadoId),
             'erro' => $erro,
         ]);
@@ -123,7 +123,7 @@ final class PortalInscricaoController
     {
         $evento = $this->eventos->porId($inscricao->eventoId());
 
-        return $this->twig->render('inscricoes/portal_inscricao.html.twig', [
+        return $this->twig->render('@Inscricoes/portal_inscricao.html.twig', [
             'inscricao' => $inscricao,
             'evento' => $evento,
             'pode_cancelar' => $inscricao->situacao()->estaAtiva()

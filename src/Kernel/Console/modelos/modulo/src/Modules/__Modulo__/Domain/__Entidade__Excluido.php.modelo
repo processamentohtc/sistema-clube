@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\__Modulo__\Domain;
+
+use Clube\Kernel\Events\DomainEvent;
+
+/**
+ * Fato: um__a__ __rotulo__ foi excluíd__o__. Entra na auditoria sozinho.
+ */
+final readonly class __Entidade__Excluido implements DomainEvent
+{
+    public function __construct(
+        public int $__variavel__Id,
+        public string $nome,
+    ) {
+    }
+
+    public function descricaoAuditoria(): string
+    {
+        return sprintf('__Rotulo__ "%s" foi excluíd__o__.', $this->nome);
+    }
+}

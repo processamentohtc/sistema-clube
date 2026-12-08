@@ -1,0 +1,19 @@
+# Módulo __Rotulos__
+
+> Escreva aqui, em uma ou duas frases, para que serve e quem usa.
+
+## Telas e permissões
+| Tela | Permissão |
+|---|---|
+| `__endereco__` (lista, busca e páginas) | `__chave__.ver` |
+| `__endereco__/nov__o__`, `__endereco__/{id}` (cadastrar e alterar) | `__chave__.editar` |
+| excluir | `__chave__.excluir` |
+
+Ao nascer, só o administrador tem essas permissões.
+
+## Regras
+- Nome obrigatório, sem repetir. A comparação ignora acentos e maiúsculas.
+- Excluir preserva o registro, para o histórico e a auditoria, e libera o nome.
+
+## O que os outros módulos podem usar
+`__Entidade__Repository` e os eventos `__Entidade__Cadastrado`, `__Entidade__Alterado` e `__Entidade__Excluido`.

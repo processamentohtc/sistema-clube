@@ -38,6 +38,16 @@ final class CodigoFonte
         return $arquivos;
     }
 
+    /**
+     * Todas as telas: as comuns e as de cada módulo.
+     *
+     * @return list<string>
+     */
+    public static function telas(): array
+    {
+        return [...self::arquivos('resources/views', '.twig'), ...self::arquivos('src/Modules', '.twig')];
+    }
+
     public static function ler(string $arquivo): string
     {
         return (string) file_get_contents(self::raiz() . '/' . $arquivo);

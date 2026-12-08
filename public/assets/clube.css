@@ -494,7 +494,7 @@ body:has(input:focus, select:focus, textarea:focus) .barra-inferior { display: n
 @media (min-width: 768px) {
     .lista th { text-align: left; padding: 0.6rem; border-bottom: 2px solid var(--clube-linha); }
     .lista td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--clube-linha); }
-    .lista td.principal a { display: inline-flex; align-items: center; min-height: var(--clube-alvo-minimo); }
+    .lista td.principal a { display: inline-flex; align-items: center; min-width: var(--clube-alvo-minimo); min-height: var(--clube-alvo-minimo); }
 }
 
 /* Título da tela com a ação ao lado; quebra no celular. */
@@ -571,3 +571,9 @@ summary { min-height: var(--clube-alvo-minimo); padding-block: 0.6rem; color: va
 @media (display-mode: standalone) {
     .so-no-navegador { display: none; }
 }
+
+/* ---------------------------------------------------------------- Busca e páginas */
+.busca { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.busca > input { flex: 1; min-width: 0; }
+.paginas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+.paginas > span { flex: 1; text-align: center; }

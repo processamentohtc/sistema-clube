@@ -9,14 +9,20 @@ use Doctrine\DBAL\Connection as DbalConnection;
 use Psr\Clock\ClockInterface;
 
 /**
- * Aplica as migrations em ordem de nome, uma vez cada, dentro de transação.
- * Registra as aplicadas na tabela `migrations`.
+ * Aplica as migrations de todas as pastas em ordem de nome, uma vez cada, dentro de
+ * transação. Registra as aplicadas na tabela `migrations`.
+ *
+ * As dos módulos começam pela data e hora (2026_12_08_170000_setores.php): a ordem é a de
+ * criação, e dois módulos feitos ao mesmo tempo não disputam o mesmo número.
  */
 final class Migrator
 {
+    /**
+     * @param list<string> $pastas
+     */
     public function __construct(
         private readonly Connection $connection,
-        private readonly string $directory,
+        private readonly array $pastas,
         private readonly ClockInterface $relogio = new Relogio(),
     ) {
     }
@@ -41,8 +47,7 @@ final class Migrator
         }
 
         $executadas = [];
-        foreach (glob($this->directory . '/*.php') ?: [] as $arquivo) {
-            $nome = basename($arquivo);
+        foreach ($this->arquivos() as $nome => $arquivo) {
             if (in_array($nome, $jaAplicadas, true)) {
                 continue;
             }
@@ -67,6 +72,26 @@ final class Migrator
         }
 
         return $executadas;
+    }
+
+    /**
+     * @return array<string,string> nome => caminho, em ordem de nome
+     */
+    private function arquivos(): array
+    {
+        $arquivos = [];
+        foreach ($this->pastas as $pasta) {
+            foreach (glob($pasta . '/*.php') ?: [] as $arquivo) {
+                $nome = basename($arquivo);
+                if (isset($arquivos[$nome])) {
+                    throw new \RuntimeException("Duas migrations com o mesmo nome: {$arquivos[$nome]} e {$arquivo}.");
+                }
+                $arquivos[$nome] = $arquivo;
+            }
+        }
+        ksort($arquivos, SORT_STRING);
+
+        return $arquivos;
     }
 
     private function garantirControle(DbalConnection $db): void

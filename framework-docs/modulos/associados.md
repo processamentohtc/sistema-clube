@@ -35,12 +35,8 @@ A edição (`EditarAssociado`) segue o mesmo desenho: valida, permite trocar a *
 
 **Consentimento LGPD**: o cadastro exige aceite da Política de Privacidade (checkbox obrigatório + validação no servidor); guarda-se `consentimento_em`, preservado na edição. Ver [Acessibilidade e LGPD](../acessibilidade-e-lgpd.md).
 
-## Fiação (container)
-As interfaces de repositório são ligadas às implementações em `config/container.php`:
-```php
-AssociadoRepository::class => autowire(SqlAssociadoRepository::class),
-CategoriaRepository::class => autowire(SqlCategoriaRepository::class),
-```
+## Ligações e permissões
+Declaradas em `AssociadosModule`: `ligacoes()` e `permissoes()`. As categorias iniciais (Titular, Familiar, Temporário) vêm de uma migration do módulo.
 
 ## Próximos passos
 Busca/paginação na lista, consentimento LGPD no cadastro, e exposição por API (`/api/v1/associados`) quando o app entrar.

@@ -33,7 +33,7 @@ Pagamento online da **taxa de evento**. Ao ser pago, a inscrição **pendente** 
 - **Estrutura** em `0001_base.php`: tabela `pagamentos` (a coluna única `em_aberto_de` garante uma só cobrança em aberto) e `inscricoes.codigo`.
 
 ## Modularidade
-Pagamentos depende de Inscrições; Inscrições não conhece Pagamentos. As telas de outros módulos consultam a global `pagamentos` do Twig, **nula** quando o módulo está desligado. Nesse caso as inscrições seguem funcionando e a pessoa é orientada a procurar a secretaria (coberto por teste).
+Pagamentos depende de Inscrições; Inscrições não conhece Pagamentos. As telas de outros módulos pedem `servico('pagamentos')`, **nulo** quando o módulo está desligado. Nesse caso as inscrições seguem funcionando e a pessoa é orientada a procurar a secretaria (coberto por teste).
 
 ## Configuração
 | Variável | Valor |

@@ -71,7 +71,7 @@ final class PagamentoGestaoController
             ];
         }
 
-        return $this->twig->render('pagamentos/gestao_lista.html.twig', [
+        return $this->twig->render('@Pagamentos/gestao_lista.html.twig', [
             'evento' => $evento,
             'linhas' => $linhas,
             'recebido' => $recebido > 0 ? (new Dinheiro($recebido))->formatado() : 'R$ 0,00',

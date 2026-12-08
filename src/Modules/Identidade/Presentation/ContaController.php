@@ -65,7 +65,7 @@ final class ContaController
     ): string {
         $usuario = $this->usuario($request);
 
-        return $this->twig->render('identidade/conta.html.twig', [
+        return $this->twig->render('@Identidade/conta.html.twig', [
             'usuario' => $usuario,
             'meio' => $this->confirmacao->meioPara($usuario['id']),
             'sucesso' => $sucesso,

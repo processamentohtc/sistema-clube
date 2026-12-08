@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\__Modulo__\Domain;
+
+use Clube\Kernel\Events\DomainEvent;
+
+/**
+ * Fato: um__a__ __rotulo__ foi alterad__o__. Entra na auditoria sozinho.
+ */
+final readonly class __Entidade__Alterado implements DomainEvent
+{
+    public function __construct(
+        public int $__variavel__Id,
+        public string $nome,
+    ) {
+    }
+
+    public function descricaoAuditoria(): string
+    {
+        return sprintf('__Rotulo__ "%s" foi alterad__o__.', $this->nome);
+    }
+}

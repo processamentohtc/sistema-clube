@@ -65,7 +65,7 @@ final class RegrasDeCodigoTest extends TestCase
     {
         self::assertSame(
             [],
-            CodigoFonte::queContem('#\|\s*raw\b|autoescape#', CodigoFonte::arquivos('resources/views', '.twig')),
+            CodigoFonte::queContem('#\|\s*raw\b|autoescape#', CodigoFonte::telas()),
             'Nada de |raw nem autoescape nas telas (ADR 0006).',
         );
     }
@@ -76,7 +76,7 @@ final class RegrasDeCodigoTest extends TestCase
             [],
             CodigoFonte::queContem(
                 '#<(script|link|img|iframe)\b[^>]*(src|href)\s*=\s*["\'](https?:)?//#i',
-                CodigoFonte::arquivos('resources/views', '.twig'),
+                CodigoFonte::telas(),
             ),
             'CSS, JavaScript, fontes e imagens são servidos pelo próprio sistema (ADR 0010).',
         );
@@ -88,7 +88,7 @@ final class RegrasDeCodigoTest extends TestCase
             ...CodigoFonte::arquivos('src', '.php'),
             ...CodigoFonte::arquivos('config', '.php'),
             ...CodigoFonte::arquivos('public', '.php'),
-            ...CodigoFonte::arquivos('resources', '.twig'),
+            ...CodigoFonte::telas(),
             'README.md',
             'CLAUDE.md',
             'composer.json',

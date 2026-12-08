@@ -40,7 +40,7 @@ final class EventoController
 
     public function index(ServerRequestInterface $request): string
     {
-        return $this->twig->render('eventos/lista.html.twig', [
+        return $this->twig->render('@Eventos/lista.html.twig', [
             'eventos' => $this->eventos->todos(),
         ]);
     }
@@ -75,7 +75,7 @@ final class EventoController
             throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
         }
 
-        return $this->twig->render('eventos/ficha.html.twig', ['e' => $evento]);
+        return $this->twig->render('@Eventos/ficha.html.twig', ['e' => $evento]);
     }
 
     /**
@@ -163,7 +163,7 @@ final class EventoController
      */
     private function formulario(?int $id, array $valores, ?string $erro = null, array $erros = []): string
     {
-        return $this->twig->render('eventos/form.html.twig', [
+        return $this->twig->render('@Eventos/form.html.twig', [
             'modo' => $id === null ? 'novo' : 'editar',
             'acao' => '/gestao/eventos' . ($id === null ? '' : '/' . $id),
             'situacoes' => $this->situacoes(),

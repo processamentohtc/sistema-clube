@@ -36,22 +36,19 @@ final class AuditStore
 
     public function registrarAcesso(AccessOccurred $evento): void
     {
-        [$modulo, $operacao, $descricao] = $this->descreverAcesso(
-            $evento->metodo,
-            $evento->caminho,
-            $evento->status,
-        );
-
         $this->inserir([
             'tipo' => 'acesso',
             'usuario' => $evento->usuario,
             'usuario_id' => $evento->usuarioId,
             'ip' => $evento->ip,
             'user_agent' => $evento->navegador,
-            'modulo' => $modulo,
-            'operacao' => $operacao,
+            'modulo' => $evento->modulo,
+            'operacao' => $evento->operacao,
             'alvo' => null,
-            'descricao' => $descricao,
+            'descricao' => $this->comResultado(
+                $evento->frase ?? sprintf('Acessou %s %s.', $evento->metodo, $evento->caminho),
+                $evento->status,
+            ),
             'detalhes' => ['metodo' => $evento->metodo, 'caminho' => $evento->caminho, 'status' => $evento->status],
         ]);
     }
@@ -159,61 +156,6 @@ final class AuditStore
         ]);
     }
 
-    /**
-     * @return array{0:string, 1:string, 2:string} [modulo, operacao, descricao legível]
-     */
-    private function descreverAcesso(string $metodo, string $caminho, int $status): array
-    {
-        $regras = [
-            ['GET', '#^/$#', 'Site', 'Acesso', 'Abriu a página inicial.'],
-            ['GET', '#^/entrar$#', 'Identidade', 'Login', 'Abriu a tela de login.'],
-            ['POST', '#^/entrar$#', 'Identidade', 'Login', 'Enviou os dados para entrar.'],
-            ['GET', '#^/entrar/continuar$#', 'Identidade', 'Login', 'Abriu a etapa seguinte da entrada.'],
-            ['POST', '#^/entrar/continuar$#', 'Identidade', 'Login', 'Enviou a etapa seguinte da entrada.'],
-            ['GET', '#^/conta$#', 'Identidade', 'Consulta', 'Abriu a própria conta.'],
-            ['POST', '#^/conta/senha$#', 'Identidade', 'Troca de senha', 'Pediu para trocar a própria senha.'],
-            ['GET', '#^/sair$#', 'Identidade', 'Logout', 'Encerrou a sessão.'],
-            ['GET', '#^/associados$#', 'Associados', 'Consulta', 'Consultou a lista de associados.'],
-            ['GET', '#^/associados/novo$#', 'Associados', 'Cadastro', 'Abriu o formulário de novo associado.'],
-            ['POST', '#^/associados$#', 'Associados', 'Cadastro', 'Enviou o cadastro de um associado.'],
-            ['GET', '#^/associados/\d+/editar$#', 'Associados', 'Edição', 'Abriu a edição de um associado.'],
-            ['GET', '#^/associados/\d+$#', 'Associados', 'Consulta de dados pessoais', 'Consultou a ficha de um associado.'],
-            ['POST', '#^/associados/\d+/excluir$#', 'Associados', 'Exclusão', 'Excluiu um associado.'],
-            ['POST', '#^/associados/\d+$#', 'Associados', 'Edição', 'Enviou a alteração de um associado.'],
-            ['GET', '#^/portal$#', 'Portal', 'Acesso', 'Abriu o início do portal.'],
-            ['GET', '#^/portal/meus-dados$#', 'Portal', 'Consulta de dados pessoais', 'Consultou o próprio cadastro.'],
-            ['GET', '#^/portal/meus-dados\.json$#', 'Portal', 'Exportação de dados pessoais', 'Baixou uma cópia dos próprios dados.'],
-            ['GET', '#^/portal/eventos$#', 'Inscricoes', 'Acesso', 'Abriu os próximos eventos no portal.'],
-            ['GET', '#^/portal/eventos/\d+$#', 'Inscricoes', 'Acesso', 'Abriu um evento no portal.'],
-            ['POST', '#^/portal/eventos/\d+/inscrever$#', 'Inscricoes', 'Inscrição', 'Pediu para se inscrever em um evento.'],
-            ['GET', '#^/portal/inscricoes$#', 'Inscricoes', 'Consulta de dados pessoais', 'Consultou as próprias inscrições.'],
-            ['GET', '#^/portal/inscricoes/\d+$#', 'Inscricoes', 'Consulta de dados pessoais', 'Consultou uma inscrição própria.'],
-            ['POST', '#^/portal/inscricoes/\d+/cancelar$#', 'Inscricoes', 'Cancelamento', 'Pediu para cancelar uma inscrição própria.'],
-            ['POST', '#^/portal/inscricoes/\d+/pagar$#', 'Pagamentos', 'Pagamento', 'Pediu para pagar a taxa de uma inscrição.'],
-            ['GET', '#^/convite/[^/]+$#', 'Inscricoes', 'Acesso', 'Abriu a página de inscrição de convidado.'],
-            ['POST', '#^/convite/[^/]+$#', 'Inscricoes', 'Inscrição', 'Enviou uma inscrição de convidado.'],
-            ['GET', '#^/inscricao/[^/]+$#', 'Inscricoes', 'Consulta de dados pessoais', 'Consultou o comprovante de uma inscrição de convidado.'],
-            ['POST', '#^/inscricao/[^/]+/pagar$#', 'Pagamentos', 'Pagamento', 'Pediu para pagar a taxa de uma inscrição de convidado.'],
-            ['POST', '#^/pagamentos/aviso$#', 'Pagamentos', 'Aviso do provedor', 'Enviou um aviso de pagamento ao sistema.'],
-            ['GET', '#^/gestao/eventos/\d+/pagamentos$#', 'Pagamentos', 'Consulta', 'Consultou os pagamentos de um evento.'],
-            ['GET', '#^/auditoria$#', 'Auditoria', 'Consulta', 'Consultou a trilha de auditoria.'],
-        ];
-
-        foreach ($regras as [$m, $padrao, $modulo, $operacao, $descricao]) {
-            if ($metodo === $m && preg_match($padrao, $caminho) === 1) {
-                return [$modulo, $operacao, $this->comResultado($descricao, $status)];
-            }
-        }
-
-        return [
-            $this->moduloDoPath($caminho),
-            'Acesso',
-            $status >= 400
-                ? $this->comResultado(sprintf('Acessou %s %s.', $metodo, $caminho), $status)
-                : sprintf('Acessou %s %s (status %d).', $metodo, $caminho, $status),
-        ];
-    }
-
     private function comResultado(string $descricao, int $status): string
     {
         if ($status < 400) {
@@ -228,13 +170,6 @@ final class AuditStore
         };
 
         return sprintf('Tentou: %s (%s, status %d)', lcfirst($descricao), $motivo, $status);
-    }
-
-    private function moduloDoPath(string $caminho): string
-    {
-        $segmento = strtok(ltrim($caminho, '/'), '/');
-
-        return $segmento === false ? 'Site' : ucfirst($segmento);
     }
 
     private function moduloDoNamespace(string $classe): string

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\DesignSystem\Presentation;
 
+use Clube\Shared\Pagina;
 use Twig\Environment;
 
 final class DesignSystemController
@@ -14,6 +15,6 @@ final class DesignSystemController
 
     public function index(): string
     {
-        return $this->twig->render('design_system/index.html.twig');
+        return $this->twig->render('@DesignSystem/index.html.twig', ['pagina' => new Pagina([], 2, 50)]);
     }
 }

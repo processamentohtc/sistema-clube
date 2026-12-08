@@ -124,7 +124,7 @@ final class ConviteController
             return $this->indisponivel('Não encontramos esta inscrição.');
         }
 
-        return $this->twig->render('convite/comprovante.html.twig', [
+        return $this->twig->render('@Inscricoes/convite/comprovante.html.twig', [
             'inscricao' => $inscricao,
             'evento' => $this->eventos->porId($inscricao->eventoId()),
         ]);
@@ -160,7 +160,7 @@ final class ConviteController
         ?string $erro = null,
         array $erros = [],
     ): string {
-        return $this->twig->render('convite/formulario.html.twig', [
+        return $this->twig->render('@Inscricoes/convite/formulario.html.twig', [
             'evento' => $evento,
             'token' => $token,
             'aberto' => $evento->inscricoesAbertas(new \DateTimeImmutable('now')),
@@ -172,7 +172,7 @@ final class ConviteController
 
     private function indisponivel(string $motivo): ResponseInterface
     {
-        $html = $this->twig->render('convite/indisponivel.html.twig', ['motivo' => $motivo]);
+        $html = $this->twig->render('@Inscricoes/convite/indisponivel.html.twig', ['motivo' => $motivo]);
         $resposta = $this->psr17->createResponse(404)
             ->withHeader('Content-Type', 'text/html; charset=utf-8');
         $resposta->getBody()->write($html);

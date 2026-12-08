@@ -1,0 +1,21 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "@Inscricoes/componentes.html.twig" as i %}
+
+{% block titulo %}Eventos · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" with {tela: 'Eventos'} %}{% endblock %}
+
+{% block conteudo %}
+    {% for item in itens %}
+        {{ t.cartao_link(
+            item.inscricao ? '/portal/inscricoes/' ~ item.inscricao.id : '/portal/eventos/' ~ item.evento.id,
+            item.evento.titulo,
+            item.evento.inicioEm|quando ~ ' · ' ~ t.valor(item.evento.taxaAssociado),
+            item.inscricao ? 'Você está inscrito' : (not item.aberto ? 'Inscrições encerradas' : i.vagas(item.restantes)|trim),
+            item.inscricao ? 'certo' : (item.aberto ? 'atencao' : 'neutro'),
+        ) }}
+    {% else %}
+        <div class="cartao"><p>Não há eventos abertos no momento. Volte em breve.</p></div>
+    {% endfor %}
+{% endblock %}

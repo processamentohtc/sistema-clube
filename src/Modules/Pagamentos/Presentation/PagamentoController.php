@@ -90,7 +90,7 @@ final class PagamentoController
         } catch (\DomainException $e) {
             $resposta = $this->psr17->createResponse(409)
                 ->withHeader('Content-Type', 'text/html; charset=utf-8');
-            $resposta->getBody()->write($this->twig->render('pagamentos/indisponivel.html.twig', [
+            $resposta->getBody()->write($this->twig->render('@Pagamentos/indisponivel.html.twig', [
                 'motivo' => $e->getMessage(),
                 'voltar' => $voltar,
             ]));

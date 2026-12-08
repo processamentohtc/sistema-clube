@@ -6,15 +6,28 @@ namespace Clube\Kernel\Http;
 
 /**
  * Acumula as rotas declaradas pelos módulos. Cada rota tem um handler
- * ([Controller::class, 'metodo'] ou callable) e opções (ex.: 'public',
- * 'permission') lidas pelos middlewares de autorização.
+ * ([Controller::class, 'metodo'] ou callable) e opções:
  *
- * @phpstan-type Rota array{method:string, path:string, handler:mixed, opts:array<string,mixed>}
+ * - 'public', 'permission', 'area', 'origem_externa': quem pode usar (middleware Authorize);
+ * - 'auditoria' => [operação, frase]: como o acesso aparece na trilha. Toda rota tem a sua:
+ *   ['Consulta', 'Consultou a lista de associados.'].
+ *
+ * @phpstan-type Rota array{method:string, path:string, handler:mixed, opts:array<string,mixed>, modulo:?string}
  */
 final class RouteCollector
 {
     /** @var list<Rota> */
     private array $routes = [];
+
+    private ?string $modulo = null;
+
+    /**
+     * De quem são as próximas rotas. Só o ModuleManager chama.
+     */
+    public function doModulo(?string $nome): void
+    {
+        $this->modulo = $nome;
+    }
 
     /**
      * @param array{0:class-string,1:string}|callable $handler
@@ -27,6 +40,7 @@ final class RouteCollector
             'path' => $path,
             'handler' => $handler,
             'opts' => $opts,
+            'modulo' => $this->modulo,
         ];
     }
 

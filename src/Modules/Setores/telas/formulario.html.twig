@@ -1,0 +1,33 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% set titulo_da_tela = id ? 'Editar setor' : 'Novo setor' %}
+
+{% block titulo %}{{ titulo_da_tela }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ titulo_da_tela }}</h1>
+        {{ t.aviso('erro', erro) }}
+
+        <form method="post" action="/gestao/setores{{ id ? '/' ~ id }}">
+            {{ f.campo('nome', 'Nome *', valores, erros, {required: true, maxlength: 120, autocomplete: 'off'}) }}
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">Salvar</button>
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/setores">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    {% if id %}
+        <form method="post" action="/gestao/setores/{{ id }}/excluir" class="mb-3"
+              data-confirmar="Excluir {{ valores.nome|default('este setor') }}? O histórico é preservado." data-confirmar-acao="Excluir">
+            <button type="submit" class="btn btn-outline-danger acao-principal">Excluir setor</button>
+        </form>
+    {% endif %}
+
+    {{ t.voltar('/gestao/setores', 'Voltar à lista') }}
+{% endblock %}

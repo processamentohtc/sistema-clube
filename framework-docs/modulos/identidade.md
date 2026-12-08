@@ -24,9 +24,12 @@ A resposta é a mesma para conta inexistente e prova errada, no texto e no tempo
 ## Credenciais
 Tabela `credenciais`: uma pessoa, vários meios, cada um revogável. Guarda hash ou chave pública, nunca o segredo. A conta de integração não tem credencial de pessoa: só entra por token de API.
 
+## A primeira conta
+`php bin/console conta:administrador` pergunta nome, e-mail e senha. É o caminho em uma instalação de verdade, onde os dados de demonstração são recusados. Em desenvolvimento, as contas prontas estão em `Infrastructure/ContasDeDemonstracao.php`.
+
 ## Acrescentar um meio
 1. Crie uma classe que implementa `MeioDeAutenticacao` (modelo: `MeioSenha`; em duas etapas: `tests/.../MeioCracha`).
-2. Crie a tela dela, só com os campos, em `resources/views/identidade/meios/`.
+2. Crie a tela dela, só com os campos, em `telas/meios/` do módulo.
 3. Inclua a classe em `meios`, em `config/autenticacao.php`.
 4. Estenda `ContratoDoMeioTestCase`: os testes obrigatórios já estão lá.
 

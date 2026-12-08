@@ -61,6 +61,25 @@ final class Entrada
     }
 
     /**
+     * Os dois campos que toda lista recebe no endereço. Valor estranho não é erro: volta ao
+     * começo da lista, sem filtro.
+     *
+     * @return array{string, int} termo procurado e número da página
+     */
+    public static function daLista(ServerRequestInterface $request): array
+    {
+        $entrada = self::doEndereco($request);
+        try {
+            return $entrada->ler(static fn (Leitor $l): array => [
+                $l->textoOpcional('busca', 'Busca', 100) ?? '',
+                $l->inteiroOpcional('pagina', 'Página', 1, 100_000) ?? 1,
+            ]);
+        } catch (EntradaInvalida) {
+            return ['', 1];
+        }
+    }
+
+    /**
      * @template T
      * @param \Closure(Leitor): T $leitura
      * @return T

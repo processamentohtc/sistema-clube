@@ -6,32 +6,31 @@ namespace Clube\Modules\Pagamentos;
 
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
-use Clube\Kernel\Module\ModuleInterface;
+use Clube\Kernel\Module\Modulo;
+use Clube\Kernel\Rbac\Papel;
+use Clube\Kernel\Rbac\Permissao;
+use Clube\Kernel\Support\ServicosDeTela;
 use Clube\Modules\Inscricoes\Domain\InscricaoCancelada;
 use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
 use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
+use Clube\Modules\Pagamentos\Infrastructure\GatewayFactory;
 use Clube\Modules\Pagamentos\Infrastructure\GatewaySimulado;
+use Clube\Modules\Pagamentos\Infrastructure\SqlPagamentoRepository;
 use Clube\Modules\Pagamentos\Presentation\ConsultaPagamentos;
 use Clube\Modules\Pagamentos\Presentation\PagamentoController;
 use Clube\Modules\Pagamentos\Presentation\PagamentoGestaoController;
 use Clube\Modules\Pagamentos\Presentation\PagamentoSimuladoController;
 use Psr\Container\ContainerInterface;
-use Twig\Environment;
 
 /**
  * Módulo Pagamentos (Fase 2): pagamento online da taxa de evento.
  *
  * Depende de Inscrições; Inscrições não conhece este módulo. As telas só mostram
- * o botão "Pagar" porque este módulo preenche a global `pagamentos` do Twig —
+ * o botão "Pagar" porque este módulo oferece o serviço de tela 'pagamentos':
  * desligado, tudo o mais segue funcionando e a inscrição permanece pendente.
  */
-final class PagamentosModule implements ModuleInterface
+final class PagamentosModule extends Modulo
 {
-    public function name(): string
-    {
-        return 'Pagamentos';
-    }
-
     public function register(
         RouteCollector $routes,
         EventDispatcher $events,
@@ -39,19 +38,38 @@ final class PagamentosModule implements ModuleInterface
     ): void {
         /** @var GatewayPagamento $gateway */
         $gateway = $container->get(GatewayPagamento::class);
-        /** @var Environment $twig */
-        $twig = $container->get(Environment::class);
-        $twig->addGlobal('pagamentos', $container->get(ConsultaPagamentos::class));
+        $container->get(ServicosDeTela::class)->oferecer(
+            'pagamentos',
+            static fn (): ConsultaPagamentos => $container->get(ConsultaPagamentos::class),
+        );
 
-        $routes->post('/portal/inscricoes/{id:\d+}/pagar', [PagamentoController::class, 'pagarNoPortal'], ['area' => 'portal']);
-        $routes->post('/inscricao/{codigo:ins_[a-f0-9]+}/pagar', [PagamentoController::class, 'pagarComoConvidado'], ['public' => true]);
-        $routes->post('/pagamentos/aviso', [PagamentoController::class, 'receberAviso'], ['public' => true, 'origem_externa' => true]);
-        $routes->get('/gestao/eventos/{id:\d+}/pagamentos', [PagamentoGestaoController::class, 'doEvento'], ['permission' => 'pagamentos.ver']);
+        $routes->post('/portal/inscricoes/{id:\d+}/pagar', [PagamentoController::class, 'pagarNoPortal'], [
+            'area' => 'portal',
+            'auditoria' => ['Pagamento', 'Pediu para pagar a taxa de uma inscrição.'],
+        ]);
+        $routes->post('/inscricao/{codigo:ins_[a-f0-9]+}/pagar', [PagamentoController::class, 'pagarComoConvidado'], [
+            'public' => true,
+            'auditoria' => ['Pagamento', 'Pediu para pagar a taxa de uma inscrição de convidado.'],
+        ]);
+        $routes->post('/pagamentos/aviso', [PagamentoController::class, 'receberAviso'], [
+            'public' => true, 'origem_externa' => true,
+            'auditoria' => ['Aviso do provedor', 'Enviou um aviso de pagamento ao sistema.'],
+        ]);
+        $routes->get('/gestao/eventos/{id:\d+}/pagamentos', [PagamentoGestaoController::class, 'doEvento'], [
+            'permission' => 'pagamentos.ver',
+            'auditoria' => ['Consulta', 'Consultou os pagamentos de um evento.'],
+        ]);
 
         // Página do provedor de mentira: só existe em desenvolvimento.
         if ($gateway instanceof GatewaySimulado) {
-            $routes->get('/pagamento-simulado/{referencia:pag_[a-f0-9]+}', [PagamentoSimuladoController::class, 'abrir'], ['public' => true]);
-            $routes->post('/pagamento-simulado/{referencia:pag_[a-f0-9]+}', [PagamentoSimuladoController::class, 'concluir'], ['public' => true]);
+            $routes->get('/pagamento-simulado/{referencia:pag_[a-f0-9]+}', [PagamentoSimuladoController::class, 'abrir'], [
+                'public' => true,
+                'auditoria' => ['Pagamento', 'Abriu a página de pagamento de teste.'],
+            ]);
+            $routes->post('/pagamento-simulado/{referencia:pag_[a-f0-9]+}', [PagamentoSimuladoController::class, 'concluir'], [
+                'public' => true,
+                'auditoria' => ['Pagamento', 'Escolheu o resultado de um pagamento de teste.'],
+            ]);
         }
 
         // Inscrição cancelada não deve continuar com cobrança em aberto.
@@ -61,5 +79,21 @@ final class PagamentosModule implements ModuleInterface
                 $container->get(PagamentoRepository::class)->cancelarEmAberto($evento->inscricaoId);
             },
         );
+    }
+
+    public function ligacoes(): array
+    {
+        return [
+            PagamentoRepository::class => SqlPagamentoRepository::class,
+            // O provedor escolhido em config/pagamentos.php.
+            GatewayPagamento::class => static fn (GatewayFactory $fabrica): GatewayPagamento => $fabrica->criar(),
+        ];
+    }
+
+    public function permissoes(): array
+    {
+        return [
+            new Permissao('pagamentos.ver', 'Ver pagamentos de eventos', [Papel::Secretaria]),
+        ];
     }
 }

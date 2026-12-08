@@ -9,13 +9,13 @@ use Clube\Kernel\Http\RouteCollector;
 use Psr\Container\ContainerInterface;
 
 /**
- * Registra os módulos ativos, entregando a cada um os pontos de extensão
- * do núcleo (rotas e eventos). Mantém a lista dos que subiram.
+ * Liga os módulos de config/modulos.php, entregando a cada um os pontos de extensão do
+ * núcleo. Mantém a lista dos que subiram.
  */
 final class ModuleManager
 {
     /** @var list<string> */
-    private array $booted = [];
+    private array $ligados = [];
 
     public function __construct(
         private readonly ContainerInterface $container,
@@ -24,24 +24,27 @@ final class ModuleManager
     ) {
     }
 
-    public function register(string $moduleClass): void
+    /**
+     * @param class-string $classe
+     */
+    public function register(string $classe): void
     {
-        $module = $this->container->get($moduleClass);
-        if (!$module instanceof ModuleInterface) {
-            throw new \InvalidArgumentException(
-                sprintf('%s não implementa ModuleInterface.', $moduleClass)
-            );
+        $modulo = $this->container->get($classe);
+        if (!$modulo instanceof Modulo) {
+            throw new \InvalidArgumentException(sprintf('%s não estende %s.', $classe, Modulo::class));
         }
 
-        $module->register($this->routes, $this->events, $this->container);
-        $this->booted[] = $module->name();
+        $this->routes->doModulo($modulo->nome());
+        $modulo->register($this->routes, $this->events, $this->container);
+        $this->routes->doModulo(null);
+        $this->ligados[] = $modulo->nome();
     }
 
     /**
      * @return list<string>
      */
-    public function booted(): array
+    public function ligados(): array
     {
-        return $this->booted;
+        return $this->ligados;
     }
 }

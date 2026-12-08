@@ -38,7 +38,7 @@ final class AuditoriaController
             $filtros = ['usuario' => '', 'modulo' => '', 'tipo' => ''];
         }
 
-        return $this->twig->render('auditoria/lista.html.twig', [
+        return $this->twig->render('@Auditoria/lista.html.twig', [
             'registros' => $this->consulta->recentes($filtros),
             'modulos' => $modulos,
             'filtros' => $filtros,

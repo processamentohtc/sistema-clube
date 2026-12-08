@@ -181,7 +181,7 @@ final class AcessoController
 
     private function tela(EtapaDoAcesso $etapa, ?string $erro, ?string $para): string
     {
-        return $this->twig->render('identidade/entrar.html.twig', [
+        return $this->twig->render('@Identidade/entrar.html.twig', [
             'etapa' => $etapa,
             'acao' => $etapa->emAndamento ? '/entrar/continuar' : '/entrar',
             'erro' => $erro,

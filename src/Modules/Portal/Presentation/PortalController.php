@@ -36,7 +36,7 @@ final class PortalController
             return $associado;
         }
 
-        return $this->twig->render('portal/inicio.html.twig', [
+        return $this->twig->render('@Portal/inicio.html.twig', [
             'primeiro_nome' => explode(' ', $associado->nome())[0],
             'destaques' => $this->destaques->para((int) $associado->id()),
         ]);
@@ -53,7 +53,7 @@ final class PortalController
             ? $this->categorias->porId($associado->categoriaId())
             : null;
 
-        return $this->twig->render('portal/meus_dados.html.twig', [
+        return $this->twig->render('@Portal/meus_dados.html.twig', [
             'a' => $associado,
             'categoria' => $categoria?->nome,
         ]);

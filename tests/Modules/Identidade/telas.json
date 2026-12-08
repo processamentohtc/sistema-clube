@@ -1,0 +1,5 @@
+[
+    {"nome": "entrar", "endereco": "/entrar", "quem": "visitante"},
+    {"nome": "conta-associado", "endereco": "/conta", "quem": "associado"},
+    {"nome": "conta-equipe", "endereco": "/conta", "quem": "equipe"}
+]

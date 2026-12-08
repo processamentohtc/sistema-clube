@@ -1,47 +1,29 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { medir, medirLetraDobrada, medirPadrao } from './medidas.js';
 import { ADMIN, ASSOCIADO } from './playwright.config.js';
 
-const VISITANTE = { cookies: [], origins: [] };
+const CONTAS = { visitante: { cookies: [], origins: [] }, associado: ASSOCIADO, equipe: ADMIN };
 
 /**
- * Tela nova entra aqui.
- * Telas que dependem de um passo anterior (inscrição, pagamento) são conferidas em fluxos.spec.js.
+ * Cada módulo lista as próprias telas em tests/Modules/<Módulo>/telas.json: nome, endereço e
+ * quem abre (visitante, associado ou equipe). Tela nova entra lá.
+ * As que dependem de um passo anterior (inscrição, pagamento) são conferidas em fluxos.spec.js.
  * "longa": ainda sem páginas, não cabe em uma foto; fotografa só o começo.
  */
+const MODULOS = new URL('../Modules/', import.meta.url);
 const TELAS = [
-    { nome: 'design-system', endereco: '/design-system', quem: VISITANTE },
-    { nome: 'inicio', endereco: '/', quem: VISITANTE },
-    { nome: 'entrar', endereco: '/entrar', quem: VISITANTE },
-    { nome: 'sessao-encerrada', endereco: '/portal/eventos', quem: VISITANTE, status: 401 },
-    { nome: 'nao-encontrada', endereco: '/pagina-que-nao-existe', quem: VISITANTE, status: 404 },
-    { nome: 'privacidade', endereco: '/privacidade', quem: VISITANTE },
-    { nome: 'eventos-publicos', endereco: '/eventos', quem: VISITANTE },
-    { nome: 'evento-publico', endereco: '/eventos/1', quem: VISITANTE },
-
-    { nome: 'conta-associado', endereco: '/conta', quem: ASSOCIADO },
-    { nome: 'portal', endereco: '/portal', quem: ASSOCIADO },
-    { nome: 'portal-eventos', endereco: '/portal/eventos', quem: ASSOCIADO },
-    { nome: 'portal-evento', endereco: '/portal/eventos/1', quem: ASSOCIADO },
-    { nome: 'meus-dados', endereco: '/portal/meus-dados', quem: ASSOCIADO },
-    { nome: 'portal-inscricoes', endereco: '/portal/inscricoes', quem: ASSOCIADO },
-
-    { nome: 'conta-equipe', endereco: '/conta', quem: ADMIN },
-    { nome: 'associados', endereco: '/associados', quem: ADMIN },
-    { nome: 'associado', endereco: '/associados/1', quem: ADMIN },
-    { nome: 'associado-novo', endereco: '/associados/novo', quem: ADMIN },
-    { nome: 'associado-editar', endereco: '/associados/1/editar', quem: ADMIN },
-    { nome: 'gestao-eventos', endereco: '/gestao/eventos', quem: ADMIN },
-    { nome: 'gestao-evento', endereco: '/gestao/eventos/1', quem: ADMIN },
-    { nome: 'gestao-evento-novo', endereco: '/gestao/eventos/novo', quem: ADMIN },
-    { nome: 'gestao-inscritos', endereco: '/gestao/eventos/1/inscricoes', quem: ADMIN },
-    { nome: 'gestao-pagamentos', endereco: '/gestao/eventos/1/pagamentos', quem: ADMIN },
-    { nome: 'auditoria', endereco: '/auditoria', quem: ADMIN, longa: true },
+    { nome: 'sessao-encerrada', endereco: '/portal/eventos', quem: 'visitante', status: 401 },
+    { nome: 'nao-encontrada', endereco: '/pagina-que-nao-existe', quem: 'visitante', status: 404 },
+    ...readdirSync(MODULOS)
+        .map((modulo) => new URL(`${modulo}/telas.json`, MODULOS))
+        .filter((arquivo) => existsSync(arquivo))
+        .flatMap((arquivo) => JSON.parse(readFileSync(arquivo, 'utf8'))),
 ];
 
 for (const tela of TELAS) {
     test.describe(tela.nome, () => {
-        test.use({ storageState: tela.quem });
+        test.use({ storageState: CONTAS[tela.quem] });
 
         test('abre sem erro', async ({ page }, info) => {
             const erros = [];

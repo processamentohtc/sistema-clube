@@ -10,7 +10,8 @@ repositório) a continuar o projeto **no mesmo padrão**, sem depender de memór
 >
 > **Onde paramos e o que fazer agora:** `framework-docs/planejamento.md` (tabela de fases).
 > **Telas:** celular primeiro, com iPhone como referência (ADR `0014`, aprovado). **Antes de mexer em qualquer tela, leia `framework-docs/design-system.md`.**
-> **Virão muitos módulos novos:** prefira resolver na base comum a resolver em um módulo só.
+> **Módulo novo:** siga `framework-docs/criar-um-modulo.md` e comece por `php bin/console modulo:criar`. Virão muitos:
+> prefira resolver na base comum a resolver em um módulo só.
 
 ---
 
@@ -32,7 +33,7 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 6. **Mensalidades/financeiro estão FORA do escopo** — ficam no sistema atual + banco. No futuro, só **integração** de consulta.
 7. **Toda entrada é hostil** (ADR `0006`) — formulário, URL, cabeçalho, JSON, arquivo, provedor e sistema legado.
    Leia **só** com `Kernel\Entrada` (exemplo em `framework-docs/convencoes.md`); escape na saída conforme o destino.
-   Nunca use `|raw` nem monte SQL com texto. Rota de escrita nova exige um exemplo em `EntradasHostisTest`.
+   Nunca use `|raw` nem monte SQL com texto. Rota de escrita nova exige um exemplo em `tests/Modules/<Nome>/exemplos.php`.
 8. **O que vem de fora entra por porta e adaptador** (ADRs `0004`, `0008`, `0009`, `0012`) — provedor, meio de login, confirmação
    facial, legado em Delphi 7/Firebird (**não integrar ainda**). O domínio nunca conhece o formato do outro sistema, e todo adaptador tem um simulado para desenvolver.
 9. **O banco pode mudar** (ADR `0007`) — SQLite, PostgreSQL e MariaDB, todos testados. SQL padrão e migrations
@@ -61,18 +62,19 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 
 ```
 bin/            console (symfony/console) e smoke.php
-config/         app.php (lista de módulos), auditoria.php (banco separado), etc.
-database/       migrations (PHP, independentes de banco)
+config/         modulos.php (módulos ligados), auditoria.php (banco separado), etc.
+database/       migrations da base antiga; as novas ficam na pasta de cada módulo
 public/         front controller; assets/ = tema (clube.css), comportamentos (clube.js) e terceiros (vendor/)
-resources/views twig (layout acessível, telas)
+resources/views twig comum (layout, menus, componentes); as telas ficam na pasta de cada módulo
 src/Kernel/     núcleo: Http, Auth, Audit, Database, Console, Support
 src/Shared/     objetos de valor usados por mais de um módulo (Cpf, Dinheiro)
-src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Hello, DesignSystem (só em desenvolvimento)
+src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Setores, Hello, DesignSystem (só em desenvolvimento)
 tests/          PHPUnit; tests/Arquitetura = regras do projeto na forma de teste; tests/celular = telas em navegadores (só no GitHub)
 framework-docs/ guia, convenções, ADRs, docs por módulo
 ```
 
-Cada módulo é registrado em `config/app.php`. **Módulo desligado não afeta o núcleo** (diretriz 3).
+Cada módulo é uma pasta **completa** (ADR `0018`): rotas, permissões, ligações, tabelas, telas e frases da auditoria. É ligado em
+`config/modulos.php`. **Módulo desligado não afeta os outros** (diretriz 3). Nada de um módulo vai para arquivo comum.
 
 ## 5. Como rodar
 
@@ -82,7 +84,8 @@ composer preparar               # cria .env, migrations dos dois bancos e dados 
 composer serve                  # http://127.0.0.1:8080
 ```
 
-Comandos do console: `db:migrate`, `db:seed`, `api:token <email> "<rótulo>"`, `app:sobre`.
+Comandos do console: `modulo:criar`, `db:migrate` (tabelas e permissões), `db:seed` (demonstração, só em desenvolvimento),
+`conta:administrador` (primeira conta), `api:token <email> "<rótulo>"`, `app:sobre`.
 
 > **Ambiente Windows / PHP 8.5 (observação desta base):** o CLI pode subir sem `openssl`/`curl`.
 > O **Composer** precisa das duas (`curl` é obrigatório no 8.5) e os **testes** precisam de `openssl`.
@@ -135,7 +138,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**298 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**337 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -151,20 +154,19 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Teste em um iPhone de verdade **adiado pelo clube**, que não tem um agora (lista em `planejamento.md`). Teste só no tamanho de iPhone.
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
-- **Não há telas para administrar usuários** (criar conta, papéis, redefinir senha): só o seed cria contas. Prevista na E7.
+- **Não há telas para administrar usuários** (criar conta, papéis, permissões, redefinir senha): só `conta:administrador`. É a E7.1.
 - **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** etapa **E5.3** em diante, de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
+**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E7.1, E5.4, E5.3...). Depois, Fase 3 do produto:
 Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação
 
-- **`src/Kernel/Database/Seeder.php` tem credenciais e um token FIXOS de dev** (ex.: `admin@clube.test`,
-  token `clube_devtoken_...`). São **só para desenvolvimento** — o seed de produção deve ser condicionado
-  por ambiente; esses valores **não podem** ir para produção.
+- **`ContasDeDemonstracao` (módulo Identidade) tem credenciais e um token FIXOS de dev** (ex.: `admin@clube.test`,
+  token `clube_devtoken_...`). `db:seed` se recusa a criá-las fora de `APP_ENV=local/testing`; nunca afrouxe isso.
 - Produção ainda não exercitada; a bateria roda em PostgreSQL e MariaDB no GitHub. Limites em `config/autenticacao.php` e `config/seguranca.php`.
 - Nunca enfraquecer os controles acima para "fazer funcionar": corrija a causa.
 

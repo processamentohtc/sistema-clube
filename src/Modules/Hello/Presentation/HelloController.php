@@ -22,7 +22,7 @@ final class HelloController
      */
     public function index(ServerRequestInterface $request, array $vars): string
     {
-        return $this->twig->render('hello.html.twig', [
+        return $this->twig->render('@Hello/ola.html.twig', [
             'nome' => $vars['nome'] ?? null,
         ]);
     }

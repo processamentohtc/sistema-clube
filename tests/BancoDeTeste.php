@@ -7,6 +7,7 @@ namespace Clube\Tests;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Database\Migrator;
+use Clube\Kernel\Module\Catalogo;
 
 /**
  * Bancos descartáveis para os testes. Sem configuração, usa SQLite em memória. Para
@@ -65,7 +66,7 @@ final class BancoDeTeste
 
     public static function migrar(Connection $conexao): void
     {
-        (new Migrator($conexao, self::raiz() . '/database/migrations'))->run();
+        (new Migrator($conexao, (new Catalogo(new Config([], self::raiz())))->migrations()))->run();
     }
 
     private static function raiz(): string

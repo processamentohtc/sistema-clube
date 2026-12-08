@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\__Modulo__\Application;
+
+use Clube\Kernel\Events\EventDispatcher;
+use Clube\Modules\__Modulo__\Domain\__Entidade__;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Alterado;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Cadastrado;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Repository;
+
+/**
+ * Caso de uso: cadastrar ou alterar um__a__ __rotulo__.
+ */
+final class Salvar__Entidade__
+{
+    public function __construct(
+        private readonly __Entidade__Repository $__variaveis__,
+        private readonly EventDispatcher $events,
+    ) {
+    }
+
+    /**
+     * @param int|null $id nulo para cadastrar
+     * @return int o id
+     */
+    public function executar(?int $id, string $nome): int
+    {
+        if ($id !== null && $this->__variaveis__->porId($id) === null) {
+            throw new \DomainException('Não encontramos est__e__ __rotulo__.');
+        }
+
+        $__variavel__ = new __Entidade__($id, $nome);
+        if ($this->__variaveis__->nomeEmUso($__variavel__->nome(), $id)) {
+            throw new \DomainException('Já existe um__a__ __rotulo__ com este nome.');
+        }
+
+        $salvo = $this->__variaveis__->salvar($__variavel__);
+        $this->events->dispatch($id === null
+            ? new __Entidade__Cadastrado($salvo, $__variavel__->nome())
+            : new __Entidade__Alterado($salvo, $__variavel__->nome()));
+
+        return $salvo;
+    }
+}

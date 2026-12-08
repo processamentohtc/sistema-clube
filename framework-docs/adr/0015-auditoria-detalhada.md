@@ -25,7 +25,7 @@ A especificação (doc 15) sempre pediu o **alvo**, o que mudou (**de → para**
    O encadeamento detecta adulteração; não a impede, e quem controla o servidor poderia refazer a corrente inteira. Para isso, o último hash deve ser guardado também fora dele (E7).
 6. Exportar planilha e PDF, com as fórmulas neutralizadas (ADR 0006). A exportação também é auditada.
 
-7. **A frase de cada acesso é declarada na rota, pelo módulo dono dela.** Hoje estão em uma lista única no núcleo (`AuditStore`), que cresceria a cada módulo novo.
+7. **A frase de cada acesso é declarada na rota, pelo módulo dono dela.** Feito na E8 (ADR 0018).
 
 ## A resolver na implementação
 - **Encadeamento com gravações simultâneas:** dois registros ao mesmo tempo não podem apontar para o mesmo anterior. Testar nos três bancos.

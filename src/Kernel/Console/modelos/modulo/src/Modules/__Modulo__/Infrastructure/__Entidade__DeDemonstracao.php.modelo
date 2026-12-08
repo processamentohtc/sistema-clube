@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\__Modulo__\Infrastructure;
+
+use Clube\Kernel\Module\DadosDeDemonstracao;
+use Clube\Modules\__Modulo__\Domain\__Entidade__;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Repository;
+
+/**
+ * Um registro fictício, para as telas e os testes terem o que mostrar.
+ */
+final class __Entidade__DeDemonstracao implements DadosDeDemonstracao
+{
+    private const string NOME = 'Demonstração';
+
+    public function __construct(private readonly __Entidade__Repository $__variaveis__)
+    {
+    }
+
+    public function ordem(): int
+    {
+        return 50;
+    }
+
+    public function criar(): string
+    {
+        if (!$this->__variaveis__->nomeEmUso(self::NOME)) {
+            $this->__variaveis__->salvar(new __Entidade__(null, self::NOME));
+        }
+
+        return '__Rotulos__: registro de demonstração garantido.';
+    }
+}

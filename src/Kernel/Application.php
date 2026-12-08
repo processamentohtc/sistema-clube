@@ -61,7 +61,7 @@ final class Application
     private function registerModules(Config $config): void
     {
         $manager = $this->container->get(ModuleManager::class);
-        foreach ((array) $config->get('app.modules', []) as $moduleClass) {
+        foreach ((array) $config->get('modulos', []) as $moduleClass) {
             $manager->register((string) $moduleClass);
         }
     }

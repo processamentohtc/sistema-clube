@@ -42,6 +42,10 @@ final class AuditAccess implements MiddlewareInterface
         // Contexto para os eventos de domínio que ocorrerão ao processar a requisição.
         $this->contexto->definir((string) $nome, $usuarioId, $ip, $userAgent);
 
+        /** @var array{opts?:array<string,mixed>, modulo?:?string}|null $rota */
+        $rota = $request->getAttribute('route');
+        [$operacao, $frase] = ($rota['opts'] ?? [])['auditoria'] ?? ['Acesso', null];
+
         $status = 500; // se algo falhar no caminho, a tentativa também fica registrada
         try {
             $response = $handler->handle($request);
@@ -57,6 +61,9 @@ final class AuditAccess implements MiddlewareInterface
                 ip: $ip,
                 navegador: $userAgent,
                 usuarioId: $usuarioId,
+                modulo: $rota['modulo'] ?? null,
+                operacao: $operacao,
+                frase: $frase,
             ));
         }
     }

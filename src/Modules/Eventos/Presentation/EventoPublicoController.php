@@ -28,7 +28,7 @@ final class EventoPublicoController
     {
         $agora = $this->relogio->now();
 
-        return $this->twig->render('eventos/publico_lista.html.twig', [
+        return $this->twig->render('@Eventos/publico_lista.html.twig', [
             'eventos' => array_filter(
                 $this->eventos->publicados(),
                 static fn (Evento $evento): bool => !$evento->jaPassou($agora),
@@ -47,7 +47,7 @@ final class EventoPublicoController
             throw new NaoEncontrado('Este evento não existe ou não está mais disponível.');
         }
 
-        return $this->twig->render('eventos/publico_detalhe.html.twig', [
+        return $this->twig->render('@Eventos/publico_detalhe.html.twig', [
             'e' => $evento,
             'inscricoes_abertas' => $evento->inscricoesAbertas($this->relogio->now()),
         ]);

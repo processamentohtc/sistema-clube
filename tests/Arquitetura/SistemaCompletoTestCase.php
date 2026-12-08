@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Clube\Tests\Arquitetura;
 
 use Clube\Kernel\Auth\SessionAuth;
-use Clube\Kernel\Auth\TokenAuth;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Container\ContainerFactory;
 use Clube\Kernel\Database\Connection;
@@ -52,7 +51,7 @@ abstract class SistemaCompletoTestCase extends TestCase
      */
     protected static function modulos(): array
     {
-        return (require CodigoFonte::raiz() . '/config/app.php')['modules'];
+        return require CodigoFonte::raiz() . '/config/modulos.php';
     }
 
     /**
@@ -63,11 +62,7 @@ abstract class SistemaCompletoTestCase extends TestCase
         $container = ContainerFactory::create(self::configuracao());
         $conexao = $container->get(Connection::class);
         BancoDeTeste::migrar($conexao);
-        (new Seeder(
-            $conexao,
-            $container->get(TokenAuth::class),
-            opcoesDaSenha: ['memory_cost' => 8, 'time_cost' => 1],
-        ))->run();
+        $container->get(Seeder::class)->run();
 
         foreach ($modulos as $modulo) {
             $container->get(ModuleManager::class)->register($modulo);

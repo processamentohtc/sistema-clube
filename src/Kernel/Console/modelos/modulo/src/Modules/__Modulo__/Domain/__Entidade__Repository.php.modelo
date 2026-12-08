@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\__Modulo__\Domain;
+
+use Clube\Shared\Pagina;
+
+/**
+ * O que o sistema precisa guardar e achar sobre __rotulos__. Excluíd__o__s não aparecem.
+ */
+interface __Entidade__Repository
+{
+    /**
+     * @return int o id, novo ou já existente
+     */
+    public function salvar(__Entidade__ $__variavel__): int;
+
+    public function porId(int $id): ?__Entidade__;
+
+    /**
+     * Em ordem alfabética.
+     *
+     * @param string $termo parte do nome; vazio traz tod__o__s
+     * @return Pagina<__Entidade__>
+     */
+    public function procurar(string $termo, int $pagina): Pagina;
+
+    /**
+     * Compara sem diferenciar acentos nem maiúsculas.
+     *
+     * @param int|null $exceto __o__ própri__o__, ao editar
+     */
+    public function nomeEmUso(string $nome, ?int $exceto = null): bool;
+
+    /**
+     * O dado é preservado, para o histórico e a auditoria.
+     */
+    public function excluir(int $id): void;
+}

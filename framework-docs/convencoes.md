@@ -3,33 +3,32 @@
 ## Estrutura de pastas
 ```
 public/        ponto de entrada (index.php) e assets
-config/        configuração (data-driven): app.php, container.php
+config/        configuração; modulos.php diz quais módulos estão ligados
 src/Kernel/    o framework (não é domínio): Http, Container, Config, Events, Auth, Rbac, Audit, Module, Console, Support
 src/Shared/    objetos de valor usados por mais de um módulo (Cpf, Dinheiro); PHP puro
-src/Modules/   bounded contexts (Hello, Associados, ...)
-resources/views/  templates Twig
+src/Modules/   os módulos, cada um completo na própria pasta
+resources/views/  layout, menus e componentes comuns das telas
 storage/       logs, cache, uploads
 tests/         por módulo e do núcleo; tests/Arquitetura guarda as regras do projeto
 framework-docs/  esta documentação
 ```
 
-## Camadas de um módulo (DDD)
-Cada módulo em `src/Modules/<Nome>/` tem:
+## Módulos
+Cada módulo é uma pasta completa em `src/Modules/<Nome>/`:
 ```
-Domain/          entidades, objetos de valor, agregados, eventos de domínio, interfaces de repositório (PHP puro)
-Application/     casos de uso (um por intenção), DTOs, handlers
-Infrastructure/  repositórios concretos (ORM), gateways, mapeamentos
-Presentation/    controllers (web/api), rotas, permissões declaradas
+<Nome>Module.php  rotas, menu, permissões, ligações
+Domain/           entidades, objetos de valor, fatos e interfaces de repositório (PHP puro)
+Application/      casos de uso, um por intenção
+Infrastructure/   repositórios concretos e serviços externos
+Presentation/     controllers e comandos
+migrations/       tabelas
+telas/            "@<Nome>/lista.html.twig"
 ```
 **Regra da dependência:** aponta para dentro. O `Domain` não conhece framework, banco nem HTTP.
 
-## Criar um módulo
-1. Crie `src/Modules/<Nome>/` com as camadas acima.
-2. Crie a classe do módulo implementando `ModuleInterface` (veja `Modules/Hello/HelloModule.php`): declare rotas, ouvintes de evento e (no MVP) permissões.
-3. Adicione a classe em `config/app.php` na lista `modules`.
-4. Pronto — o núcleo carrega. Remover da lista desativa sem afetar nada.
+**Criar um:** `php bin/console modulo:criar` e o [roteiro](criar-um-modulo.md). **Ligar e desligar:** a linha dele em `config/modulos.php`. A pasta instalada mantém tabelas, permissões e contratos; a linha liga rotas, menu e avisos ([ADR 0018](adr/0018-modulos-completos.md)).
 
-**Módulo de referência: `Pagamentos`.** É o mais recente e completo: domínio puro, porta e adaptadores, caso de uso com transação, eventos auditados, funcionamento com o módulo desligado e testes pela porta HTTP. Na dúvida, copie o jeito dele. Para **formulário**, copie `EventoController` e `eventos/form.html.twig`.
+**Modelos:** cadastro simples, `Setores`. Caso completo, com dinheiro e sistema externo, `Pagamentos`. Formulário com muitos campos, `Eventos`.
 
 ## Telas
 Celular primeiro ([ADR 0014](adr/0014-celular-primeiro.md)), com Bootstrap local ([ADR 0010](adr/0010-bootstrap-local.md)). **Modelos:** `associados/lista.html.twig` (lista) e `identidade/conta.html.twig` (formulário).
@@ -58,7 +57,9 @@ Celular primeiro ([ADR 0014](adr/0014-celular-primeiro.md)), com Bootstrap local
 - **Link para tela de outro módulo:** só se ela existir: `{% if tela_existe('/portal/eventos') %}`.
 - **Início do portal:** registre uma fonte em `DestaquesDoPortal`, no `register()`. Modelo: `AgendaDoAssociado`.
 - **Uma decisão por tela.** Lista leva ao detalhe; o detalhe tem endereço próprio e a ação. Depois de gravar, responda com redirecionamento 303.
-- **Tela nova** entra em `tests/celular/telas.spec.js`; fluxo com vários passos, em `fluxos.spec.js`.
+- **Listas** têm busca e páginas: `Entrada::daLista($request)`, `f.busca(...)`, `t.paginas(...)` e, no repositório, `TextoDeBusca` e `Pagina`. Modelo: `Setores`.
+- **Algo de outro módulo na tela:** `{% set pagamentos = servico('pagamentos') %}`, nulo se ele estiver desligado.
+- **Tela nova** entra em `tests/Modules/<Nome>/telas.json`; fluxo com vários passos, em `tests/celular/fluxos.spec.js`.
 
 ### Quando não dá para mostrar a tela
 - Registro inexistente ou de outra pessoa: `throw new NaoEncontrado('Não encontramos esta inscrição na sua conta.')`. A tela 404 sai pronta, ou JSON em `/api/`.
@@ -79,14 +80,16 @@ Ficam em `tests/Arquitetura` e rodam com `composer test`. Se uma falhar, **corri
 | Núcleo não cita módulos; domínio só conhece domínio e `src/Shared`; caso de uso não conhece banco, HTTP nem telas | `CamadasTest` |
 | Um módulo usa do outro **só o `Domain`**, e nunca em círculo | `CamadasTest` |
 | Só `Entrada` lê a requisição | `RegrasDeCodigoTest` |
-| Nenhuma rota de escrita cai, revela avisos ou devolve código ativo diante de conteúdo malicioso | `EntradasHostisTest` (rota nova exige um exemplo válido) |
+| Nenhuma rota de escrita cai, revela avisos ou devolve código ativo diante de conteúdo malicioso | `EntradasHostisTest` (rota nova exige um exemplo em `tests/Modules/<Nome>/exemplos.php`) |
 | SQL que serve a todos os bancos suportados | `RegrasDeCodigoTest` e a bateria inteira nos três bancos |
 | Sem `\|raw`, sem arquivos de terceiros nas telas, sem caminho de uma máquina | `RegrasDeCodigoTest` |
 | Aparência, campos e botões só do [design system](design-system.md); arquivos de terceiros intactos; ícones existem | `TelasTest` |
 | Recusa (4xx, 5xx) sai sempre da página de erro padrão | `RegrasDeCodigoTest` |
 | Menu só mostra o que a pessoa pode abrir e o que está ligado | `MenuTest` |
 | Nada rola para o lado; alvos, letras e olho na senha; campos iguais entre si | `tests/celular`, no GitHub |
-| Rota interna exige permissão cadastrada no `Seeder` | `RotasTest` |
+| Rota interna exige permissão declarada por um módulo | `RotasTest` |
+| Módulo completo na própria pasta; toda rota com frase de auditoria; migration com data e hora | `ModulosTest` |
+| O módulo que o gerador cria funciona sem retoque | `GeradorDeModuloTest` |
 | Toda tela abre sem erro e **nenhum `GET` altera dados** | `RotasTest`, que visita todas as rotas |
 | Desligar qualquer módulo não quebra os outros | `RotasTest` |
 
@@ -95,14 +98,17 @@ Rota nova entra no percurso sozinha. Se tiver um parâmetro com nome inédito, a
 ## Rotas
 Declaradas no `register()` do módulo via `RouteCollector`:
 ```php
-$routes->get('/associados', [AssociadoController::class, 'index'], ['permission' => 'associados.ver']);
-$routes->get('/evento/{slug}', [EventoPublicoController::class, 'show'], ['public' => true]);
+$routes->get('/associados', [AssociadoController::class, 'index'], [
+    'permission' => 'associados.ver',
+    'auditoria' => ['Consulta', 'Consultou a lista de associados.'],
+]);
 ```
 - Sem `public` nem permissão satisfeita ⇒ **negado** (regra "negar por padrão").
 - `['public' => true]` ⇒ página aberta (sem login).
 - `['permission' => '<modulo>.<acao>']` ⇒ exige a permissão no RBAC central.
 - `['area' => 'portal']` ⇒ associado logado, sobre os próprios dados.
 - `['area' => 'conta']` ⇒ qualquer pessoa que entrou (equipe ou portal), sobre a própria conta.
+- `['auditoria' => ['Consulta', 'Consultou a lista de associados.']]` ⇒ obrigatório em toda rota: a operação e a frase que aparecem na trilha.
 - `['origem_externa' => true]` ⇒ dispensa a verificação de origem (CSRF). Só para rotas de máquina que conferem a autenticidade por outro meio ([ADR 0005](adr/0005-csrf-por-verificacao-de-origem.md)).
 - Alteração de dados **nunca** em rota `GET`: a proteção contra CSRF só age em métodos de escrita.
 
@@ -137,7 +143,7 @@ Suportados: **SQLite, PostgreSQL e MariaDB** ([ADR 0007](adr/0007-banco-substitu
 
 **Repositório:** `$this->connection->db()` devolve a conexão DBAL. Use `insert()`, `update()`, `fetchAssociative()` e `executeStatement()` com `?`. Modelo: `SqlEventoRepository`.
 
-**Nova tabela ou coluna:** crie `database/migrations/NNNN_assunto.php`. Modelo: `0002_inscricoes_barradas.php`.
+**Nova tabela ou coluna:** crie `migrations/2026_12_08_170000_assunto.php` na pasta do módulo, com a data e a hora de agora. O que o clube precisa desde o primeiro dia vai em `dados()`. Modelo: `Setores`.
 ```php
 return new class () extends Migration {
     public function estrutura(Esquema $esquema): void

@@ -23,7 +23,7 @@ Um módulo, com **duas coisas diferentes**, como no Adianti:
 | Onde aparece | sino com contador | caixa de entrada, enviadas e arquivadas |
 
 1. **O módulo que gera o fato não conhece o de avisos.** Ele dispara um evento de domínio; o módulo de comunicação escuta e decide quem recebe. Desligá-lo não afeta nada (diretriz de módulos).
-2. **O destinatário é uma função, não uma pessoa fixa:** "responsável pelo setor de compras". O sistema descobre quem é na hora do envio. Isso exige o cadastro de **setores e responsáveis**, que ainda não existe.
+2. **O destinatário é uma função, não uma pessoa fixa:** "responsável pelo setor de compras". O sistema descobre quem é na hora do envio. O cadastro de setores já existe; faltam os **responsáveis**.
 3. **Mensagem pode estar ligada a um registro** (evento, inscrição, pedido). Na tela dele aparecem as mensagens do assunto: é o que serve ao acompanhamento de processos.
 4. **Mensagem enviada não se edita nem se apaga.** Cada pessoa arquiva a sua cópia. Sem isso, não valeria como registro.
 5. **Só quem participa lê.** Administrador não lê conversa alheia pela tela. A auditoria registra que houve envio e leitura, nunca o conteúdo.
@@ -37,7 +37,7 @@ Nada é copiado do Adianti: aproveitamos o conceito, com código próprio.
 Lista → mensagem → voltar, cada uma com endereço próprio. Na área da equipe, o item entra no menu. No portal, a barra inferior já tem os 4 destinos que cabem: as mensagens ficam em "Início", com aviso do que há de novo.
 
 ## Setores
-O clube tem hoje **Secretaria, Portaria, Limpeza, Cozinha, Bar, Manutenção e Quadras**, e precisa poder **criar outros** pela tela. Por isso setor é um cadastro, nunca uma lista fixa no código. Os responsáveis serão definidos depois.
+O clube tem hoje **Secretaria, Portaria, Limpeza, Cozinha, Bar, Manutenção e Quadras**, e precisa poder **criar outros** pela tela. Por isso setor é um cadastro, nunca uma lista fixa no código: o [módulo Setores](../modulos/setores.md), já pronto. Os responsáveis serão definidos depois.
 
 ## A confirmar com o clube
 1. **Responsáveis** por setor: pode haver mais de um, e um substituto?

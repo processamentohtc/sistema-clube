@@ -1,0 +1,4 @@
+[
+    {"nome": "portal", "endereco": "/portal", "quem": "associado"},
+    {"nome": "meus-dados", "endereco": "/portal/meus-dados", "quem": "associado"}
+]

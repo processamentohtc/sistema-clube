@@ -42,7 +42,7 @@ Ao entrar, a pessoa vai para a tela que tinha pedido ou, sem isso, para o primei
 - `admin@clube.test` (interno) em `/portal` recebe **403**.
 - Testes `AuthorizeTest` (5 casos de área) e `HttpKernelTest` (`/portal` sem sessão → 401) cobrem a regra.
 
-> Credenciais de **desenvolvimento** do usuário de portal: ver `src/Kernel/Database/Seeder.php` (criadas pelo `db:seed`, junto de um associado de demonstração). Troque em produção.
+> Credenciais de **desenvolvimento** do usuário de portal: ver `ContasDeDemonstracao`, no módulo Identidade (criadas pelo `db:seed`, que se recusa a rodar em produção).
 
 ## Próximos passos
 Reservas do próprio associado no início, quando o módulo existir; e a situação de mensalidade **via integração** com o sistema financeiro atual (fora do MVP).

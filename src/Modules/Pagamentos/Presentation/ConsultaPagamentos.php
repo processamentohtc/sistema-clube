@@ -10,7 +10,7 @@ use Clube\Modules\Pagamentos\Domain\SituacaoPagamento;
 
 /**
  * O que as telas de OUTROS módulos podem perguntar sobre pagamentos. Chega a
- * elas como a variável global `pagamentos` do Twig — nula com o módulo desligado.
+ * elas por servico('pagamentos'), nulo com o módulo desligado.
  */
 final class ConsultaPagamentos
 {

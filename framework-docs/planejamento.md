@@ -14,7 +14,9 @@
 | **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 e E5.2 concluídas; próxima, E5.3 |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
 | **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
-| **E8** | Módulos completos em si mesmos | **proposta**, para antes da Fase 3 |
+| **E8** | Módulos completos em si mesmos | ✅ concluída em 08/12/2026 |
+
+**Ordem sugerida para fechar a fundação:** E7.1 (usuários e papéis) → E5.4 (auditoria detalhada) → E5.3 (telas da equipe) → E6 → restante da E7. A E7.1 vem primeiro porque todo módulo novo nasce visível só ao administrador, e ainda não há tela para dar permissão a outra pessoa.
 
 Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube. A E7 pode esperar até perto da publicação.
 
@@ -171,29 +173,25 @@ O que o teste automático não alcança. Quinze minutos bastam:
 - **Pronto quando:** o portal mostra a situação vinda do simulado; com ele "fora do ar", mostra a última conhecida e se atualiza sozinho na volta.
 
 ### E7 — Pronto para publicar
-- Administração de usuários e papéis pela tela (hoje só o seed cria contas).
+- **E7.1 Usuários e papéis pela tela:** criar e desativar contas, escolher papéis, conceder permissões, redefinir senha. Hoje só há o comando `conta:administrador`.
 - `APP_URL`, HTTPS obrigatório em produção e área interna limitável por rede.
-- Comando que confere o ambiente e recusa configuração insegura; seed de demonstração proibido em produção.
+- Comando que confere o ambiente e recusa configuração insegura. (Dados de demonstração em produção já são recusados, desde a E8.)
 - Guias de instalação nos dois cenários (servidor no clube e hospedagem externa), com backup e restauração **testada**.
 - **Pronto quando:** uma instalação de ensaio em cada cenário passa pela conferência e é acessada de fora da rede.
 
 ### E8 — Módulos completos em si mesmos
-> **Proposta.** O clube avisou que virão muitos módulos ainda não previstos e pediu uma fundação sólida, padronizada e bem documentada.
+O clube avisou que virão muitos módulos ainda não previstos e pediu para fechar o máximo da fundação no início. Antes, criar um módulo obrigava a mexer em arquivos comuns a todos: permissões, ligações, auditoria, tabelas, telas e exemplos de teste.
 
-Hoje um módulo novo obriga a mexer em arquivos comuns a todos. Com muitos módulos, isso vira atrito e erro:
-
-| O que o módulo precisa | Onde está hoje | Deveria ficar |
-|---|---|---|
-| Permissões | lista única no `Seeder` | declaradas pelo módulo |
-| Contrato → implementação | `config/container.php` | no módulo |
-| Frases da auditoria | lista única no `AuditStore` | na rota (já previsto na E5.4) |
-| Tabelas | `database/migrations`, com numeração única | com o módulo, sem disputar número |
-| Telas | `resources/views` | com o módulo |
-
-- Comando que **cria o esqueleto** de um módulo (`modulo:criar Compras`): camadas, rotas, permissões, lista, formulário e testes, já no design system.
-- **Roteiro único** "do pedido ao módulo pronto", escrito para quem nunca viu o projeto.
-- Cadastro de **setores**, primeiro a ser feito com o gerador: é pequeno, real e necessário para as mensagens (ADR 0017).
-- **Pronto quando:** um módulo novo nasce sem alterar nenhum arquivo fora da própria pasta, a não ser a linha que o liga em `config/app.php`.
+- **Entregue:**
+  - cada módulo completo na própria pasta, com a diferença entre **instalado** e **ligado** ([ADR 0018](adr/0018-modulos-completos.md)); os 11 existentes foram convertidos;
+  - `php bin/console modulo:criar`, que entrega um cadastro funcionando e aprovado em todas as verificações;
+  - [roteiro](criar-um-modulo.md) do pedido à publicação;
+  - busca sem acento e páginas para qualquer lista, e 23 ícones a mais;
+  - [módulo Setores](modulos/setores.md), com os sete do clube, o primeiro feito com o gerador;
+  - `conta:administrador`, para a primeira conta de uma instalação.
+- **Corrigido no caminho:** os dados de demonstração, que têm senhas conhecidas, podiam ser criados em produção; as categorias de associado só existiam neles.
+- **Verificado:** dois módulos fictícios, um deles com acento e várias palavras no nome, foram criados e ligados. O código deles passou sem retoque; a bateria revelou um teste do menu que qualquer módulo novo quebraria, e ele foi corrigido. Um terceiro módulo fictício é criado, usado pela tela e apagado em cada verificação.
+- **Fica para depois:** aplicar busca e páginas a associados e eventos (E5.3).
 
 ## Respostas do clube (08/12/2026)
 
@@ -208,8 +206,8 @@ Hoje um módulo novo obriga a mexer em arquivos comuns a todos. Com muitos módu
 | Quem testa no iPhone? | **Ninguém por enquanto**; testar só no tamanho de iPhone | teste no aparelho adiado (ADR 0014) |
 | Mensagens entre quem? | **E-mails internos, não chat:** sistema → usuários, entre usuários e, pouco, secretaria ↔ associado | ADR 0017, na Fase 3 |
 | Auditoria: antes e depois, por quanto tempo? | **5 anos** (o usual no clube é 1) | ADR 0015 aceito; E5.4 liberada |
-| Setores? | Secretaria, Portaria, Limpeza, Cozinha, Bar, Manutenção e Quadras, **podendo criar outros**. Responsáveis depois | cadastro de setores (ADR 0017, E8) |
-| Módulo de Compras? | **Talvez, mais tarde.** Virão muitos módulos: a fundação precisa ser sólida, padronizada e bem documentada | fase E8 proposta |
+| Setores? | Secretaria, Portaria, Limpeza, Cozinha, Bar, Manutenção e Quadras, **podendo criar outros**. Responsáveis depois | módulo Setores pronto (E8); faltam os responsáveis |
+| Módulo de Compras? | **Talvez, mais tarde.** Virão muitos módulos: a fundação precisa ser sólida, padronizada e bem documentada | fase E8, concluída |
 
 ### Perguntas em aberto
 Nenhuma bloqueia as etapas planejadas. Responder quando o assunto começar:

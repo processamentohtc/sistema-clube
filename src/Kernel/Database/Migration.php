@@ -7,8 +7,8 @@ namespace Clube\Kernel\Database;
 use Doctrine\DBAL\Connection as DbalConnection;
 
 /**
- * Um passo na evolução do banco. Cada arquivo de database/migrations devolve uma
- * classe anônima que estende esta. Depois de publicada, uma migration nunca muda:
+ * Um passo na evolução do banco. Cada arquivo da pasta migrations de um módulo
+ * (ou de database/migrations, a base do sistema) devolve uma classe anônima que estende esta. Depois de publicada, uma migration nunca muda:
  * a correção é outra migration.
  */
 abstract class Migration

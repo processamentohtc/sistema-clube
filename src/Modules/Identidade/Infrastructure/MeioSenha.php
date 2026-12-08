@@ -54,7 +54,7 @@ final class MeioSenha implements MeioDeAutenticacao, ProtetorDeSenha
 
     public function tela(): string
     {
-        return 'identidade/meios/senha.html.twig';
+        return '@Identidade/meios/senha.html.twig';
     }
 
     public function ler(Leitor $leitor, bool $identificado): array

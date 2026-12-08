@@ -1,0 +1,6 @@
+[
+    {"nome": "setores", "endereco": "/gestao/setores", "quem": "equipe"},
+    {"nome": "setores-busca", "endereco": "/gestao/setores?busca=manutencao", "quem": "equipe"},
+    {"nome": "setores-novo", "endereco": "/gestao/setores/novo", "quem": "equipe"},
+    {"nome": "setor", "endereco": "/gestao/setores/1", "quem": "equipe"}
+]

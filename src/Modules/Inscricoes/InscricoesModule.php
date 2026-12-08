@@ -6,11 +6,17 @@ namespace Clube\Modules\Inscricoes;
 
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
-use Clube\Kernel\Module\ModuleInterface;
+use Clube\Kernel\Module\Modulo;
+use Clube\Kernel\Rbac\Papel;
+use Clube\Kernel\Rbac\Permissao;
 use Clube\Kernel\Support\AvisosInternos;
 use Clube\Kernel\Support\DestaquesDoPortal;
 use Clube\Kernel\Support\ItemDeMenu;
 use Clube\Kernel\Support\Navegacao;
+use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
+use Clube\Modules\Inscricoes\Domain\InscricoesBarradas;
+use Clube\Modules\Inscricoes\Infrastructure\SqlInscricaoRepository;
+use Clube\Modules\Inscricoes\Infrastructure\SqlInscricoesBarradas;
 use Clube\Modules\Inscricoes\Presentation\AgendaDoAssociado;
 use Clube\Modules\Inscricoes\Presentation\AvisoDeInscricoesBarradas;
 use Clube\Modules\Inscricoes\Presentation\ConviteController;
@@ -25,13 +31,8 @@ use Psr\Container\ContainerInterface;
  * Depende dos contratos de domínio de Eventos e Associados (via container) —
  * não reimplementa nada. Desligá-lo não afeta o núcleo nem Eventos.
  */
-final class InscricoesModule implements ModuleInterface
+final class InscricoesModule extends Modulo
 {
-    public function name(): string
-    {
-        return 'Inscricoes';
-    }
-
     public function register(
         RouteCollector $routes,
         EventDispatcher $events,
@@ -50,20 +51,68 @@ final class InscricoesModule implements ModuleInterface
         $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Inscrições', '/portal/inscricoes', 'inscricoes', 30));
 
         // Portal do associado (área externa, escopo por dono).
-        $routes->get('/portal/eventos', [PortalInscricaoController::class, 'eventos'], ['area' => 'portal']);
-        $routes->get('/portal/eventos/{id:\d+}', [PortalInscricaoController::class, 'evento'], ['area' => 'portal']);
-        $routes->post('/portal/eventos/{id:\d+}/inscrever', [PortalInscricaoController::class, 'inscrever'], ['area' => 'portal']);
-        $routes->get('/portal/inscricoes', [PortalInscricaoController::class, 'minhas'], ['area' => 'portal']);
-        $routes->get('/portal/inscricoes/{id:\d+}', [PortalInscricaoController::class, 'inscricao'], ['area' => 'portal']);
-        $routes->post('/portal/inscricoes/{id:\d+}/cancelar', [PortalInscricaoController::class, 'cancelarInscricao'], ['area' => 'portal']);
+        $routes->get('/portal/eventos', [PortalInscricaoController::class, 'eventos'], [
+            'area' => 'portal',
+            'auditoria' => ['Acesso', 'Abriu os próximos eventos no portal.'],
+        ]);
+        $routes->get('/portal/eventos/{id:\d+}', [PortalInscricaoController::class, 'evento'], [
+            'area' => 'portal',
+            'auditoria' => ['Acesso', 'Abriu um evento no portal.'],
+        ]);
+        $routes->post('/portal/eventos/{id:\d+}/inscrever', [PortalInscricaoController::class, 'inscrever'], [
+            'area' => 'portal',
+            'auditoria' => ['Inscrição', 'Pediu para se inscrever em um evento.'],
+        ]);
+        $routes->get('/portal/inscricoes', [PortalInscricaoController::class, 'minhas'], [
+            'area' => 'portal',
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou as próprias inscrições.'],
+        ]);
+        $routes->get('/portal/inscricoes/{id:\d+}', [PortalInscricaoController::class, 'inscricao'], [
+            'area' => 'portal',
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou uma inscrição própria.'],
+        ]);
+        $routes->post('/portal/inscricoes/{id:\d+}/cancelar', [PortalInscricaoController::class, 'cancelarInscricao'], [
+            'area' => 'portal',
+            'auditoria' => ['Cancelamento', 'Pediu para cancelar uma inscrição própria.'],
+        ]);
 
         // Gestão interna: inscritos de um evento + gerar link de convite.
-        $routes->get('/gestao/eventos/{id:\d+}/inscricoes', [InscricaoGestaoController::class, 'doEvento'], ['permission' => 'inscricoes.ver']);
-        $routes->post('/gestao/eventos/{id:\d+}/convite', [InscricaoGestaoController::class, 'gerarConvite'], ['permission' => 'eventos.editar']);
+        $routes->get('/gestao/eventos/{id:\d+}/inscricoes', [InscricaoGestaoController::class, 'doEvento'], [
+            'permission' => 'inscricoes.ver',
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou os inscritos de um evento.'],
+        ]);
+        $routes->post('/gestao/eventos/{id:\d+}/convite', [InscricaoGestaoController::class, 'gerarConvite'], [
+            'permission' => 'eventos.editar',
+            'auditoria' => ['Convite', 'Gerou o link de convite de um evento.'],
+        ]);
 
         // Página PÚBLICA por token: inscrição de convidado (sem conta).
-        $routes->get('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'abrir'], ['public' => true]);
-        $routes->post('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'inscrever'], ['public' => true]);
-        $routes->get('/inscricao/{codigo:ins_[a-f0-9]+}', [ConviteController::class, 'comprovante'], ['public' => true]);
+        $routes->get('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'abrir'], [
+            'public' => true,
+            'auditoria' => ['Acesso', 'Abriu a página de inscrição de convidado.'],
+        ]);
+        $routes->post('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'inscrever'], [
+            'public' => true,
+            'auditoria' => ['Inscrição', 'Enviou uma inscrição de convidado.'],
+        ]);
+        $routes->get('/inscricao/{codigo:ins_[a-f0-9]+}', [ConviteController::class, 'comprovante'], [
+            'public' => true,
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou o comprovante de uma inscrição de convidado.'],
+        ]);
+    }
+
+    public function ligacoes(): array
+    {
+        return [
+            InscricaoRepository::class => SqlInscricaoRepository::class,
+            InscricoesBarradas::class => SqlInscricoesBarradas::class,
+        ];
+    }
+
+    public function permissoes(): array
+    {
+        return [
+            new Permissao('inscricoes.ver', 'Ver inscrições em eventos', [Papel::Secretaria]),
+        ];
     }
 }

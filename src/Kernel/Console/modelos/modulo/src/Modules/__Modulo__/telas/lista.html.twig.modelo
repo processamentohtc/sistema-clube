@@ -1,0 +1,32 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}__Rotulos__ · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" with {tela: '__Rotulos__'} %}{% endblock %}
+
+{% block conteudo %}
+    <a href="__endereco__/nov__o__" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Nov__o__ __rotulo__</a>
+
+    <div class="cartao">
+        {{ f.busca('__endereco__', termo, 'Procurar pelo nome') }}
+
+        <table class="lista" role="table">
+            <thead role="rowgroup">
+                <tr role="row"><th role="columnheader" scope="col">Nome</th></tr>
+            </thead>
+            <tbody role="rowgroup">
+                {% for __variavel__ in pagina.itens %}
+                    <tr role="row">
+                        <td role="cell" class="principal"><a href="__endereco__/{{ __variavel__.id }}">{{ __variavel__.nome }}</a></td>
+                    </tr>
+                {% else %}
+                    <tr role="row"><td role="cell" class="suave">{{ termo ? 'Nada encontrado para “' ~ termo ~ '”.' : 'Nenhum__a__ __rotulo__ cadastrad__o__ ainda.' }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {{ t.paginas(pagina, '__endereco__', termo ? {busca: termo} : {}) }}
+    </div>
+{% endblock %}

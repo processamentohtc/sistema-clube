@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\__Modulo__\Application;
+
+use Clube\Kernel\Events\EventDispatcher;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Excluido;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Repository;
+
+/**
+ * Caso de uso: excluir um__a__ __rotulo__, preservando o histórico.
+ */
+final class Excluir__Entidade__
+{
+    public function __construct(
+        private readonly __Entidade__Repository $__variaveis__,
+        private readonly EventDispatcher $events,
+    ) {
+    }
+
+    public function executar(int $id): void
+    {
+        $__variavel__ = $this->__variaveis__->porId($id);
+        if ($__variavel__ === null) {
+            throw new \DomainException('Não encontramos est__e__ __rotulo__.');
+        }
+
+        $this->__variaveis__->excluir($id);
+        $this->events->dispatch(new __Entidade__Excluido($id, $__variavel__->nome()));
+    }
+}

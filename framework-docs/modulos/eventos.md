@@ -9,7 +9,7 @@ Primeiro incremento da **Fase 2** (o "coração" do pedido original: Eventos →
 | **Divulgação pública** (só leitura, sem dado pessoal) | `GET /eventos`, `GET /eventos/{id}` | pública (`public => true`); mostra **só publicados** |
 | **Gestão interna** | `GET/POST /gestao/eventos…` | operacional + permissões `eventos.*` (RBAC) |
 
-As rotas internas ficam sob `/gestao/eventos` para não colidir com a URL pública `/eventos` (que é a divulgação, compartilhável). Desligar o módulo (removê-lo de `config/app.php`) faz as duas áreas sumirem juntas, sem afetar o núcleo.
+As rotas internas ficam sob `/gestao/eventos` para não colidir com a URL pública `/eventos` (que é a divulgação, compartilhável). Desligar o módulo (removê-lo de `config/modulos.php`) faz as duas áreas sumirem juntas, sem afetar o núcleo.
 
 ## Domínio (DDD)
 - **`Evento`** (agregado): título, descrição, local, início, encerramento das inscrições, vagas (`null` = sem limite), **taxa por perfil** (associado/convidado) e situação. Invariantes: título obrigatório; vagas não-negativas. Método `inscricoesAbertas(agora)` já prepara o próximo incremento.

@@ -20,7 +20,7 @@ final class TelasTest extends TestCase
             [],
             CodigoFonte::queContem(
                 '#<script\b(?![^>]*\bsrc=)|<[^>]*\son[a-z]+\s*=|javascript:#i',
-                CodigoFonte::arquivos('resources/views', '.twig'),
+                CodigoFonte::telas(),
             ),
             'Comportamento fica em public/assets/clube.js; para confirmar uma ação, use data-confirmar. '
             . 'Um nome com apóstrofo dentro de um script embutido já fez a exclusão acontecer sem perguntar.',
@@ -31,7 +31,7 @@ final class TelasTest extends TestCase
     {
         self::assertSame(
             [],
-            CodigoFonte::queContem('#\sstyle\s*=|<style\b#i', CodigoFonte::arquivos('resources/views', '.twig')),
+            CodigoFonte::queContem('#\sstyle\s*=|<style\b#i', CodigoFonte::telas()),
             'A aparência vem do design system (framework-docs/design-system.md). Falta uma classe? Crie-a em clube.css.',
         );
     }
@@ -39,7 +39,7 @@ final class TelasTest extends TestCase
     public function testCamposSoNascemNosComponentes(): void
     {
         $telas = array_filter(
-            CodigoFonte::arquivos('resources/views', '.twig'),
+            CodigoFonte::telas(),
             static fn (string $tela): bool => !str_starts_with($tela, 'resources/views/componentes/'),
         );
 
@@ -96,7 +96,7 @@ final class TelasTest extends TestCase
         $usados = [];
         foreach (
             [
-                ...CodigoFonte::arquivos('resources/views', '.twig'),
+                ...CodigoFonte::telas(),
                 ...CodigoFonte::arquivos('src/Modules', 'Module.php'),
                 'public/assets/clube.js',
             ] as $arquivo

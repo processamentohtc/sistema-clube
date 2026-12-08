@@ -77,6 +77,9 @@ final class AuditStoreTest extends TestCase
             ip: '127.0.0.1',
             navegador: self::UA_WINDOWS_CHROME,
             usuarioId: 1,
+            modulo: 'Associados',
+            operacao: 'Exclusão',
+            frase: 'Excluiu um associado.',
         ));
 
         $r = $this->ultimoRegistro();

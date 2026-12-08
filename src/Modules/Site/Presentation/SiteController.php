@@ -31,11 +31,11 @@ final class SiteController
 
         return is_array($usuario)
             ? $this->psr17->createResponse(302)->withHeader('Location', $this->navegacao->inicioDe($usuario))
-            : $this->twig->render('site/inicio.html.twig');
+            : $this->twig->render('@Site/inicio.html.twig');
     }
 
     public function privacidade(ServerRequestInterface $request): string
     {
-        return $this->twig->render('site/privacidade.html.twig');
+        return $this->twig->render('@Site/privacidade.html.twig');
     }
 }

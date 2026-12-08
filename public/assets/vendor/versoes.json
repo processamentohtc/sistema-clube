@@ -29,10 +29,33 @@
             "certo": "check-circle",
             "atencao": "exclamation-triangle",
             "informacao": "info-circle",
-            "mais": "plus-lg"
+            "mais": "plus-lg",
+            "modulo": "grid",
+            "setores": "diagram-3",
+            "buscar": "search",
+            "editar": "pencil",
+            "excluir": "trash",
+            "compras": "cart",
+            "estoque": "box-seam",
+            "reservas": "calendar-check",
+            "mensagens": "envelope",
+            "avisos": "bell",
+            "relatorios": "bar-chart",
+            "configuracoes": "gear",
+            "documentos": "file-earmark-text",
+            "dinheiro": "cash-coin",
+            "equipe": "person-badge",
+            "local": "geo-alt",
+            "horario": "clock",
+            "telefone": "telephone",
+            "enviar": "send",
+            "manutencao": "tools",
+            "cardapio": "cup-hot",
+            "portaria": "door-open",
+            "avancar": "chevron-right"
         },
         "arquivos": {
-            "bootstrap-icons/1.13.2/icones.svg": "sha384-Rg3NJ60ZBpbnaMmvn5DSlzTc1S3nvGt2qXJGvx0/DzCBYycHHsMvu4iUGZ37r0Mo",
+            "bootstrap-icons/1.13.2/icones.svg": "sha384-Cvlt6pnEQOE8GZc5idRN914+nNqQ+M53D3fBF7sTKqfK8rspApQgS5kIUF4yAkEs",
             "bootstrap-icons/1.13.2/LICENSE": "sha384-LfT9QJSWg5rdFgGpoZQZYmAgmK8qoIufiu7WaZdEtHliNaP0yBEkDhBsr0PFCk4S"
         }
     }

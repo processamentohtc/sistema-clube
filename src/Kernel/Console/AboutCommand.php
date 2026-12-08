@@ -33,8 +33,8 @@ final class AboutCommand extends Command
             $this->config->get('app.debug') ? 'sim' : 'não',
         ));
 
-        $booted = $this->modules->booted();
-        $output->writeln('Módulos ativos: ' . ($booted !== [] ? implode(', ', $booted) : '(nenhum)'));
+        $ligados = $this->modules->ligados();
+        $output->writeln('Módulos ligados: ' . ($ligados !== [] ? implode(', ', $ligados) : '(nenhum)'));
 
         return Command::SUCCESS;
     }

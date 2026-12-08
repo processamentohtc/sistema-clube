@@ -74,7 +74,7 @@ final class InscricaoGestaoController
             ];
         }
 
-        return $this->twig->render('inscricoes/gestao_lista.html.twig', [
+        return $this->twig->render('@Inscricoes/gestao_lista.html.twig', [
             'evento' => $evento,
             'linhas' => $linhas,
         ]);

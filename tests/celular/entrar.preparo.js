@@ -2,9 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { ADMIN, ASSOCIADO, CONVITE } from './playwright.config.js';
 
-// As contas de demonstração ficam em um lugar só: o Seeder.
-const seeder = readFileSync(new URL('../../src/Kernel/Database/Seeder.php', import.meta.url), 'utf8');
-const constante = (nome) => seeder.match(new RegExp(`const ${nome} = '([^']+)'`))[1];
+// As contas de demonstração ficam em um lugar só.
+const contas = readFileSync(new URL('../../src/Modules/Identidade/Infrastructure/ContasDeDemonstracao.php', import.meta.url), 'utf8');
+const constante = (nome) => contas.match(new RegExp(`const string ${nome} = '([^']+)'`))[1];
 
 for (const [conta, arquivo] of [['ADMIN', ADMIN], ['PORTAL', ASSOCIADO]]) {
     test(`entrar como ${conta}`, async ({ page }) => {

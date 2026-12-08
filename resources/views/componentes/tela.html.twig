@@ -25,6 +25,17 @@
     </a>
 {% endmacro %}
 
+{# Navegação entre as páginas de uma lista (Shared\Pagina). filtros: o que deve continuar no endereço, como {busca: termo}. #}
+{% macro paginas(pagina, endereco, filtros = {}) %}
+    {% if pagina.ultima > 1 %}
+        <nav class="paginas" aria-label="Páginas">
+            {% if pagina.anterior %}<a class="btn btn-outline-primary" rel="prev" href="{{ endereco }}?{{ filtros|merge({pagina: pagina.anterior})|url_encode }}">Anterior</a>{% endif %}
+            <span>Página {{ pagina.numero }} de {{ pagina.ultima }}</span>
+            {% if pagina.proxima %}<a class="btn btn-outline-primary" rel="next" href="{{ endereco }}?{{ filtros|merge({pagina: pagina.proxima})|url_encode }}">Próxima</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}
+
 {# Valor a pagar: "Gratuito" em vez de "R$ 0,00". #}
 {% macro valor(dinheiro) %}{{ dinheiro.ehZero ? 'Gratuito' : dinheiro.formatado }}{% endmacro %}
 

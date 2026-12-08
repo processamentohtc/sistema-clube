@@ -45,7 +45,7 @@ final class PagamentoSimuladoController
             throw new NaoEncontrado('Não encontramos este pagamento.');
         }
 
-        return $this->twig->render('pagamentos/simulado.html.twig', [
+        return $this->twig->render('@Pagamentos/simulado.html.twig', [
             'pagamento' => $pagamento,
             'voltar' => $this->caminhoRetorno($pagamento),
         ]);

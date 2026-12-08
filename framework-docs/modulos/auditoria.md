@@ -25,6 +25,7 @@ Requisição ─► AuditAccess (middleware)
 - **`AuditSubscriber`** (ligado no boot pelo `Application`) ouve `AccessOccurred` e **qualquer** `DomainEvent` — o núcleo não conhece os módulos de origem.
 - **`AuditContext`** (instância única por requisição) carrega o ator para os eventos de domínio, que acontecem dentro dos casos de uso e não veem o HTTP. Fora de requisição (CLI/seed) fica "Sistema".
 - **`AuditStore`** grava via `AuditConnection` (banco separado), é **append-only** e cria o esquema sob demanda. Se a escrita falhar, espelha no arquivo (`AuditLogger`) sem quebrar a resposta.
+- A **frase de cada acesso** é declarada na rota, pelo módulo dono dela (`'auditoria' => ['Consulta', 'Consultou a lista de setores.']`). Um teste exige a de todas.
 - **`UserAgentParser`** interpreta S.O., navegador e dispositivo; o User-Agent bruto é guardado para perícia.
 
 ## O que cada registro guarda (tabela `registros_auditoria`)

@@ -9,6 +9,8 @@ use Clube\Kernel\Console\ApiTokenCommand;
 use Clube\Kernel\Console\DbMigrateCommand;
 use Clube\Kernel\Console\DbRecriarCommand;
 use Clube\Kernel\Console\DbSeedCommand;
+use Clube\Kernel\Console\ModuloCriarCommand;
+use Clube\Kernel\Module\Catalogo;
 use Symfony\Component\Console\Application as Console;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -22,4 +24,10 @@ $console->add($app->get(DbMigrateCommand::class));
 $console->add($app->get(DbSeedCommand::class));
 $console->add($app->get(DbRecriarCommand::class));
 $console->add($app->get(ApiTokenCommand::class));
+$console->add($app->get(ModuloCriarCommand::class));
+foreach ($app->get(Catalogo::class)->instalados() as $modulo) {
+    foreach ($modulo->comandos() as $comando) {
+        $console->add($app->get($comando));
+    }
+}
 $console->run();

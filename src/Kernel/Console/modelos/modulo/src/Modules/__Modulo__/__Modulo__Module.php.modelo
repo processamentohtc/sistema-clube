@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\__Modulo__;
+
+use Clube\Kernel\Events\EventDispatcher;
+use Clube\Kernel\Http\RouteCollector;
+use Clube\Kernel\Module\Modulo;
+use Clube\Kernel\Rbac\Permissao;
+use Clube\Kernel\Support\ItemDeMenu;
+use Clube\Kernel\Support\Navegacao;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Repository;
+use Clube\Modules\__Modulo__\Infrastructure\__Entidade__DeDemonstracao;
+use Clube\Modules\__Modulo__\Infrastructure\Sql__Entidade__Repository;
+use Clube\Modules\__Modulo__\Presentation\__Entidade__Controller;
+use Psr\Container\ContainerInterface;
+
+/**
+ * __Rotulos__: cadastro interno, só para quem tem as permissões '__chave__.*'.
+ */
+final class __Modulo__Module extends Modulo
+{
+    public function register(
+        RouteCollector $routes,
+        EventDispatcher $events,
+        ContainerInterface $container,
+    ): void {
+        $container->get(Navegacao::class)
+            ->adicionar(Navegacao::EQUIPE, new ItemDeMenu('__Rotulos__', '__endereco__', '__icone__', 50, '__chave__.ver'));
+
+        $routes->get('__endereco__', [__Entidade__Controller::class, 'index'], [
+            'permission' => '__chave__.ver',
+            'auditoria' => ['Consulta', 'Consultou a lista de __rotulos__.'],
+        ]);
+        $routes->get('__endereco__/nov__o__', [__Entidade__Controller::class, 'novo'], [
+            'permission' => '__chave__.editar',
+            'auditoria' => ['Cadastro', 'Abriu o formulário de nov__o__ __rotulo__.'],
+        ]);
+        $routes->post('__endereco__', [__Entidade__Controller::class, 'salvar'], [
+            'permission' => '__chave__.editar',
+            'auditoria' => ['Cadastro', 'Enviou o cadastro de um__a__ __rotulo__.'],
+        ]);
+        $routes->get('__endereco__/{id:\d+}', [__Entidade__Controller::class, 'editar'], [
+            'permission' => '__chave__.editar',
+            'auditoria' => ['Edição', 'Abriu a edição de um__a__ __rotulo__.'],
+        ]);
+        $routes->post('__endereco__/{id:\d+}', [__Entidade__Controller::class, 'salvar'], [
+            'permission' => '__chave__.editar',
+            'auditoria' => ['Edição', 'Enviou a alteração de um__a__ __rotulo__.'],
+        ]);
+        $routes->post('__endereco__/{id:\d+}/excluir', [__Entidade__Controller::class, 'excluir'], [
+            'permission' => '__chave__.excluir',
+            'auditoria' => ['Exclusão', 'Pediu para excluir um__a__ __rotulo__.'],
+        ]);
+    }
+
+    public function ligacoes(): array
+    {
+        return [__Entidade__Repository::class => Sql__Entidade__Repository::class];
+    }
+
+    /**
+     * Privado por padrão: ao nascer, só o administrador usa. Para já conceder a um papel,
+     * acrescente [Papel::Secretaria] no fim da permissão.
+     */
+    public function permissoes(): array
+    {
+        return [
+            new Permissao('__chave__.ver', 'Ver __rotulos__'),
+            new Permissao('__chave__.editar', 'Cadastrar e editar __rotulos__'),
+            new Permissao('__chave__.excluir', 'Excluir __rotulos__'),
+        ];
+    }
+
+    public function demonstracao(): string
+    {
+        return __Entidade__DeDemonstracao::class;
+    }
+}

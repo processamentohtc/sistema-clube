@@ -68,6 +68,8 @@ Nas telas: `{% import "componentes/tela.html.twig" as t %}` e `{% import "compon
 | Mensagem | `t.aviso('erro' \| 'certo' \| 'atencao' \| 'info', texto)` |
 | Perguntar antes de agir | `<form data-confirmar="Excluir {{ nome }}?" data-confirmar-acao="Excluir">` |
 | Lista de registros | `<table class="lista">` com `data-rotulo` em cada `<td>` e `class="principal"` no título. Vira cartões no celular |
+| Procurar em uma lista | `f.busca(endereço, termo, rótulo)` |
+| Ir às outras páginas da lista | `t.paginas(pagina, endereço, {busca: termo})` |
 | Cartão que leva a outra tela | `t.cartao_link(endereço, título, texto, situação, tipo)` |
 | Situação em poucas palavras | `t.situacao('certo' \| 'atencao' \| 'info' \| 'neutro' \| 'erro', texto)`. O texto diz tudo; a cor só reforça |
 | Valor em dinheiro | `t.valor(dinheiro)`, que escreve "Gratuito" em vez de "R$ 0,00" |
@@ -83,7 +85,7 @@ Todo `type="password"` ganha o olho sozinho. Espaços usam as classes do Bootstr
 
 ## Criar ou mudar um componente
 1. Macro em `resources/views/componentes/` ou classe em `clube.css`, só com `var(--clube-...)`. A regra do celular fica solta; a do computador, dentro de `@media (min-width: ...)`.
-2. Exemplo em `resources/views/design_system/index.html.twig`.
+2. Exemplo em `src/Modules/DesignSystem/telas/index.html.twig`.
 3. Linha na tabela acima.
 4. `composer verificar`, push e fotos: `gh run download -n telas`.
 

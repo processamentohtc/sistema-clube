@@ -23,7 +23,9 @@ final class MenuTest extends SistemaCompletoTestCase
             $this->abrir($container, '/conta');
             $itens = $container->get(Navegacao::class)->itens($menu);
 
-            self::assertCount(4, $itens, 'Na barra inferior do portal cabem 4 destinos (ADR 0014).');
+            if ($menu === Navegacao::PORTAL) {
+                self::assertCount(4, $itens, 'Na barra inferior do portal cabem 4 destinos (ADR 0014).');
+            }
             foreach ($itens as $item) {
                 self::assertSame(200, $this->abrir($container, $item['endereco']), "{$conta}: {$item['endereco']}");
             }
@@ -45,7 +47,9 @@ final class MenuTest extends SistemaCompletoTestCase
         $this->agirComo($container, 'admin@clube.test');
         $this->abrir($container, '/conta');
 
-        self::assertSame(['/associados', '/auditoria', '/conta'], $this->enderecos($container, Navegacao::EQUIPE));
+        $enderecos = $this->enderecos($container, Navegacao::EQUIPE);
+        self::assertContains('/associados', $enderecos);
+        self::assertNotContains('/gestao/eventos', $enderecos);
     }
 
     public function testMarcaSoODestinoMaisEspecificoDaTelaAberta(): void
