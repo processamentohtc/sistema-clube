@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!--
+  ESBOÇO para alinhamento visual (ver ../alinhamento-visual.md). Não faz parte do sistema, não usa
+  dados reais e não é modelo de código: as telas de verdade serão feitas com os componentes da fase E5.
+  Cores provisórias, até o clube informar a identidade visual.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esboço das telas no celular</title>
+<style>
+  :root { --azul:#0b5cab; --tinta:#1a1f27; --cinza:#5a5f6a; --linha:#e2e5ea; --fundo:#f4f6f8; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; background:#d9dee5; color:var(--tinta); font:17px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  .mesa { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; }
+  figure { margin:0; width:390px; }
+  figcaption { margin:0 0 10px; font-weight:600; text-align:center; }
+  .fone { height:844px; background:var(--fundo); border-radius:44px; border:10px solid #111; overflow:hidden; display:flex; flex-direction:column; position:relative; }
+  .status { flex:none; height:44px; background:#fff; }
+  .topo { flex:none; background:#fff; border-bottom:1px solid var(--linha); padding:4px 16px 12px; display:flex; align-items:center; gap:12px; min-height:52px; }
+  .topo h1 { font-size:24px; line-height:1.2; margin:0; flex:1; }
+  .topo a { min-height:44px; display:inline-flex; align-items:center; color:var(--azul); text-decoration:none; font-weight:600; }
+  .corpo { flex:1; overflow:auto; padding:16px; }
+  .barra { flex:none; background:#fff; border-top:1px solid var(--linha); display:flex; padding:6px 4px 26px; }
+  .barra a { flex:1; min-height:50px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:13px; color:var(--cinza); text-decoration:none; }
+  .barra .aqui { color:var(--azul); font-weight:700; }
+  svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .cartao { background:#fff; border:1px solid var(--linha); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .cartao h2 { font-size:19px; margin:0 0 4px; }
+  .cartao p { margin:0; }
+  .suave { color:var(--cinza); font-size:16px; }
+  .botao { display:flex; align-items:center; justify-content:center; min-height:50px; width:100%; border-radius:12px; border:0; background:var(--azul); color:#fff; font-family:inherit; font-size:17px; font-weight:600; margin-top:14px; }
+  .botao.leve { background:#fff; color:var(--azul); border:1px solid var(--azul); }
+  .selo { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:4px 12px; font-size:15px; font-weight:600; border:1px solid; }
+  .selo svg { width:16px; height:16px; stroke-width:2.2; }
+  .verde { color:#064e3b; background:#e9f9ef; border-color:#9fd9b4; }
+  .ambar { color:#7a4100; background:#fff6e0; border-color:#e9c983; }
+  .vermelho { color:#7f1d1d; background:#fdecec; border-color:#efb1b1; }
+  .azulado { color:#0a3f75; background:#eaf3fc; border-color:#a9cbeb; }
+  .busca { width:100%; min-height:50px; font:inherit; border:1px solid #b9c0ca; border-radius:12px; padding:0 14px; background:#fff; }
+  .filtros { display:flex; gap:8px; margin:10px 0 18px; }
+  .filtros button { min-height:44px; padding:0 16px; border-radius:999px; border:1px solid #b9c0ca; background:#fff; font-family:inherit; font-size:16px; font-weight:600; color:var(--tinta); }
+  .filtros .ligado { background:var(--tinta); color:#fff; border-color:var(--tinta); }
+  .dia { font-size:16px; font-weight:700; color:var(--cinza); margin:0 0 8px; }
+  .evento { display:block; text-decoration:none; color:inherit; padding:14px 14px 14px 16px; border-left:5px solid transparent; }
+  .evento.sensivel { border-left-color:#b42318; }
+  .evento .linha { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .campo { border-top:1px solid var(--linha); padding:12px 0; }
+  .campo:first-of-type { border-top:0; padding-top:4px; }
+  .campo b { display:block; font-size:16px; margin-bottom:6px; }
+  .de, .para { display:flex; gap:10px; align-items:baseline; border-radius:8px; padding:8px 10px; }
+  .de { background:#fdecec; color:#7f1d1d; margin-bottom:6px; }
+  .para { background:#e9f9ef; color:#064e3b; font-weight:600; }
+  .de span, .para span { font-size:15px; font-weight:400; width:54px; flex:none; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin:0; font-size:16px; }
+  dt { color:var(--cinza); } dd { margin:0; text-align:right; }
+  summary { min-height:44px; display:flex; align-items:center; color:var(--azul); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="mesa">
+
+  <figure>
+    <figcaption>1. Associado: eventos</figcaption>
+    <div class="fone">
+      <div class="status"></div>
+      <div class="topo"><h1>Eventos</h1></div>
+      <div class="corpo">
+        <div class="cartao">
+          <h2>Torneio de Verão</h2>
+          <p class="suave">Quinta, 7 de janeiro, às 9h</p>
+          <p class="suave">Quadras centrais do clube</p>
+          <p style="margin-top:10px"><strong>R$ 50,00</strong> <span class="suave">· 12 vagas livres</span></p>
+          <button class="botao">Quero participar</button>
+        </div>
+        <div class="cartao">
+          <h2>Clínica de Saque</h2>
+          <p class="suave">Sábado, 20 de fevereiro, às 19h</p>
+          <p style="margin-top:10px"><span class="selo ambar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Falta o pagamento</span></p>
+          <button class="botao">Pagar R$ 30,00</button>
+        </div>
+        <div class="cartao">
+          <h2>Jantar de confraternização</h2>
+          <p class="suave">Sexta, 12 de março, às 20h</p>
+          <p style="margin-top:10px"><span class="selo verde"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Inscrição confirmada</span></p>
+        </div>
+      </div>
+      <nav class="barra">
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Início</a>
+        <a href="#" class="aqui"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventos</a>
+        <a href="#"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Inscrições</a>
+        <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Conta</a>
+      </nav>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>2. Equipe: auditoria</figcaption>
+    <div class="fone">
+      <div class="status"></div>
+      <div class="topo"><h1>Auditoria</h1><a href="#">Menu</a></div>
+      <div class="corpo">
+        <input class="busca" placeholder="Buscar pessoa ou registro" aria-label="Buscar pessoa ou registro">
+        <div class="filtros">
+          <button class="ligado">Hoje</button><button>7 dias</button><button>Filtrar</button>
+        </div>
+        <p class="dia">Hoje, 8 de dezembro</p>
+        <div class="cartao" style="padding:0; overflow:hidden">
+          <a class="evento" href="#">
+            <div class="linha"><span class="selo ambar"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Alterou</span><span class="suave">14h10</span></div>
+            <strong>Ana Souza</strong> alterou o cadastro de <strong>Carlos Andrade</strong>.
+          </a>
+        </div>
+        <div class="cartao" style="padding:0; overflow:hidden">
+          <a class="evento sensivel" href="#">
+            <div class="linha"><span class="selo vermelho"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.5"/></svg>Excluiu</span><span class="suave">11h52</span></div>
+            <strong>Ana Souza</strong> excluiu o evento <strong>Aulão de Inverno</strong>.
+            <p class="suave" style="margin-top:4px">Ação sensível</p>
+          </a>
+        </div>
+        <div class="cartao" style="padding:0; overflow:hidden">
+          <a class="evento" href="#">
+            <div class="linha"><span class="selo verde"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Inscreveu</span><span class="suave">10h28</span></div>
+            <strong>Roberto Lima</strong> (convidado) se inscreveu no <strong>Torneio de Verão</strong>.
+          </a>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption>3. Equipe: detalhe, com antes e depois</figcaption>
+    <div class="fone">
+      <div class="status"></div>
+      <div class="topo"><a href="#"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Auditoria</a></div>
+      <div class="corpo">
+        <p style="margin:0 0 4px"><span class="selo ambar"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Alterou</span></p>
+        <p style="font-size:20px; line-height:1.35; margin:10px 0 4px"><strong>Ana Souza</strong> alterou o cadastro de <strong>Carlos Andrade</strong>.</p>
+        <p class="suave" style="margin:0 0 16px">Hoje, 8 de dezembro, às 14h10</p>
+        <div class="cartao">
+          <h2 style="margin-bottom:10px">O que mudou</h2>
+          <div class="campo"><b>Telefone</b><div class="de"><span>Antes</span>(11) 98888-0000</div><div class="para"><span>Depois</span>(11) 97777-1234</div></div>
+          <div class="campo"><b>Categoria</b><div class="de"><span>Antes</span>Temporário</div><div class="para"><span>Depois</span>Titular</div></div>
+        </div>
+        <div class="cartao">
+          <h2 style="margin-bottom:10px">De onde</h2>
+          <dl><dt>Aparelho</dt><dd>iPhone, Safari</dd><dt>Função</dt><dd>Secretaria</dd></dl>
+          <details><summary>Dados técnicos</summary></details>
+        </div>
+        <button class="botao leve">Ver histórico de Carlos Andrade</button>
+      </div>
+    </div>
+  </figure>
+
+</div>
+</body>
+</html>

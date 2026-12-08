@@ -11,11 +11,11 @@
 | **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
 | **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
-| **E5** | Interface em Bootstrap 5 local | ⏳ próxima |
+| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏸️ **aguarda aprovação** do [alinhamento visual](alinhamento-visual.md) |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
 | **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
 
-Depois segue a Fase 3 do produto: quadras, reservas e notificações. A E7 pode esperar até perto da publicação.
+Depois segue a Fase 3 do produto: quadras, reservas e notificações. Candidato a entrar nela: **Mensagens** entre associado e secretaria ([proposta](alinhamento-visual.md#chat-e-e-mail)), a confirmar com o clube. A E7 pode esperar até perto da publicação.
 
 **Regra de toda fase:** testes e PHPStan limpos → documentação → commit e push nos dois repositórios → tabela acima atualizada. Nenhuma fase deixa o sistema quebrado no meio.
 
@@ -120,11 +120,20 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - **Entregue:** contratos `MeioDeAutenticacao` e `ConfirmacaoDeIdentidade`; senha como primeiro adaptador; tabela `credenciais`, com as senhas existentes migradas; entrada em etapas e segundo fator por papel; tela **Minha conta** com troca de senha, que encerra as sessões dos outros aparelhos. Dois meios fictícios, um deles em duas etapas, entraram só pela configuração. Ver [módulo Identidade](modulos/identidade.md).
 - **Ficou para depois:** telas de administração de usuários (criar conta, papéis, redefinir senha), necessárias **antes do uso real**; "esqueci minha senha", que depende de e-mail; um segundo meio real.
 
-### E5 — Interface em Bootstrap 5
-- Arquivos locais com versão e integridade registradas; tema do clube (cores, fonte, contraste AA).
-- Componentes: página, navegação, campo com erro, botão, tabela, aviso, confirmação.
-- Converter as telas por módulo; eliminar `style` e `onsubmit` embutidos; ligar a CSP restrita a `'self'`.
-- **Pronto quando:** o sistema funciona sem internet externa, em celular, com teclado e zoom de 200%.
+### E5 — Interface em Bootstrap 5, celular primeiro
+> **PROPOSTA, aguardando aprovação.** Reorganizada depois das referências visuais do clube: [alinhamento visual](alinhamento-visual.md), [ADR 0014](adr/0014-celular-primeiro.md) e [ADR 0015](adr/0015-auditoria-detalhada.md). Nenhuma etapa começou.
+
+Cada etapa é publicada sozinha e só termina com teste em um iPhone de verdade.
+
+| Etapa | Entrega | Quem percebe |
+|---|---|---|
+| **E5.1** Base | Bootstrap local, tema do clube, estrutura da página, navegação, componentes (cartão/tabela, campo, botão, aviso, confirmação) e testes de celular. Aplicada às telas de entrar e "Minha conta" | todos |
+| **E5.2** Associado e convidado | eventos, inscrição, pagamento, comprovante, meus dados; ícone para a Tela de Início | quem mais usa celular |
+| **E5.3** Equipe | associados, eventos, inscritos e pagamentos | secretaria e diretoria |
+| **E5.4** Auditoria | registro afetado, antes e depois, ações sensíveis, período, histórico do registro, exportação, menos ruído (ADR 0015) e a tela nova | diretoria |
+| **E5.5** Fechamento | fim dos estilos e scripts embutidos, política de conteúdo restrita a `'self'`, revisão com leitor de tela (VoiceOver), teclado e letra ampliada | todos |
+
+- **Pronto quando:** o sistema funciona sem internet externa; nenhuma tela rola para o lado em 320 px; o associado se inscreve e paga em um iPhone usando uma mão; teclado e zoom de 200% funcionam.
 
 ### E6 — Base de integração
 - Porta no domínio para a **situação das mensalidades**, tabela de vínculo entre identificadores, filas com repetição segura, adaptador **simulado** e roteiro para ligar o Firebird.
