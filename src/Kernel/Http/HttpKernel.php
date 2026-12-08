@@ -20,8 +20,9 @@ use Psr\Http\Message\ServerRequestInterface;
  * Orquestra o ciclo de uma requisição HTTP.
  *
  * Ordem do pipeline: tratamento de erros -> roteamento -> autenticação ->
- * autorização (negar por padrão) -> auditoria de acesso -> verificação de origem
- * (CSRF; depois da auditoria, para a tentativa barrada ficar na trilha) -> despacho.
+ * auditoria de acesso -> autorização (negar por padrão) -> verificação de origem
+ * (CSRF) -> despacho. A auditoria vem ANTES de tudo que pode barrar, para a
+ * tentativa negada também ficar na trilha.
  */
 final class HttpKernel
 {
@@ -41,8 +42,8 @@ final class HttpKernel
             $this->container->get(ErrorHandler::class),
             new RoutingMiddleware(new Router($this->routes), $this->psr17),
             $this->container->get(Authenticate::class),
-            $this->container->get(Authorize::class),
             $this->container->get(AuditAccess::class),
+            $this->container->get(Authorize::class),
             $this->container->get(VerificarOrigem::class),
         ];
 

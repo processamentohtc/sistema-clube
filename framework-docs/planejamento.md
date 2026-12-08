@@ -6,8 +6,8 @@
 
 | Fase | Entrega | Situação |
 |---|---|---|
-| **E0** | Auditar acessos negados e limitar tentativas de login | ⏳ próxima |
-| **E1** | Independência de máquina e travas automáticas | planejada |
+| **E0** | Auditar acessos negados e limitar tentativas de login | ✅ concluída em 08/12/2026 |
+| **E1** | Independência de máquina e travas automáticas | ⏳ próxima |
 | **E2** | Toda entrada é hostil | planejada |
 | **E3** | Banco de dados substituível | planejada |
 | **E4** | Vários meios de autenticação | planejada |
@@ -25,7 +25,7 @@ Depois da E6 (ou da E5, se as respostas sobre o legado demorarem), segue a Fase 
 | Entrada | 8 pontos leem `getParsedBody()`/`getQueryParams()` direto e convertem com `(string)` | campo enviado como lista (`nome[]=x`) gera avisos internos do PHP, visíveis na tela; e-mail sem validação; sem limite de tamanho |
 | Saída | Twig escapa tudo; nenhum `\|raw` | bom; falta impedir que alguém introduza |
 | SQL | sempre com parâmetros | bom |
-| Autenticação | `SessionAuth` mistura conferir a senha, guardar a sessão e carregar o usuário | um segundo meio de entrar exigiria alterar o núcleo |
+| Autenticação | `SessionAuth` junta conferir a senha, guardar a sessão e carregar o usuário | um segundo meio de entrar exigiria alterar o núcleo |
 | Banco | `datetime('now')`, `INSERT OR IGNORE`, `AUTOINCREMENT`, `randomblob` em 7 classes e 6 migrations | só funciona em SQLite, apesar de aceitar outro DSN |
 | Integração | porta + adaptador em Pagamentos (ADR 0004) | bom modelo, a ser generalizado |
 | Telas | cerca de 260 linhas com `style="..."` | aparência repetida à mão; impede política de conteúdo (CSP) rígida |
@@ -72,6 +72,8 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - Registrar na auditoria os acessos negados (401/403).
 - Limitar tentativas de login, já atrás de um contrato que a E4 reaproveita.
 - **Pronto quando:** tentativa negada aparece em `/auditoria`; senhas em sequência são bloqueadas por um tempo, com mensagem clara; ninguém consegue trancar a conta de outra pessoa para sempre.
+- **Entregue:** `AuditAccess` antes do `Authorize`, registrando também falhas (500); `LimiteDeTentativas` (5 por conta e endereço, 50 por endereço, em 15 minutos — `config/autenticacao.php`); caso de uso `Entrar`, com entrada realizada e recusada na trilha; `APP_PROXIES` para identificar o visitante atrás de proxy.
+- **Ficou para a E2:** limitar também os formulários públicos (inscrição de convidado).
 
 ### E1 — Independência de máquina e travas
 - GitHub Actions: instalar do zero, migrar, semear, testes, PHPStan e smoke a cada push.
@@ -85,6 +87,7 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - `Kernel\Entrada`: leitura tipada, normalização, limites e erros por campo; contrato `Regra` para regras reutilizáveis.
 - Objetos de valor compartilhados: e-mail, telefone, nome.
 - Converter todos os controllers. Trava: teste que proíbe `getParsedBody`, `getQueryParams` e superglobais fora da `Entrada`.
+- Limite de envios nos formulários públicos, com o `LimiteDeTentativas` da E0.
 - Cabeçalhos de segurança (tipo de conteúdo, enquadramento, referência); limite de tamanho da requisição; avisos do PHP vão para o log, nunca para a tela.
 - **Pronto quando:** uma bateria de entradas maliciosas passa por todos os formulários sem erro 500, aviso na tela ou dado corrompido.
 
@@ -97,7 +100,7 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 ### E4 — Meios de autenticação
 - Contrato `MeioDeAutenticacao`; senha vira o primeiro adaptador.
 - Tabela `credenciais` (uma pessoa, vários meios) no lugar de `usuarios.senha_hash`.
-- Eventos de login realizado, recusado e saída na auditoria; exigência de segundo fator configurável por papel.
+- Reaproveitar o limite de tentativas e os eventos de entrada criados na E0; exigência de segundo fator configurável por papel.
 - Recuperação de senha depende de envio de e-mail (Notificações).
 - **Pronto quando:** um meio fictício de teste entra sem alterar nenhum arquivo do núcleo. Chave de acesso e facial entram depois, como adaptadores.
 

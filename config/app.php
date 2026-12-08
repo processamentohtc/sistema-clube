@@ -24,6 +24,10 @@ return [
     // Fuso do clube: rege prazos de inscrição e os horários mostrados nas telas.
     'timezone' => env('APP_TIMEZONE', 'America/Sao_Paulo'),
 
+    // Proxies confiáveis (IPs separados por vírgula). Só deles se aceita o endereço
+    // do visitante informado em X-Forwarded-For.
+    'proxies' => env('APP_PROXIES', ''),
+
     /**
      * Módulos (bounded contexts) carregados. Adicionar um módulo aqui é tudo
      * o que o núcleo precisa saber — ele nunca conhece o módulo pelo nome no código.

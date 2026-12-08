@@ -50,7 +50,7 @@ php bin/console app:sobre      # ambiente + módulos ativos
 
 ## Arquitetura (resumo)
 - **Monólito modular**: núcleo em `src/Kernel`, bounded contexts em `src/Modules`.
-- **Pipeline HTTP** PSR-15: erros → roteamento → autenticação → autorização (**negar por padrão**) → auditoria → verificação de origem (CSRF) → despacho.
+- **Pipeline HTTP** PSR-15: erros → roteamento → autenticação → auditoria → autorização (**negar por padrão**) → verificação de origem (CSRF) → despacho.
 - **DI** PSR-11 (PHP-DI), **eventos** PSR-14, **log** PSR-3 (Monolog), templates Twig.
 - **Auditoria** e **RBAC** no núcleo (obrigatórios).
 

@@ -172,6 +172,7 @@ final class AuditStore
         $regras = [
             ['GET', '#^/$#', 'Site', 'Acesso', 'Abriu a página inicial.'],
             ['GET', '#^/entrar$#', 'Identidade', 'Login', 'Abriu a tela de login.'],
+            ['POST', '#^/entrar$#', 'Identidade', 'Login', 'Enviou os dados para entrar.'],
             ['GET', '#^/sair$#', 'Identidade', 'Logout', 'Encerrou a sessão.'],
             ['GET', '#^/associados$#', 'Associados', 'Consulta', 'Consultou a lista de associados.'],
             ['GET', '#^/associados/novo$#', 'Associados', 'Cadastro', 'Abriu o formulário de novo associado.'],
@@ -191,19 +192,33 @@ final class AuditStore
 
         foreach ($regras as [$m, $padrao, $modulo, $operacao, $descricao]) {
             if ($metodo === $m && preg_match($padrao, $caminho) === 1) {
-                if ($status >= 400) {
-                    $descricao = sprintf('Tentou: %s (acesso negado, status %d)', lcfirst($descricao), $status);
-                }
-
-                return [$modulo, $operacao, $descricao];
+                return [$modulo, $operacao, $this->comResultado($descricao, $status)];
             }
         }
 
         return [
             $this->moduloDoPath($caminho),
             'Acesso',
-            sprintf('Acessou %s %s (status %d).', $metodo, $caminho, $status),
+            $status >= 400
+                ? $this->comResultado(sprintf('Acessou %s %s.', $metodo, $caminho), $status)
+                : sprintf('Acessou %s %s (status %d).', $metodo, $caminho, $status),
         ];
+    }
+
+    private function comResultado(string $descricao, int $status): string
+    {
+        if ($status < 400) {
+            return $descricao;
+        }
+
+        $motivo = match (true) {
+            $status === 401, $status === 403 => 'acesso negado',
+            $status === 429 => 'bloqueado por excesso de tentativas',
+            $status >= 500 => 'falha no sistema',
+            default => 'não concluído',
+        };
+
+        return sprintf('Tentou: %s (%s, status %d)', lcfirst($descricao), $motivo, $status);
     }
 
     private function moduloDoPath(string $caminho): string

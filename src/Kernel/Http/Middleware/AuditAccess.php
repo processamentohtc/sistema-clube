@@ -7,6 +7,7 @@ namespace Clube\Kernel\Http\Middleware;
 use Clube\Kernel\Audit\AccessOccurred;
 use Clube\Kernel\Audit\AuditContext;
 use Clube\Kernel\Events\EventDispatcher;
+use Clube\Kernel\Http\IpDoCliente;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -24,6 +25,7 @@ final class AuditAccess implements MiddlewareInterface
     public function __construct(
         private readonly EventDispatcher $events,
         private readonly AuditContext $contexto,
+        private readonly IpDoCliente $ipDoCliente,
     ) {
     }
 
@@ -33,25 +35,28 @@ final class AuditAccess implements MiddlewareInterface
         $nome = is_array($user) ? ($user['nome'] ?? 'desconhecido') : 'anônimo';
         $usuarioId = is_array($user) && isset($user['id']) ? (int) $user['id'] : null;
 
-        $server = $request->getServerParams();
-        $ip = $server['REMOTE_ADDR'] ?? ($request->getHeaderLine('X-Forwarded-For') ?: 'desconhecido');
+        $ip = $this->ipDoCliente->de($request);
         $userAgent = $request->getHeaderLine('User-Agent') ?: 'desconhecido';
 
         // Contexto para os eventos de domínio que ocorrerão ao processar a requisição.
-        $this->contexto->definir((string) $nome, $usuarioId, (string) $ip, $userAgent);
+        $this->contexto->definir((string) $nome, $usuarioId, $ip, $userAgent);
 
-        $response = $handler->handle($request);
+        $status = 500; // se algo falhar no caminho, a tentativa também fica registrada
+        try {
+            $response = $handler->handle($request);
+            $status = $response->getStatusCode();
 
-        $this->events->dispatch(new AccessOccurred(
-            metodo: $request->getMethod(),
-            caminho: $request->getUri()->getPath(),
-            status: $response->getStatusCode(),
-            usuario: (string) $nome,
-            ip: (string) $ip,
-            navegador: $userAgent,
-            usuarioId: $usuarioId,
-        ));
-
-        return $response;
+            return $response;
+        } finally {
+            $this->events->dispatch(new AccessOccurred(
+                metodo: $request->getMethod(),
+                caminho: $request->getUri()->getPath(),
+                status: $status,
+                usuario: (string) $nome,
+                ip: $ip,
+                navegador: $userAgent,
+                usuarioId: $usuarioId,
+            ));
+        }
     }
 }

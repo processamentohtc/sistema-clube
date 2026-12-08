@@ -20,6 +20,8 @@ Requisição ─► AuditAccess (middleware)
                          Banco de AUDITORIA (separado)
 ```
 
+- **O que é barrado também entra**: o `AuditAccess` roda antes da autorização e da verificação de origem. Acesso negado (401/403), bloqueio por excesso de tentativas (429) e falha do sistema (500) aparecem como *"Tentou: …"*, com o motivo.
+- **Entradas no sistema**: realizadas e recusadas geram eventos próprios. O que foi digitado **não** é guardado.
 - **`AuditSubscriber`** (ligado no boot pelo `Application`) ouve `AccessOccurred` e **qualquer** `DomainEvent` — o núcleo não conhece os módulos de origem.
 - **`AuditContext`** (instância única por requisição) carrega o ator para os eventos de domínio, que acontecem dentro dos casos de uso e não veem o HTTP. Fora de requisição (CLI/seed) fica "Sistema".
 - **`AuditStore`** grava via `AuditConnection` (banco separado), é **append-only** e cria o esquema sob demanda. Se a escrita falhar, espelha no arquivo (`AuditLogger`) sem quebrar a resposta.

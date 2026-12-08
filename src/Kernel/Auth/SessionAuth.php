@@ -12,6 +12,13 @@ use Clube\Kernel\Database\Connection;
  */
 final class SessionAuth
 {
+    /**
+     * Hash de uma senha aleatória descartada. Conferir contra ele quando a conta
+     * não existe iguala o tempo de resposta, que assim não revela quem tem conta.
+     */
+    private const string HASH_DE_NINGUEM
+        = '$argon2id$v=19$m=65536,t=4,p=1$REtGd1ZNRW5TNGoxaTBMNA$so9UrK1TnKjlgfpruNHFNxfWv0k4Cx4+bOZMXVhJ79c';
+
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -93,15 +100,30 @@ final class SessionAuth
         $stmt->execute([$email]);
         $row = $stmt->fetch();
 
-        if ($row === false || !password_verify($senha, (string) $row['senha_hash'])) {
+        $confere = password_verify($senha, $row === false ? self::HASH_DE_NINGUEM : (string) $row['senha_hash']);
+        if ($row === false || !$confere) {
             return false;
         }
 
         $this->iniciarSessao();
         $_SESSION['user_id'] = (int) $row['id'];
-        session_regenerate_id(true);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
 
         return true;
+    }
+
+    /**
+     * Nome do dono da conta, para a auditoria; null se não houver conta ativa.
+     */
+    public function nomeDaConta(string $email): ?string
+    {
+        $stmt = $this->connection->pdo()->prepare('SELECT nome FROM usuarios WHERE email = ? AND ativo = 1 LIMIT 1');
+        $stmt->execute([$email]);
+        $nome = $stmt->fetchColumn();
+
+        return $nome === false ? null : (string) $nome;
     }
 
     public function sair(): void

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Clube\Kernel\Audit\AuditLogger;
+use Clube\Kernel\Auth\LimiteDeTentativas;
+use Clube\Kernel\Auth\PdoLimiteDeTentativas;
 use Clube\Kernel\Config\Config;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\CategoriaRepository;
@@ -70,6 +72,8 @@ return [
 
         return $twig;
     },
+
+    LimiteDeTentativas::class => autowire(PdoLimiteDeTentativas::class),
 
     // Contratos de domínio -> implementações de infraestrutura (data-mapper PDO).
     AssociadoRepository::class => autowire(PdoAssociadoRepository::class),

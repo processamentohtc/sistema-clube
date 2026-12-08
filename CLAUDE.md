@@ -45,7 +45,7 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 - **PSRs:** PSR-4, PSR-7/15/17 (nyholm), PSR-11 (PHP-DI, autowiring), PSR-14 (eventos), PSR-3 (Monolog), PSR-12.
 - **Libs:** nikic/fast-route, php-di/php-di, nyholm/psr7, twig/twig, monolog, vlucas/phpdotenv, symfony/console.
 - **Persistência:** PDO **data-mapper** (sem ORM); **SQLite** em dev/testes; migrations `.sql` versionadas.
-- **Pipeline HTTP:** ErrorHandler → Routing → Authenticate → Authorize → AuditAccess → VerificarOrigem (CSRF, ADR `0005`) → Dispatcher.
+- **Pipeline HTTP:** ErrorHandler → Routing → Authenticate → AuditAccess → Authorize → VerificarOrigem (CSRF, ADR `0005`) → Dispatcher.
 - **Autenticação:** sessão (argon2id) **e** token **Bearer** para API (hash SHA-256, revogável).
 - **Autorização:** middleware `Authorize`, áreas `interno` × `portal` × `api`, "negar por padrão".
   A separação interno × portal vive no **acesso operacional** (coluna `operacional` em `usuarios`).
@@ -126,7 +126,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Migration 0010. Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**118 testes** + PHPStan limpo.
+**135 testes** + PHPStan limpo.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; carimbos do banco e da auditoria são UTC. Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -140,13 +140,13 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Responsividade mobile a refinar (portal é "celular em primeiro lugar").
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
-- **Sem limite de tentativas** em login/páginas públicas (exigido pelo doc 10 §2).
-- **Acessos negados pelo `Authorize` (401/403) não entram na auditoria**: ele roda antes do `AuditAccess`.
+- **Formulários públicos sem limite de envios** (fase E2). O login já tem (`config/autenticacao.php`).
+- **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** fases **E0 a E6** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
+**Próximo trabalho:** fases **E1 a E6** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
 Quadras/Reservas e Notificações (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação
@@ -154,7 +154,7 @@ Quadras/Reservas e Notificações (`especificacao-sistema/docs/17` §3 e `docs/1
 - **`src/Kernel/Database/Seeder.php` tem credenciais e um token FIXOS de dev** (ex.: `admin@clube.test`,
   token `clube_devtoken_...`). São **só para desenvolvimento** — o seed de produção deve ser condicionado
   por ambiente; esses valores **não podem** ir para produção.
-- Produção ainda não exercitada (dev é SQLite; `Connection` aceita qualquer DSN). Sem rate-limiting ainda.
+- Produção ainda não exercitada (dev é SQLite; `Connection` aceita qualquer DSN). Limite de tentativas só no login.
 - Nunca enfraquecer os controles acima para "fazer funcionar": corrija a causa.
 
 ## 10. Fluxo de trabalho (padrão do projeto)

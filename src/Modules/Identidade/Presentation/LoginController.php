@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clube\Modules\Identidade\Presentation;
 
 use Clube\Kernel\Auth\SessionAuth;
+use Clube\Modules\Identidade\Application\Entrar;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -15,6 +16,7 @@ final class LoginController
     public function __construct(
         private readonly Environment $twig,
         private readonly SessionAuth $auth,
+        private readonly Entrar $entrar,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -33,16 +35,39 @@ final class LoginController
     {
         /** @var array<string,mixed> $dados */
         $dados = (array) $request->getParsedBody();
-        $email = trim((string) ($dados['email'] ?? ''));
-        $senha = (string) ($dados['senha'] ?? '');
+        // Entrada hostil (ADR 0006): o campo pode vir como lista.
+        $email = is_string($dados['email'] ?? null) ? trim($dados['email']) : '';
+        $senha = is_string($dados['senha'] ?? null) ? $dados['senha'] : '';
 
-        if ($this->auth->entrar($email, $senha)) {
+        $resultado = $this->entrar->executar($email, $senha);
+        if ($resultado->aceita) {
             return $this->redirecionar($this->destino($this->auth->usuarioAtual()));
+        }
+
+        if ($resultado->aguardarSegundos > 0) {
+            return $this->bloqueado($resultado->aguardarSegundos);
         }
 
         return $this->twig->render('identidade/entrar.html.twig', [
             'erro' => 'E-mail ou senha incorretos.',
         ]);
+    }
+
+    private function bloqueado(int $segundos): ResponseInterface
+    {
+        $minutos = (int) ceil($segundos / 60);
+        $resposta = $this->psr17->createResponse(429)
+            ->withHeader('Content-Type', 'text/html; charset=utf-8')
+            ->withHeader('Retry-After', (string) $segundos);
+        $resposta->getBody()->write($this->twig->render('identidade/entrar.html.twig', [
+            'erro' => sprintf(
+                'Foram muitas tentativas. Por segurança, aguarde %s e tente novamente. '
+                . 'Se não lembra a senha, procure a secretaria.',
+                $minutos === 1 ? '1 minuto' : $minutos . ' minutos',
+            ),
+        ]));
+
+        return $resposta;
     }
 
     /**
