@@ -8,8 +8,8 @@ use Clube\Modules\Eventos\Domain\Dinheiro;
 
 /**
  * Agregado Inscrição: liga um associado a um evento, com o valor da taxa
- * congelado no ato (snapshot) e a situação. O associado é anulável porque o
- * próximo incremento acrescenta a inscrição de convidado (sem conta).
+ * congelado no ato (snapshot) e a situação. O associado é nulo na inscrição de
+ * convidado (sem conta).
  */
 final class Inscricao
 {
@@ -23,6 +23,7 @@ final class Inscricao
         private ?string $canceladoEm = null,
         private ?DadosConvidado $convidado = null,
         private ?string $consentimentoEm = null,
+        private readonly ?string $codigo = null,
     ) {
     }
 
@@ -74,6 +75,15 @@ final class Inscricao
     public function consentimentoEm(): ?string
     {
         return $this->consentimentoEm;
+    }
+
+    /**
+     * Código do comprovante do convidado (endereço próprio e não adivinhável,
+     * que faz o papel da conta que ele não tem). Nulo para associados.
+     */
+    public function codigo(): ?string
+    {
+        return $this->codigo;
     }
 
     /**

@@ -1,0 +1,31 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}Pagamento de teste · {{ app_nome }}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <p style="margin:0 0 1rem; padding:.75rem 1rem; background:#fff4e5; border-radius:8px;">
+            <strong>Ambiente de teste.</strong> Nenhum dinheiro será movimentado.
+        </p>
+        <h1 style="margin-top:0;">Pagamento de {{ pagamento.valor.formatado }}</h1>
+
+        {% if pagamento.situacao.value == 'aguardando' %}
+            <p>Escolha o resultado que o provedor deve informar ao clube:</p>
+            <form method="post" action="/pagamento-simulado/{{ pagamento.referencia }}"
+                  style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <button type="submit" name="resultado" value="aprovado"
+                        style="min-height:48px; padding:.7rem 1.4rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+                    Aprovar pagamento
+                </button>
+                <button type="submit" name="resultado" value="recusado"
+                        style="min-height:48px; padding:.7rem 1.4rem; font-size:1rem; background:#fff; color:#1a1a1a; border:1px solid #5a5f6a; border-radius:8px; cursor:pointer;">
+                    Não aprovar
+                </button>
+            </form>
+        {% else %}
+            <p>Situação: <strong>{{ pagamento.situacao.rotulo }}</strong></p>
+        {% endif %}
+
+        <p style="margin-top:1.5rem;"><a href="{{ voltar }}">← Voltar ao clube</a></p>
+    </div>
+{% endblock %}

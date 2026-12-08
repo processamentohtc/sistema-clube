@@ -12,6 +12,10 @@ use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Eventos\Infrastructure\PdoEventoRepository;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Infrastructure\PdoInscricaoRepository;
+use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
+use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
+use Clube\Modules\Pagamentos\Infrastructure\GatewayFactory;
+use Clube\Modules\Pagamentos\Infrastructure\PdoPagamentoRepository;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -60,6 +64,9 @@ return [
             'strict_variables' => true,
         ]);
         $twig->addGlobal('app_nome', $config->get('app.name'));
+        // Preenchida pelo módulo Pagamentos ao ser registrado. Nasce nula para as
+        // telas dos outros módulos funcionarem sem ele.
+        $twig->addGlobal('pagamentos', null);
 
         return $twig;
     },
@@ -69,4 +76,8 @@ return [
     CategoriaRepository::class => autowire(PdoCategoriaRepository::class),
     EventoRepository::class => autowire(PdoEventoRepository::class),
     InscricaoRepository::class => autowire(PdoInscricaoRepository::class),
+    PagamentoRepository::class => autowire(PdoPagamentoRepository::class),
+
+    // Provedor de pagamento escolhido por configuração (config/pagamentos.php).
+    GatewayPagamento::class => static fn (GatewayFactory $fabrica): GatewayPagamento => $fabrica->criar(),
 ];

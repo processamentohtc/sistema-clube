@@ -66,8 +66,8 @@ final class InscreverAssociado
             return SituacaoInscricao::ListaEspera;
         }
 
-        // Taxa gratuita confirma na hora; com taxa, fica pendente de pagamento
-        // (gateway chega no próximo incremento da Fase 2).
+        // Taxa gratuita confirma na hora; com taxa, fica pendente até o
+        // pagamento ser confirmado (módulo Pagamentos).
         return $gratuito ? SituacaoInscricao::Confirmada : SituacaoInscricao::Pendente;
     }
 }

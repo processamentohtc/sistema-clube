@@ -44,5 +44,6 @@ final class InscricoesModule implements ModuleInterface
         // Página PÚBLICA por token: inscrição de convidado (sem conta).
         $routes->get('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'abrir'], ['public' => true]);
         $routes->post('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'inscrever'], ['public' => true]);
+        $routes->get('/inscricao/{codigo:ins_[a-f0-9]+}', [ConviteController::class, 'comprovante'], ['public' => true]);
     }
 }

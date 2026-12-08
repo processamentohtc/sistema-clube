@@ -40,6 +40,7 @@ final class Seeder
         'eventos.editar' => 'Editar eventos',
         'eventos.excluir' => 'Excluir eventos',
         'inscricoes.ver' => 'Ver inscrições em eventos',
+        'pagamentos.ver' => 'Ver pagamentos de eventos',
     ];
 
     public function __construct(

@@ -6,14 +6,14 @@ Inscrições em eventos pelo **associado logado** (portal) e pelo **convidado po
 - **Portal do associado** (área externa, escopo por dono): lista de eventos abertos, **inscrever-se**, **minhas inscrições** e **cancelar** a própria inscrição.
 - **Convidado por token** (página **pública** por token, sem conta): o evento gera um link compartilhável; o convidado preenche nome/contato + **consentimento LGPD** e recebe um comprovante.
 - **Gestão interna**: lista de inscritos de um evento (associados e convidados) + **gerar/regenerar** o link de convite.
-- Fica para o **próximo incremento**: **pagamento online** da taxa (converte a inscrição *pendente* em *confirmada*).
+- O **pagamento online** da taxa (converte *pendente* em *confirmada*) é do módulo [Pagamentos](pagamentos.md).
 
 ## Domínio (DDD)
 - **`Inscricao`** (agregado): liga `eventoId` a `associadoId` (**anulável** — nulo em inscrição de convidado) ou a um `DadosConvidado`, com o **valor congelado** (snapshot da taxa no ato), a situação e o consentimento LGPD do convidado. `pertenceA(associadoId)` sustenta o escopo por dono; `ehConvidado()` distingue os dois.
 - **`DadosConvidado`** (VO): nome (obrigatório) + e-mail/telefone (opcionais) do convidado sem conta.
 - **`SituacaoInscricao`** (enum): `pendente | confirmada | cancelada | lista_espera`. `estaAtiva()` = não cancelada (conta vaga).
-- **Eventos de domínio**: `InscricaoRealizada` e `InscricaoCancelada` — auditados automaticamente (dado pessoal/cancelamento são sensíveis, doc 15 §5).
-- **`InscricaoRepository`** (contrato): `salvar`, `porId`, `doAssociado`, `doEvento`, `existeAtivaDoAssociado`, `contarAtivasDoEvento`, `cancelar`.
+- **Eventos de domínio**: `InscricaoRealizada`, `InscricaoConfirmada` e `InscricaoCancelada` — auditados automaticamente (dado pessoal/cancelamento são sensíveis, doc 15 §5).
+- **`InscricaoRepository`** (contrato): `salvar`, `porId`, `doAssociado`, `doEvento`, `existeAtivaDoAssociado`, `contarAtivasDoEvento`, `cancelar`, `porCodigo`, `confirmarPendente` (só muda se estiver pendente).
 - O **token de convite** vive no `Evento` (coluna `token_convite`), gerenciado **fora** do `salvar()` do evento (`EventoRepository::porToken` / `definirTokenConvite`) — assim editar o evento nunca apaga o link já compartilhado.
 
 ## Aplicação (regras de negócio)
@@ -27,7 +27,7 @@ Inscrições em eventos pelo **associado logado** (portal) e pelo **convidado po
 
 ## Apresentação
 - `PortalInscricaoController` (área `portal`): `/portal/eventos`, `POST /portal/eventos/{id}/inscrever`, `/portal/inscricoes`, `POST /portal/inscricoes/{id}/cancelar`. Usa **sempre** o associado do usuário logado.
-- `ConviteController` (**público** por token): `GET /convite/{token}` (formulário) e `POST /convite/{token}` (inscreve → comprovante). Link inválido → página "Convite indisponível" (404).
+- `ConviteController` (**público** por token): `GET /convite/{token}` (formulário) e `POST /convite/{token}` (inscreve → redireciona ao comprovante). `GET /inscricao/{codigo}` é o **comprovante permanente** do convidado: código próprio, não adivinhável, restrito àquela inscrição (migration 0010). Link inválido → página "Convite indisponível" (404).
 - `InscricaoGestaoController` (área interna, `inscricoes.ver`): `GET /gestao/eventos/{id}/inscricoes`; `POST /gestao/eventos/{id}/convite` gera o link (permissão `eventos.editar`).
 - Views: `inscricoes/portal_eventos`, `portal_minhas`, `gestao_lista` (coluna Tipo: Associado/Convidado) e `convite/{formulario,comprovante,indisponivel}`; seção "Link de convidados" na ficha do evento.
 
@@ -38,6 +38,3 @@ Inscrição e cancelamento geram eventos de domínio auditados no **banco separa
 
 ## Verificado
 Portal: inscrição por **POST real** (Pendente, taxa > 0), **"já inscrito"** barra duplicidade, cancelar. Convidado: link gerado na gestão → página pública por token (anônimo) → formulário com LGPD → **comprovante** (Roberto Lima, R$ 80, Pendente); link inválido → "Convite indisponível" (404). Gestão: "2 de 32 vagas" com Carlos (Associado) e Roberto (Convidado). Auditoria registrou as duas inscrições no banco separado (a do convidado como **anônimo**). Testes: `InscricaoTest` + `ConviteTest` (token resolve/regenera-invalida, convidado com/sem consentimento, gratuito/pago, prazo, lista de espera) — suíte total **73 testes**, PHPStan limpo, smoke OK.
-
-## Próximo incremento (Fase 2)
-**Pagamento online** da taxa (gateway — **decisão de provedor pendente**; sandbox primeiro, nunca chaves reais no seed). Ao confirmar o pagamento, a inscrição **pendente** vira **confirmada**.

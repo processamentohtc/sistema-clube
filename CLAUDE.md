@@ -48,7 +48,7 @@ database/       migrations .sql
 public/         front controller
 resources/views twig (layout acessível, telas)
 src/Kernel/     núcleo: Http, Auth, Audit, Database, Console, Support
-src/Modules/    Site, Identidade, Associados, Portal, Auditoria, Api, Hello
+src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Hello
 tests/          PHPUnit
 framework-docs/ guia, convenções, ADRs, docs por módulo
 ```
@@ -109,7 +109,13 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   (gerenciado fora do `salvar()` do evento), gerado na gestão. Gestão vê inscritos e gera o link
   (`/gestao/eventos/{id}/inscricoes` e `.../convite`). Migrations 0008 e 0009. Ver `framework-docs/modulos/inscricoes.md`.
 
-**73 testes** + PHPStan limpo.
+- Módulo **Pagamentos** — pagamento online da taxa: porta `GatewayPagamento` + provedor **simulado** (recusado fora
+  de `APP_ENV=local/testing`). Só o **aviso autenticado** do provedor (`POST /pagamentos/aviso`) confirma; idempotente;
+  pagamento e inscrição na mesma transação; dinheiro sem inscrição a confirmar → "Avaliar devolução" em
+  `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
+  Migration 0010. Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
+
+**96 testes** + PHPStan limpo.
 
 > Padrão de controller: o dispatcher passa o array de *vars* da rota como **2º argumento** da ação —
 > métodos de rota recebem `array $vars = []`, não um outro tipo nessa posição.
@@ -120,10 +126,13 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Responsividade mobile a refinar (portal é "celular em primeiro lugar").
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
+- **Sem proteção CSRF** nos formulários e sem limite de tentativas em login/páginas públicas (exigidos pelo doc 10 §2).
+- **Fuso horário:** a aplicação usa o fuso do PHP (UTC por padrão), mas os horários dos eventos são digitados na hora
+  local — com UTC, as inscrições encerram 3 horas antes do prazo. Definir o fuso na inicialização.
 
-**Próximo incremento da Fase 2:** **pagamento online** da taxa (gateway — **decisão de provedor
-pendente**, sandbox primeiro, nunca chaves reais no seed; ao confirmar o pagamento, a inscrição
-**pendente** vira **confirmada**). Escopo em `especificacao-sistema/docs/17` §3 e ordem em `docs/18`.
+**Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
+credenciais só no ambiente — passo a passo no ADR `0004`). Depois, Fase 3: Quadras/Reservas e Notificações
+(`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação
 

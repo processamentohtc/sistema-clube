@@ -180,6 +180,11 @@ final class AuditStore
             ['POST', '#^/associados/\d+/excluir$#', 'Associados', 'Exclusão', 'Excluiu um associado.'],
             ['POST', '#^/associados/\d+$#', 'Associados', 'Edição', 'Enviou a alteração de um associado.'],
             ['GET', '#^/portal$#', 'Portal', 'Consulta de dados pessoais', 'Consultou o próprio painel do associado.'],
+            ['POST', '#^/portal/inscricoes/\d+/pagar$#', 'Pagamentos', 'Pagamento', 'Pediu para pagar a taxa de uma inscrição.'],
+            ['GET', '#^/inscricao/[^/]+$#', 'Inscricoes', 'Consulta de dados pessoais', 'Consultou o comprovante de uma inscrição de convidado.'],
+            ['POST', '#^/inscricao/[^/]+/pagar$#', 'Pagamentos', 'Pagamento', 'Pediu para pagar a taxa de uma inscrição de convidado.'],
+            ['POST', '#^/pagamentos/aviso$#', 'Pagamentos', 'Aviso do provedor', 'Enviou um aviso de pagamento ao sistema.'],
+            ['GET', '#^/gestao/eventos/\d+/pagamentos$#', 'Pagamentos', 'Consulta', 'Consultou os pagamentos de um evento.'],
             ['GET', '#^/auditoria$#', 'Auditoria', 'Consulta', 'Consultou a trilha de auditoria.'],
         ];
 

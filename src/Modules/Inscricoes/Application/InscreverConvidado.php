@@ -60,6 +60,7 @@ final class InscreverConvidado
             situacao: $situacao,
             convidado: $convidado,
             consentimentoEm: (new \DateTimeImmutable('now'))->format(DATE_ATOM),
+            codigo: 'ins_' . bin2hex(random_bytes(16)),
         );
 
         $id = $this->inscricoes->salvar($inscricao);

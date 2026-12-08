@@ -12,6 +12,9 @@
                 <a href="/eventos/{{ e.id }}" target="_blank" rel="noopener">Ver página pública</a>
             {% endif %}
             <a href="/gestao/eventos/{{ e.id }}/inscricoes">Ver inscritos</a>
+            {% if pagamentos %}
+                <a href="/gestao/eventos/{{ e.id }}/pagamentos">Ver pagamentos</a>
+            {% endif %}
             <a href="/gestao/eventos/{{ e.id }}/editar">Editar</a>
             <form method="post" action="/gestao/eventos/{{ e.id }}/excluir" style="display:inline; margin:0;"
                   onsubmit="return confirm('Excluir este evento? O registro é preservado para histórico e auditoria.');">

@@ -29,9 +29,9 @@ final class PdoInscricaoRepository implements InscricaoRepository
             $stmt = $pdo->prepare(
                 'INSERT INTO inscricoes
                     (evento_id, associado_id, valor, situacao,
-                     convidado_nome, convidado_email, convidado_telefone, consentimento_em)
+                     convidado_nome, convidado_email, convidado_telefone, consentimento_em, codigo)
                  VALUES (:evento, :associado, :valor, :situacao,
-                     :conv_nome, :conv_email, :conv_tel, :consentimento)'
+                     :conv_nome, :conv_email, :conv_tel, :consentimento, :codigo)'
             );
             $stmt->execute([
                 'evento' => $inscricao->eventoId(),
@@ -42,6 +42,7 @@ final class PdoInscricaoRepository implements InscricaoRepository
                 'conv_email' => $convidado?->email,
                 'conv_tel' => $convidado?->telefone,
                 'consentimento' => $inscricao->consentimentoEm(),
+                'codigo' => $inscricao->codigo(),
             ]);
             $id = (int) $pdo->lastInsertId();
             $inscricao->defineId($id);
@@ -63,6 +64,25 @@ final class PdoInscricaoRepository implements InscricaoRepository
         $row = $stmt->fetch();
 
         return $row === false ? null : $this->hidratar($row);
+    }
+
+    public function porCodigo(string $codigo): ?Inscricao
+    {
+        $stmt = $this->connection->pdo()->prepare('SELECT * FROM inscricoes WHERE codigo = ? LIMIT 1');
+        $stmt->execute([$codigo]);
+        $row = $stmt->fetch();
+
+        return $row === false ? null : $this->hidratar($row);
+    }
+
+    public function confirmarPendente(int $id): bool
+    {
+        $stmt = $this->connection->pdo()->prepare(
+            "UPDATE inscricoes SET situacao = 'confirmada' WHERE id = ? AND situacao = 'pendente'"
+        );
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount() > 0;
     }
 
     public function doAssociado(int $associadoId): array
@@ -142,6 +162,7 @@ final class PdoInscricaoRepository implements InscricaoRepository
             canceladoEm: $row['cancelado_em'] !== null ? (string) $row['cancelado_em'] : null,
             convidado: $convidado,
             consentimentoEm: ($row['consentimento_em'] ?? null) !== null ? (string) $row['consentimento_em'] : null,
+            codigo: ($row['codigo'] ?? null) !== null ? (string) $row['codigo'] : null,
         );
     }
 }

@@ -9,6 +9,7 @@ use Clube\Modules\Eventos\EventosModule;
 use Clube\Modules\Hello\HelloModule;
 use Clube\Modules\Inscricoes\InscricoesModule;
 use Clube\Modules\Identidade\IdentidadeModule;
+use Clube\Modules\Pagamentos\PagamentosModule;
 use Clube\Modules\Portal\PortalModule;
 use Clube\Modules\Site\SiteModule;
 
@@ -32,6 +33,7 @@ return [
         PortalModule::class,
         EventosModule::class,
         InscricoesModule::class,
+        PagamentosModule::class,
         AuditoriaModule::class,
         ApiModule::class,
         HelloModule::class,

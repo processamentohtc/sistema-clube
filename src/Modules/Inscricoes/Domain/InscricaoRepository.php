@@ -15,6 +15,17 @@ interface InscricaoRepository
     public function porId(int $id): ?Inscricao;
 
     /**
+     * Inscrição de convidado pelo código do comprovante.
+     */
+    public function porCodigo(string $codigo): ?Inscricao;
+
+    /**
+     * Confirma a inscrição SOMENTE se estiver pendente (taxa paga). Devolve se
+     * confirmou — cancelada, em espera ou já confirmada não muda.
+     */
+    public function confirmarPendente(int $id): bool;
+
+    /**
      * Inscrições de um associado (mais recentes primeiro).
      *
      * @return list<Inscricao>

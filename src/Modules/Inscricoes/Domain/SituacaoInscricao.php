@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Clube\Modules\Inscricoes\Domain;
 
 /**
- * Situação de uma inscrição em evento. "pendente" aguarda pagamento da taxa
- * (próximo incremento); "confirmada" é imediata quando a taxa é gratuita;
+ * Situação de uma inscrição em evento. "pendente" aguarda pagamento da taxa;
+ * "confirmada" é imediata quando a taxa é gratuita;
  * "lista_espera" quando as vagas se esgotaram.
  */
 enum SituacaoInscricao: string

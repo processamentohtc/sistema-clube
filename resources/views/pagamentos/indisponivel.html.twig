@@ -1,0 +1,11 @@
+{% extends "layout.html.twig" %}
+
+{% block titulo %}Pagamento · {{ app_nome }}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1 style="margin-top:0;">Pagamento não iniciado</h1>
+        <p role="alert">{{ motivo }}</p>
+        <p><a href="{{ voltar }}">← Voltar à inscrição</a></p>
+    </div>
+{% endblock %}

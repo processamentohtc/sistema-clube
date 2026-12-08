@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Clube\Modules\Pagamentos\Presentation;
+
+use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
+use Clube\Modules\Pagamentos\Application\ProcessarAviso;
+use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
+use Clube\Modules\Pagamentos\Domain\Pagamento;
+use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
+use Clube\Modules\Pagamentos\Infrastructure\GatewaySimulado;
+use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Twig\Environment;
+
+/**
+ * Faz o papel da página do provedor em DESENVOLVIMENTO. As rotas só existem
+ * quando o provedor ativo é o simulado.
+ */
+final class PagamentoSimuladoController
+{
+    public function __construct(
+        private readonly GatewayPagamento $gateway,
+        private readonly PagamentoRepository $pagamentos,
+        private readonly InscricaoRepository $inscricoes,
+        private readonly ProcessarAviso $processar,
+        private readonly Environment $twig,
+        private readonly Psr17Factory $psr17,
+    ) {
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function abrir(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    {
+        $pagamento = $this->pagamentos->porReferencia($vars['referencia']);
+        if ($pagamento === null) {
+            return $this->psr17->createResponse(404);
+        }
+
+        return $this->twig->render('pagamentos/simulado.html.twig', [
+            'pagamento' => $pagamento,
+            'voltar' => $this->caminhoRetorno($pagamento),
+        ]);
+    }
+
+    /**
+     * @param array<string,string> $vars
+     */
+    public function concluir(ServerRequestInterface $request, array $vars): ResponseInterface
+    {
+        $pagamento = $this->pagamentos->porReferencia($vars['referencia']);
+        if ($pagamento === null || !$this->gateway instanceof GatewaySimulado) {
+            return $this->psr17->createResponse(404);
+        }
+
+        $dados = (array) $request->getParsedBody();
+        $aviso = $this->gateway->montarAviso(
+            $pagamento->referencia,
+            ($dados['resultado'] ?? '') === 'aprovado',
+            $pagamento->valor->centavos(),
+        );
+        $this->processar->executar($aviso['corpo'], $aviso['cabecalhos']);
+
+        return $this->psr17->createResponse(303)
+            ->withHeader('Location', $this->caminhoRetorno($pagamento));
+    }
+
+    private function caminhoRetorno(Pagamento $pagamento): string
+    {
+        $codigo = $this->inscricoes->porId($pagamento->inscricaoId)?->codigo();
+
+        return $codigo !== null ? '/inscricao/' . $codigo : '/portal/inscricoes';
+    }
+}

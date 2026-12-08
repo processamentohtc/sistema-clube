@@ -86,9 +86,27 @@ final class ConviteController
             ]);
         }
 
+        // Endereço próprio do comprovante: pode ser guardado, e recarregar a
+        // página não repete a inscrição.
+        return $this->psr17->createResponse(303)
+            ->withHeader('Location', '/inscricao/' . $this->inscricoes->porId($id)?->codigo());
+    }
+
+    /**
+     * Comprovante do convidado, pelo código da própria inscrição.
+     *
+     * @param array<string,string> $vars
+     */
+    public function comprovante(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    {
+        $inscricao = $this->inscricoes->porCodigo($vars['codigo']);
+        if ($inscricao === null) {
+            return $this->indisponivel('Não encontramos esta inscrição.');
+        }
+
         return $this->twig->render('convite/comprovante.html.twig', [
-            'evento' => $evento,
-            'inscricao' => $this->inscricoes->porId($id),
+            'inscricao' => $inscricao,
+            'evento' => $this->eventos->porId($inscricao->eventoId()),
         ]);
     }
 
