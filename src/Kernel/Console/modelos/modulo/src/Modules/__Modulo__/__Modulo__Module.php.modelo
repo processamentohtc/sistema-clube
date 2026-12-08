@@ -55,6 +55,11 @@ final class __Modulo__Module extends Modulo
         ]);
     }
 
+    public function titulo(): string
+    {
+        return '__Rotulos__';
+    }
+
     public function ligacoes(): array
     {
         return [__Entidade__Repository::class => Sql__Entidade__Repository::class];

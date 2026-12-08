@@ -10,7 +10,9 @@ namespace Clube\Kernel\Http;
  *
  * - 'public', 'permission', 'area', 'origem_externa': quem pode usar (middleware Authorize);
  * - 'auditoria' => [operação, frase]: como o acesso aparece na trilha. Toda rota tem a sua:
- *   ['Consulta', 'Consultou a lista de associados.'].
+ *   ['Consulta', 'Consultou a lista de associados.'];
+ * - 'endereco_secreto' => true: quem conhece o endereço entra (convite, comprovante, link de
+ *   senha). A trilha guarda só o modelo da rota, nunca o endereço aberto.
  *
  * @phpstan-type Rota array{method:string, path:string, handler:mixed, opts:array<string,mixed>, modulo:?string}
  */

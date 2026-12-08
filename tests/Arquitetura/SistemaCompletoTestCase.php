@@ -12,14 +12,6 @@ use Clube\Kernel\Database\Seeder;
 use Clube\Kernel\Http\HttpKernel;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleManager;
-use Clube\Modules\Eventos\Domain\EventoRepository;
-use Clube\Modules\Inscricoes\Domain\DadosConvidado;
-use Clube\Modules\Inscricoes\Domain\Inscricao;
-use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
-use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
-use Clube\Modules\Pagamentos\Domain\Pagamento;
-use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
-use Clube\Shared\Dinheiro;
 use Clube\Tests\BancoDeTeste;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\TestCase;
@@ -31,10 +23,8 @@ use Psr\Container\ContainerInterface;
  */
 abstract class SistemaCompletoTestCase extends TestCase
 {
-    protected const string TOKEN_CONVITE = 'cvt_00000000000000000000000000000001';
-    protected const string CODIGO_INSCRICAO = 'ins_00000000000000000000000000000001';
-
-    private string $referencia = '';
+    /** @var array<string,string> parâmetro de endereço => exemplo que existe no banco do teste */
+    private array $parametros = [];
 
     protected function setUp(): void
     {
@@ -68,18 +58,10 @@ abstract class SistemaCompletoTestCase extends TestCase
             $container->get(ModuleManager::class)->register($modulo);
         }
 
-        $container->get(EventoRepository::class)->definirTokenConvite(1, self::TOKEN_CONVITE);
-        $inscricaoId = $container->get(InscricaoRepository::class)->salvar(new Inscricao(
-            id: null,
-            eventoId: 1,
-            associadoId: null,
-            valor: new Dinheiro(8000),
-            situacao: SituacaoInscricao::Pendente,
-            convidado: new DadosConvidado('Roberto Lima'),
-            codigo: self::CODIGO_INSCRICAO,
-        ));
-        $this->referencia = $container->get(PagamentoRepository::class)
-            ->abrir(Pagamento::novo($inscricaoId, new Dinheiro(8000), 'simulado'))->referencia;
+        $this->parametros = ['id' => '1'];
+        foreach (glob(CodigoFonte::raiz() . '/tests/Modules/*/preparo.php') ?: [] as $arquivo) {
+            $this->parametros += (require $arquivo)($container);
+        }
 
         return $container;
     }
@@ -130,14 +112,12 @@ abstract class SistemaCompletoTestCase extends TestCase
      */
     protected function preencher(string $caminho): string
     {
-        return (string) preg_replace_callback('#\{(\w+)(?::[^{}]+)?\}#', fn (array $m): string => match ($m[1]) {
-            'id' => '1',
-            'nome' => 'Maria',
-            'token' => self::TOKEN_CONVITE,
-            'codigo' => self::CODIGO_INSCRICAO,
-            'referencia' => $this->referencia,
-            default => self::fail("Parâmetro de rota novo: {$m[1]}. Acrescente um exemplo válido em preencher()."),
-        }, $caminho);
+        return (string) preg_replace_callback(
+            '#\{(\w+)(?::(?:[^{}]|\{[^{}]*\})+)?\}#',
+            fn (array $m): string => $this->parametros[$m[1]]
+                ?? self::fail("Parâmetro de rota novo: {$m[1]}. Devolva um exemplo em tests/Modules/<Módulo>/preparo.php."),
+            $caminho,
+        );
     }
 
     private static function configuracao(): Config

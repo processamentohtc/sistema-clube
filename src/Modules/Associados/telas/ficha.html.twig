@@ -9,12 +9,15 @@
     <div class="cartao">
         <h1>{{ a.nome }}</h1>
         <div class="acoes">
-            <a href="/associados/{{ a.id }}/editar" class="btn btn-primary">Editar</a>
+            {% if pode('associados.editar') %}<a href="/associados/{{ a.id }}/editar" class="btn btn-primary">Editar</a>{% endif %}
+            {% if pode('identidade.editar') and tela_existe('/gestao/associados/' ~ a.id ~ '/acesso') %}
+                <a href="/gestao/associados/{{ a.id }}/acesso" class="btn btn-outline-primary">Acesso ao portal</a>
+            {% endif %}
             <a href="/associados/{{ a.id }}/exportar" class="btn btn-outline-primary">Exportar (LGPD)</a>
-            <form method="post" action="/associados/{{ a.id }}/excluir"
+            {% if pode('associados.excluir') %}<form method="post" action="/associados/{{ a.id }}/excluir"
                   data-confirmar="Excluir {{ a.nome }}? O associado sai da lista, mas o histórico é preservado e a ação fica registrada na auditoria." data-confirmar-acao="Excluir">
                 <button type="submit" class="btn btn-outline-danger">Excluir</button>
-            </form>
+            </form>{% endif %}
         </div>
 
         <dl class="dados">

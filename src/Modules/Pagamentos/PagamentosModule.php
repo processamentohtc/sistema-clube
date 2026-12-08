@@ -49,6 +49,7 @@ final class PagamentosModule extends Modulo
         ]);
         $routes->post('/inscricao/{codigo:ins_[a-f0-9]+}/pagar', [PagamentoController::class, 'pagarComoConvidado'], [
             'public' => true,
+            'endereco_secreto' => true,
             'auditoria' => ['Pagamento', 'Pediu para pagar a taxa de uma inscrição de convidado.'],
         ]);
         $routes->post('/pagamentos/aviso', [PagamentoController::class, 'receberAviso'], [

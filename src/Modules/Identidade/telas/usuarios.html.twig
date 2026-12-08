@@ -1,0 +1,46 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Usuários · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Usuários'} %}{% endblock %}
+
+{% block conteudo %}
+    <div class="acoes">
+        {% if pode('identidade.editar') %}
+            <a href="/gestao/usuarios/novo" class="btn btn-primary acao-principal">{{ t.icone('mais') }}Nova pessoa da equipe</a>
+        {% endif %}
+        {% if pode('identidade.papeis') %}
+            <a href="/gestao/papeis" class="btn btn-outline-primary acao-principal">Papéis e permissões</a>
+        {% endif %}
+    </div>
+
+    <div class="cartao">
+        {{ f.busca('/gestao/usuarios', termo, 'Nome ou e-mail') }}
+
+        <table class="lista" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader" scope="col">Nome</th>
+                    <th role="columnheader" scope="col">E-mail</th>
+                    <th role="columnheader" scope="col">Acesso</th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                {% for u in pagina.itens %}
+                    <tr role="row">
+                        <td role="cell" class="principal"><a href="/gestao/usuarios/{{ u.id }}">{{ u.nome }}</a></td>
+                        <td role="cell" data-rotulo="E-mail">{{ u.email }}</td>
+                        <td role="cell" data-rotulo="Acesso">{{ not u.ativo ? 'Desativado' : (u.administrador ? 'Administrador' : (u.daEquipe ? 'Equipe' : 'Associado')) }}</td>
+                    </tr>
+                {% else %}
+                    <tr role="row"><td role="cell" colspan="3" class="suave">Nada encontrado para “{{ termo }}”.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {{ t.paginas(pagina, '/gestao/usuarios', termo ? {busca: termo} : {}) }}
+    </div>
+    <p class="suave">Para dar a um associado acesso ao portal, abra o cadastro dele em Associados.</p>
+{% endblock %}

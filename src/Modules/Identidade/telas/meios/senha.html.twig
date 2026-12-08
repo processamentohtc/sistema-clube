@@ -3,4 +3,4 @@
 {% if not identificado %}
     {{ f.campo('email', 'E-mail', {}, {}, {type: 'email', required: true, maxlength: 254, autocomplete: 'username', autocapitalize: 'none'}) }}
 {% endif %}
-{{ f.campo('senha', identificado ? 'Senha atual' : 'Senha', {}, erros|default({}), {type: 'password', required: true, maxlength: 1024, autocomplete: 'current-password'}) }}
+{{ f.campo('senha', identificado ? 'Sua senha atual' : 'Senha', {}, erros|default({}), {type: 'password', required: true, maxlength: 1024, autocomplete: 'current-password'}) }}

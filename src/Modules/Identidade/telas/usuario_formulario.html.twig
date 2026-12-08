@@ -1,0 +1,27 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}{{ u ? 'Editar usuário' : 'Nova pessoa da equipe' }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ u ? 'Editar usuário' : 'Nova pessoa da equipe' }}</h1>
+        {{ t.aviso('erro', erro) }}
+
+        <form method="post" action="/gestao/usuarios{{ u ? '/' ~ u.id }}">
+            {{ f.campo('nome', 'Nome completo *', valores, erros, {required: true, maxlength: 120, autocomplete: 'off'}) }}
+            {{ f.campo('email', 'E-mail *', valores, erros, {type: 'email', required: true, maxlength: 254, autocomplete: 'off', autocapitalize: 'none'}, 'É com ele que a pessoa entra.') }}
+            {% if not u or u.daEquipe %}
+                {{ f.marcar_varios('papeis', 'Papéis', papeis|map(p => {valor: p.id ~ '', rotulo: p.nome, dica: p.descricao}), valores.papeis|default([]), erros) }}
+            {% endif %}
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">{{ u ? 'Salvar' : 'Criar conta' }}</button>
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/usuarios{{ u ? '/' ~ u.id }}">Cancelar</a>
+            </div>
+        </form>
+        {% if not u %}<p class="suave">Depois, você gera um link para a pessoa criar a própria senha.</p>{% endif %}
+    </div>
+{% endblock %}

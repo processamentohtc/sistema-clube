@@ -1,0 +1,24 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Acesso ao portal · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>Dar acesso ao portal</h1>
+        {{ t.aviso('erro', erro) }}
+        <p><strong>{{ nome }}</strong> poderá ver os próprios dados e se inscrever em eventos.</p>
+
+        <form method="post" action="/gestao/associados/{{ id }}/acesso">
+            {{ f.campo('email', 'E-mail *', valores, erros, {type: 'email', required: true, maxlength: 254, autocomplete: 'off', autocapitalize: 'none'}, 'É com ele que o associado entra.') }}
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">Criar acesso</button>
+                <a class="btn btn-outline-primary acao-principal" href="/associados/{{ id }}">Cancelar</a>
+            </div>
+        </form>
+        <p class="suave">Depois, você gera um link para o associado criar a própria senha.</p>
+    </div>
+{% endblock %}

@@ -7,7 +7,9 @@
 {% block topo %}{% include "_nav.html.twig" with {tela: 'Setores'} %}{% endblock %}
 
 {% block conteudo %}
+    {% if pode('setores.editar') %}
     <a href="/gestao/setores/novo" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Novo setor</a>
+    {% endif %}
 
     <div class="cartao">
         {{ f.busca('/gestao/setores', termo, 'Procurar pelo nome') }}
@@ -19,7 +21,7 @@
             <tbody role="rowgroup">
                 {% for setor in pagina.itens %}
                     <tr role="row">
-                        <td role="cell" class="principal"><a href="/gestao/setores/{{ setor.id }}">{{ setor.nome }}</a></td>
+                        <td role="cell" class="principal">{% if pode('setores.editar') %}<a href="/gestao/setores/{{ setor.id }}">{{ setor.nome }}</a>{% else %}{{ setor.nome }}{% endif %}</td>
                     </tr>
                 {% else %}
                     <tr role="row"><td role="cell" class="suave">{{ termo ? 'Nada encontrado para “' ~ termo ~ '”.' : 'Nenhum setor cadastrado ainda.' }}</td></tr>

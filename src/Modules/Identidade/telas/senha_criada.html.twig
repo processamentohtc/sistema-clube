@@ -1,0 +1,15 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Senha criada · {{ app_nome }}{% endblock %}
+
+{% block classe_da_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>Senha criada</h1>
+        <p>Tudo certo. Agora é só entrar com o seu e-mail e a senha nova.</p>
+        <a class="btn btn-primary w-100" href="/entrar">Entrar</a>
+    </div>
+{% endblock %}

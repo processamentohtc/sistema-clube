@@ -6,7 +6,9 @@
 {% block topo %}{% include "_nav.html.twig" with {tela: 'Associados'} %}{% endblock %}
 
 {% block conteudo %}
+    {% if pode('associados.criar') %}
     <a href="/associados/novo" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Novo associado</a>
+    {% endif %}
 
     <div class="cartao">
         {# A mesma tabela: cartões no celular, colunas no computador (ADR 0014). Os role mantêm a leitura por voz. #}

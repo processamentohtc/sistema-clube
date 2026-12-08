@@ -6,14 +6,14 @@ namespace Clube\Modules\Identidade\Infrastructure;
 
 use Clube\Kernel\Auth\TokenAuth;
 use Clube\Kernel\Config\Config;
-use Clube\Kernel\Database\Carimbo;
-use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Module\DadosDeDemonstracao;
 use Clube\Kernel\Rbac\Papel;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Identidade\Domain\Contas;
-use Doctrine\DBAL\ParameterType;
-use Psr\Clock\ClockInterface;
+use Clube\Modules\Identidade\Domain\Credenciais;
+use Clube\Modules\Identidade\Domain\PapelRepository;
+use Clube\Modules\Identidade\Domain\Usuario;
+use Clube\Modules\Identidade\Domain\UsuarioRepository;
 
 /**
  * As contas para entrar em DESENVOLVIMENTO, com senhas conhecidas. Ficam só aqui, de
@@ -34,12 +34,13 @@ final class ContasDeDemonstracao implements DadosDeDemonstracao
     private const string INTEGRACAO_TOKEN = 'clube_devtoken_000000000000000000000000000000';
 
     public function __construct(
-        private readonly Connection $connection,
+        private readonly UsuarioRepository $usuarios,
+        private readonly PapelRepository $papeis,
         private readonly Contas $contas,
+        private readonly Credenciais $credenciais,
         private readonly AssociadoRepository $associados,
         private readonly TokenAuth $tokens,
         private readonly Config $config,
-        private readonly ClockInterface $relogio,
     ) {
     }
 
@@ -50,66 +51,39 @@ final class ContasDeDemonstracao implements DadosDeDemonstracao
 
     public function criar(): string
     {
-        $this->conta('Administrador', self::ADMIN_EMAIL, self::ADMIN_SENHA, Papel::Administrador);
+        $this->conta(new Usuario(null, 'Administrador', self::ADMIN_EMAIL, administrador: true), self::ADMIN_SENHA);
 
         foreach ($this->associados->todos() as $associado) {
             if ($associado->cpf()->valor() === self::PORTAL_CPF) {
-                $this->conta($associado->nome(), self::PORTAL_EMAIL, self::PORTAL_SENHA, null, $associado->id());
+                $this->conta(new Usuario(null, $associado->nome(), self::PORTAL_EMAIL, associadoId: $associado->id()), self::PORTAL_SENHA);
             }
         }
 
         // Sem senha: só entra por token.
-        $integracao = $this->conta('Integração (API)', self::INTEGRACAO_EMAIL, null, Papel::Integracao);
+        $papeis = [];
+        foreach ($this->papeis->todos() as $papel) {
+            if ($papel->nome === Papel::Integracao->value && $papel->id !== null) {
+                $papeis[] = $papel->id;
+            }
+        }
+        $integracao = $this->conta(new Usuario(null, 'Integração (API)', self::INTEGRACAO_EMAIL, papeis: $papeis), null);
         $this->tokens->registrarComValor($integracao, 'Token de desenvolvimento', self::INTEGRACAO_TOKEN);
 
         return sprintf('Contas garantidas: %s, %s e %s.', self::ADMIN_EMAIL, self::PORTAL_EMAIL, self::INTEGRACAO_EMAIL);
     }
 
-    private function conta(
-        string $nome,
-        string $email,
-        #[\SensitiveParameter] ?string $senha,
-        ?Papel $papel,
-        ?int $associadoId = null,
-    ): int {
-        $id = $this->contas->idPorEmail($email);
+    private function conta(Usuario $usuario, #[\SensitiveParameter] ?string $senha): int
+    {
+        $id = $this->contas->idPorEmail($usuario->email);
         if ($id !== null) {
             return $id;
         }
 
-        $db = $this->connection->db();
-        $agora = Carimbo::gravar($this->relogio->now());
-        $db->insert('usuarios', [
-            'nome' => $nome,
-            'email' => $email,
-            'is_admin' => $papel === Papel::Administrador,
-            'operacional' => $associadoId === null,
-            'associado_id' => $associadoId,
-            'ativo' => true,
-            'criado_em' => $agora,
-        ], [
-            'is_admin' => ParameterType::BOOLEAN,
-            'operacional' => ParameterType::BOOLEAN,
-            'ativo' => ParameterType::BOOLEAN,
-        ]);
-        $id = (int) $db->lastInsertId();
-
-        if ($papel !== null) {
-            $db->insert('papel_usuario', [
-                'papel_id' => (int) $db->fetchOne('SELECT id FROM papeis WHERE nome = ?', [$papel->value]),
-                'usuario_id' => $id,
-            ]);
-        }
+        $id = $this->usuarios->salvar($usuario);
         if ($senha !== null) {
             // Os testes criam estas contas centenas de vezes: lá, o cálculo é o mais leve.
             $custo = $this->config->get('app.env') === 'testing' ? ['memory_cost' => 8, 'time_cost' => 1] : [];
-            $db->insert('credenciais', [
-                'usuario_id' => $id,
-                'meio' => MeioSenha::NOME,
-                'identificador' => (string) $id,
-                'segredo' => password_hash($senha, PASSWORD_ARGON2ID, $custo),
-                'criada_em' => $agora,
-            ]);
+            $this->credenciais->definir($id, MeioSenha::NOME, password_hash($senha, PASSWORD_ARGON2ID, $custo));
         }
 
         return $id;

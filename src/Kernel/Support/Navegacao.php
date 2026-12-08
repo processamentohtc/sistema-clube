@@ -47,6 +47,14 @@ final class Navegacao
     }
 
     /**
+     * Para a tela oferecer só o que a pessoa pode fazer. Quem barra é sempre a rota.
+     */
+    public function pode(string $permissao): bool
+    {
+        return $this->rbac->allows($this->usuario, $permissao);
+    }
+
+    /**
      * Para onde a pessoa vai ao entrar: o primeiro item do menu dela.
      *
      * @param array<string,mixed> $usuario
@@ -66,7 +74,7 @@ final class Navegacao
     {
         $visiveis = array_values(array_filter(
             $this->itens[$menu],
-            fn (ItemDeMenu $i): bool => $i->permissao === null || $this->rbac->allows($this->usuario, $i->permissao),
+            fn (ItemDeMenu $i): bool => $i->permissao === null || $this->pode($i->permissao),
         ));
         usort($visiveis, static fn (ItemDeMenu $a, ItemDeMenu $b): int => $a->ordem <=> $b->ordem);
 

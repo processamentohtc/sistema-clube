@@ -90,6 +90,8 @@ return [
             'tela_existe',
             static fn (string $caminho): bool => (new Router($rotas))->match('GET', $caminho)[0] === Router::FOUND,
         ));
+        // pode('setores.editar'): a pessoa que está na tela tem esta permissão?
+        $twig->addFunction(new TwigFunction('pode', $navegacao->pode(...)));
         // servico('pagamentos'): o que outro módulo oferece às telas, ou nulo se desligado.
         $twig->addFunction(new TwigFunction('servico', $servicos->pedir(...)));
         $twig->addFilter(new TwigFilter('quando', $datas->quando(...)));

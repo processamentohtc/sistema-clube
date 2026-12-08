@@ -60,6 +60,20 @@
     </label>
 {% endmacro %}
 
+{# Várias caixas com o mesmo nome (nome[]), para escolher quantas quiser. opcoes: lista de {valor, rotulo, dica}. #}
+{% macro marcar_varios(nome, titulo, opcoes, marcados, erros = {}) %}
+    <fieldset class="grupo">
+        <legend>{{ titulo }}</legend>
+        {{ _self.erro(nome, erros) }}
+        {% for opcao in opcoes %}
+            <label class="marcar">
+                <input type="checkbox" name="{{ nome }}[]" value="{{ opcao.valor }}"{% if opcao.valor in marcados %} checked{% endif %}>
+                <span>{{ opcao.rotulo }}{% if opcao.dica|default('') %}<br><span class="suave">{{ opcao.dica }}</span>{% endif %}</span>
+            </label>
+        {% endfor %}
+    </fieldset>
+{% endmacro %}
+
 {# Procurar em uma lista. Envia ?busca= para o endereço da lista. #}
 {% macro busca(endereco, termo, rotulo = 'Procurar') %}
     <form method="get" action="{{ endereco }}" role="search" class="busca">

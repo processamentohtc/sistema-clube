@@ -141,6 +141,24 @@ final class Leitor
     }
 
     /**
+     * Várias caixas de marcar com o mesmo nome (nome="papeis[]"). Só aceita as opções oferecidas.
+     *
+     * @param list<string> $opcoes
+     * @return list<string>
+     */
+    public function marcados(string $campo, string $rotulo, array $opcoes): array
+    {
+        $recebidos = $this->dados[$campo] ?? [];
+        $validos = is_array($recebidos) ? array_values(array_intersect($opcoes, array_filter($recebidos, is_string(...)))) : [];
+        if (!is_array($recebidos) || count($validos) !== count($recebidos)) {
+            $this->recusar($campo, sprintf('Em “%s”, escolha entre as opções da lista.', $rotulo));
+        }
+        $this->valores[$campo] = $validos;
+
+        return $validos;
+    }
+
+    /**
      * Linhas repetidas do formulário, em que cada coluna chega como uma lista
      * (nome="dep_nome[]"). Linha com a primeira coluna vazia é ignorada.
      *

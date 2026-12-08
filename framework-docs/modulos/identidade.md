@@ -27,6 +27,25 @@ Tabela `credenciais`: uma pessoa, vários meios, cada um revogável. Guarda hash
 ## A primeira conta
 `php bin/console conta:administrador` pergunta nome, e-mail e senha. É o caminho em uma instalação de verdade, onde os dados de demonstração são recusados. Em desenvolvimento, as contas prontas estão em `Infrastructure/ContasDeDemonstracao.php`.
 
+## Administrar contas e papéis
+Regras e motivos no [ADR 0019](../adr/0019-administracao-de-contas.md).
+
+| Tela | Permissão |
+|---|---|
+| `/gestao/usuarios`: lista, com busca por nome ou e-mail, e a conta de cada pessoa | `identidade.ver` |
+| criar, editar, desativar, reativar e gerar link de senha | `identidade.editar` |
+| `/gestao/associados/{id}/acesso`: dar a um associado acesso ao portal (há um botão no cadastro dele) | `identidade.editar` |
+| `/gestao/papeis`: o que cada papel permite | `identidade.papeis` |
+| tornar ou deixar de ser administrador | `identidade.papeis`, **sendo administrador** e confirmando a própria senha |
+
+Ao nascer, só o administrador tem essas permissões. Para a secretaria criar acessos de associados, dê `identidade.ver` e `identidade.editar` ao papel dela: ela não consegue passar do que já pode.
+
+**Pessoa nova:** criar a conta → escolher os papéis → "Link para criar a senha" → enviar pelo WhatsApp → a pessoa cria a senha e entra.
+
+**Esqueceu a senha:** o mesmo link, pela conta da pessoa. A tela de entrar orienta a pedir à secretaria.
+
+**Saiu do clube:** desativar a conta. Se for um associado, excluir o cadastro dele já desativa o acesso ao portal.
+
 ## Acrescentar um meio
 1. Crie uma classe que implementa `MeioDeAutenticacao` (modelo: `MeioSenha`; em duas etapas: `tests/.../MeioCracha`).
 2. Crie a tela dela, só com os campos, em `telas/meios/` do módulo.

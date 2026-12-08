@@ -1,0 +1,62 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}{{ u.nome }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ u.nome }}</h1>
+        {{ t.aviso('erro', erro) }}
+        {% if not u.ativo %}
+            <p>{{ t.situacao('neutro', 'Conta desativada') }}</p>
+        {% elseif not pode_entrar %}
+            <p>{{ t.situacao('atencao', 'Ainda não tem senha') }}</p>
+            <p>Gere o link e envie à pessoa, para ela criar a própria senha.</p>
+        {% else %}
+            <p>{{ t.situacao('certo', 'Pode entrar') }}</p>
+        {% endif %}
+
+        <dl class="dados">
+            <dt>E-mail para entrar</dt><dd>{{ u.email }}</dd>
+            <dt>Acesso</dt>
+            <dd>{{ u.administrador ? 'Administrador: pode tudo' : (u.daEquipe ? 'Equipe' : 'Associado: só o portal') }}</dd>
+            {% if u.daEquipe %}<dt>Papéis</dt><dd>{{ papeis ? papeis|join(', ') : 'Nenhum' }}</dd>{% endif %}
+        </dl>
+
+        {% if sou_eu %}
+            <p class="suave">Esta é a sua conta. A senha se troca em <a href="/conta">Minha conta</a>; o acesso, outra pessoa é quem muda.</p>
+        {% endif %}
+        {% if pode('identidade.editar') %}
+            <div class="acoes">
+                {% if u.ativo and not sou_eu %}
+                    <a class="btn {{ pode_entrar ? 'btn-outline-primary' : 'btn-primary' }} acao-principal" href="/gestao/usuarios/{{ u.id }}/link">Link para criar a senha</a>
+                {% endif %}
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/usuarios/{{ u.id }}/editar">Editar</a>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if not sou_eu %}
+        <div class="acoes">
+            {% if sou_administrador and u.daEquipe and u.ativo %}
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/usuarios/{{ u.id }}/administrador">{{ u.administrador ? 'Retirar acesso de administrador' : 'Tornar administrador' }}</a>
+            {% endif %}
+            {% if pode('identidade.editar') and not u.administrador %}
+                <form method="post" action="/gestao/usuarios/{{ u.id }}/situacao"
+                      {% if u.ativo %}data-confirmar="Desativar a conta de {{ u.nome }}? A pessoa sai na hora de todos os aparelhos e não entra mais. O histórico continua." data-confirmar-acao="Desativar"{% endif %}>
+                    <input type="hidden" name="situacao" value="{{ u.ativo ? 'desativada' : 'ativa' }}">
+                    {% if u.ativo %}
+                        <button type="submit" class="btn btn-outline-danger acao-principal">Desativar conta</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-outline-primary acao-principal">Reativar conta</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {{ t.voltar('/gestao/usuarios', 'Voltar aos usuários') }}
+{% endblock %}

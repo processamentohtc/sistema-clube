@@ -16,16 +16,6 @@ interface Contas
     public function email(int $usuarioId): ?string;
 
     /**
-     * Inclui contas inativas: o e-mail continua sendo de alguém.
-     */
-    public function emailEmUso(string $email): bool;
-
-    /**
-     * Conta da equipe com acesso total, ainda sem meio de entrar.
-     */
-    public function criarAdministrador(string $nome, string $email): int;
-
-    /**
      * @return list<string> nomes dos papéis da pessoa
      */
     public function papeis(int $usuarioId): array;

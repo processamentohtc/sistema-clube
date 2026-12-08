@@ -1,0 +1,29 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Administrador · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ u.administrador ? 'Retirar o acesso de administrador' : 'Tornar administrador' }}</h1>
+        {{ t.aviso('erro', erro) }}
+        {% if u.administrador %}
+            <p><strong>{{ u.nome }}</strong> deixará de poder tudo e ficará só com os papéis que tiver.</p>
+        {% else %}
+            <p><strong>{{ u.nome }}</strong> poderá ver e alterar <strong>tudo</strong>, inclusive a auditoria e as outras contas. Para o dia a dia, um papel costuma bastar.</p>
+        {% endif %}
+
+        <form method="post" action="/gestao/usuarios/{{ u.id }}/administrador">
+            <input type="hidden" name="acesso" value="{{ u.administrador ? 'comum' : 'total' }}">
+            <p>Confirme que é você:</p>
+            {% if meio %}{% include meio.tela with {identificado: true, dados: {}, erros: {}} only %}{% endif %}
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">Confirmar</button>
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/usuarios/{{ u.id }}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

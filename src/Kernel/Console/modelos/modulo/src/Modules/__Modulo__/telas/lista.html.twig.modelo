@@ -7,7 +7,9 @@
 {% block topo %}{% include "_nav.html.twig" with {tela: '__Rotulos__'} %}{% endblock %}
 
 {% block conteudo %}
+    {% if pode('__chave__.editar') %}
     <a href="__endereco__/nov__o__" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Nov__o__ __rotulo__</a>
+    {% endif %}
 
     <div class="cartao">
         {{ f.busca('__endereco__', termo, 'Procurar pelo nome') }}
@@ -19,7 +21,7 @@
             <tbody role="rowgroup">
                 {% for __variavel__ in pagina.itens %}
                     <tr role="row">
-                        <td role="cell" class="principal"><a href="__endereco__/{{ __variavel__.id }}">{{ __variavel__.nome }}</a></td>
+                        <td role="cell" class="principal">{% if pode('__chave__.editar') %}<a href="__endereco__/{{ __variavel__.id }}">{{ __variavel__.nome }}</a>{% else %}{{ __variavel__.nome }}{% endif %}</td>
                     </tr>
                 {% else %}
                     <tr role="row"><td role="cell" class="suave">{{ termo ? 'Nada encontrado para “' ~ termo ~ '”.' : 'Nenhum__a__ __rotulo__ cadastrad__o__ ainda.' }}</td></tr>

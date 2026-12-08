@@ -22,7 +22,7 @@
         </form>
     </div>
 
-    {% if id %}
+    {% if id and pode('__chave__.excluir') %}
         <form method="post" action="__endereco__/{{ id }}/excluir" class="mb-3"
               data-confirmar="Excluir {{ valores.nome|default('est__e__ __rotulo__') }}? O histórico é preservado." data-confirmar-acao="Excluir">
             <button type="submit" class="btn btn-outline-danger acao-principal">Excluir __rotulo__</button>

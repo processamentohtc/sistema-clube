@@ -1,0 +1,27 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Link para criar a senha · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>Link para {{ u.nome }} criar a senha</h1>
+        {{ t.aviso('erro', erro) }}
+        <p>O link vale por {{ horas }} horas e uma vez só. Quem o abrir entra como {{ u.nome }}: envie apenas para essa pessoa.</p>
+        <p>Se ela já tem senha, a atual continua valendo até o link ser usado. Um link novo cancela o anterior.</p>
+
+        <form method="post" action="/gestao/usuarios/{{ u.id }}/link">
+            {% if meio %}
+                <p>Esta conta é de um administrador. Confirme que é você:</p>
+                {% include meio.tela with {identificado: true, dados: {}, erros: {}} only %}
+            {% endif %}
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">Gerar link</button>
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/usuarios/{{ u.id }}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

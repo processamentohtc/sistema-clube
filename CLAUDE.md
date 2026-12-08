@@ -138,10 +138,13 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**337 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**381 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
+
+> **Contas e papéis** (ADR `0019`): ninguém dá o que não tem nem muda o próprio acesso. A regra mora em `Autoridade`; nunca a
+> contorne nem repita. Ao mexer nela, desligue cada regra de propósito e confirme que `AdministracaoDeContasTest` acusa.
 
 > **Recusas:** em um controller, `throw new NaoEncontrado('...')`; a tela sai pronta. Nunca monte uma resposta 4xx à mão.
 
@@ -154,13 +157,13 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Teste em um iPhone de verdade **adiado pelo clube**, que não tem um agora (lista em `planejamento.md`). Teste só no tamanho de iPhone.
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
-- **Não há telas para administrar usuários** (criar conta, papéis, permissões, redefinir senha): só `conta:administrador`. É a E7.1.
+- Sem envio de e-mail: o link de senha é entregue por quem administra (WhatsApp), e ninguém é avisado de mudança na própria conta.
 - **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E7.1, E5.4, E5.3...). Depois, Fase 3 do produto:
+**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E5.4, E5.3, E6...). Depois, Fase 3 do produto:
 Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

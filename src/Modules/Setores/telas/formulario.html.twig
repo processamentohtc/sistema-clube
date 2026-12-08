@@ -22,7 +22,7 @@
         </form>
     </div>
 
-    {% if id %}
+    {% if id and pode('setores.excluir') %}
         <form method="post" action="/gestao/setores/{{ id }}/excluir" class="mb-3"
               data-confirmar="Excluir {{ valores.nome|default('este setor') }}? O histórico é preservado." data-confirmar-acao="Excluir">
             <button type="submit" class="btn btn-outline-danger acao-principal">Excluir setor</button>

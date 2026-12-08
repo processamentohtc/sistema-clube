@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { medir, medirLetraDobrada, medirPadrao } from './medidas.js';
-import { ASSOCIADO, CONVITE } from './playwright.config.js';
+import { ADMIN, ASSOCIADO, CONVITE } from './playwright.config.js';
 
 /** Os caminhos completos, como a pessoa os percorre. Cada tela do caminho segue as mesmas regras. */
 const conferir = async (page, info, nome) => {
@@ -80,4 +80,44 @@ test('sem ter entrado, a pessoa entra e cai na tela que queria', async ({ page }
     await tocar(page, 'link', 'Entrar');
     await expect(page.locator('input[name=para]')).toHaveValue('/portal/eventos/1');
     await conferir(page, info, 'entrar-com-destino');
+});
+
+test.describe('administrador', () => {
+    test.use({ storageState: ADMIN });
+
+    test('cria uma conta, envia o link, e a pessoa cria a senha e entra', async ({ page, browser }, info) => {
+        const email = `pessoa-${info.project.name}@clube.test`;
+        await page.goto('/gestao/usuarios/novo');
+        await page.getByLabel('Nome completo').fill(`Pessoa ${info.project.name}`);
+        await page.getByLabel('E-mail').fill(email);
+        await page.getByLabel('Secretaria').check();
+        await tocar(page, 'button', 'Criar conta');
+        await expect(page.getByText('Ainda não tem senha')).toBeVisible();
+        await conferir(page, info, 'conta-1-nova');
+
+        await tocar(page, 'link', 'Link para criar a senha');
+        await tocar(page, 'button', 'Gerar link');
+        await expect(page.getByRole('heading', { name: 'Link pronto' })).toBeVisible();
+        await conferir(page, info, 'conta-2-link');
+        const endereco = await page.locator('.endereco a').getAttribute('href');
+
+        // A pessoa, no aparelho dela.
+        const { baseURL, viewport, isMobile, hasTouch, userAgent, deviceScaleFactor } = info.project.use;
+        const outro = await browser.newContext({ baseURL, viewport, isMobile, hasTouch, userAgent, deviceScaleFactor, storageState: undefined });
+        const dela = await outro.newPage();
+        await dela.goto(info.project.use.baseURL + endereco);
+        await expect(dela.getByRole('button', { name: 'Mostrar: Senha' })).toBeVisible();
+        await conferir(dela, info, 'conta-3-criar-senha');
+        await dela.getByLabel('Senha', { exact: true }).fill('saque e voleio');
+        await dela.getByLabel('Repita a senha', { exact: true }).fill('saque e voleio');
+        await tocar(dela, 'button', 'Criar senha');
+        await expect(dela.getByRole('heading', { name: 'Senha criada' })).toBeVisible();
+
+        await tocar(dela, 'link', 'Entrar');
+        await dela.getByLabel('E-mail', { exact: true }).fill(email);
+        await dela.getByLabel('Senha', { exact: true }).fill('saque e voleio');
+        await dela.getByRole('button', { name: 'Entrar', exact: true }).click();
+        await expect(dela).toHaveURL(/\/associados$/);
+        await outro.close();
+    });
 });

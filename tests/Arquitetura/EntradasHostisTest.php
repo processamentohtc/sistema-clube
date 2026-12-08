@@ -103,7 +103,8 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
     /**
      * Os exemplos de cada módulo.
      *
-     * @return array<string, array{?string, array<string,mixed>}> rota => [conta que age, campos válidos]
+     * @return array<string, array{0:?string, 1:array<string,mixed>, 2?:bool}> rota => [conta que age, campos válidos,
+     *         false se o envio aceito não redireciona]
      */
     private static function exemplos(): array
     {
@@ -126,14 +127,15 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
     }
 
     /**
-     * Rotas com campos que respondem redirecionando. As de acesso têm testes próprios (AcessoTest).
+     * Rotas com campos que respondem redirecionando.
      *
      * @return iterable<string, array{string}>
      */
     public static function cadaFormulario(): iterable
     {
-        foreach (self::exemplos() as $rota => [, $campos]) {
-            if ($campos !== [] && !str_starts_with($rota, 'POST /entrar') && $rota !== 'POST /conta/senha') {
+        foreach (self::exemplos() as $rota => $exemplo) {
+            $campos = $exemplo[1];
+            if ($campos !== [] && ($exemplo[2] ?? true)) {
                 yield $rota => [$rota];
             }
         }

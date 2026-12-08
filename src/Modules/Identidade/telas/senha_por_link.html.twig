@@ -1,0 +1,24 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Criar senha · {{ app_nome }}{% endblock %}
+
+{% block classe_da_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>Olá, {{ nome }}</h1>
+        <p>Crie a senha com que você vai entrar. O seu e-mail de acesso é <strong class="endereco">{{ email }}</strong>.</p>
+        {{ t.aviso('erro', erro) }}
+
+        <form method="post" action="/senha/{{ chave }}">
+            {# Para o celular guardar a senha junto do e-mail certo. #}
+            <input type="hidden" name="email" value="{{ email }}" autocomplete="username">
+            {{ f.campo('senha_nova', 'Senha', {}, erros, {type: 'password', required: true, minlength: 10, maxlength: 1024, autocomplete: 'new-password'},
+                'Use pelo menos 10 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.') }}
+            {{ f.campo('senha_repetida', 'Repita a senha', {}, erros, {type: 'password', required: true, maxlength: 1024, autocomplete: 'new-password'}) }}
+            <button type="submit" class="btn btn-primary w-100">Criar senha</button>
+        </form>
+    </div>
+{% endblock %}

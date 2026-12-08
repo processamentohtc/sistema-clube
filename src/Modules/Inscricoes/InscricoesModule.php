@@ -89,16 +89,24 @@ final class InscricoesModule extends Modulo
         // Página PÚBLICA por token: inscrição de convidado (sem conta).
         $routes->get('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'abrir'], [
             'public' => true,
+            'endereco_secreto' => true,
             'auditoria' => ['Acesso', 'Abriu a página de inscrição de convidado.'],
         ]);
         $routes->post('/convite/{token:[A-Za-z0-9_]+}', [ConviteController::class, 'inscrever'], [
             'public' => true,
+            'endereco_secreto' => true,
             'auditoria' => ['Inscrição', 'Enviou uma inscrição de convidado.'],
         ]);
         $routes->get('/inscricao/{codigo:ins_[a-f0-9]+}', [ConviteController::class, 'comprovante'], [
             'public' => true,
+            'endereco_secreto' => true,
             'auditoria' => ['Consulta de dados pessoais', 'Consultou o comprovante de uma inscrição de convidado.'],
         ]);
+    }
+
+    public function titulo(): string
+    {
+        return 'Inscrições';
     }
 
     public function ligacoes(): array

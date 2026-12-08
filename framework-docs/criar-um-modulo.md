@@ -37,6 +37,7 @@ tests/Modules/Quadras/
   QuadrasTest.php      o comportamento
   exemplos.php         um envio válido por rota de escrita, que será atacado
   telas.json           telas conferidas em tamanho de celular
+  preparo.php          só se houver parâmetro de endereço além de {id}: devolve um exemplo
 framework-docs/modulos/quadras.md
 ```
 Fora daí, só muda a linha em `config/modulos.php`, que o comando escreve.
@@ -74,10 +75,13 @@ Nunca use a tabela, o repositório ou o controller de outro módulo. Nunca crie 
 - Nome: `modulo.acao`, com a descrição que a pessoa lê.
 - **Privado por padrão:** sem papéis, só o administrador. Conceda com `[Papel::Secretaria]` se o clube pediu.
 - `db:migrate` cria a permissão uma vez. Mudar os papéis no código depois **não** altera um banco existente: a decisão passa a ser do clube.
+- Depois de publicado, o administrador concede as permissões em **Usuários → Papéis e permissões**. O módulo aparece lá sozinho, com o `titulo()` dele.
+- Na tela, mostre só o que a pessoa pode: `{% if pode('quadras.editar') %}`.
 
 ## 7. Antes de publicar
 - [ ] `composer verificar` passa.
 - [ ] Toda rota tem permissão ou área, e uma frase de auditoria que um leigo entende.
+- [ ] Endereço que abre para quem o conhece tem `'endereco_secreto' => true`.
 - [ ] Dado pessoal: só o necessário, e fora das frases da auditoria.
 - [ ] `telas.json` lista as telas novas; a documentação do módulo está completa.
 - [ ] Desligar o módulo em `config/modulos.php` não quebra nada (um teste confere).

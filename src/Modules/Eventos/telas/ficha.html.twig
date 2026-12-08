@@ -9,18 +9,20 @@
     <div class="cartao">
         <h1>{{ e.titulo }}</h1>
         <div class="acoes">
-            <a class="btn btn-primary" href="/gestao/eventos/{{ e.id }}/editar">Editar</a>
-            <a class="btn btn-outline-primary" href="/gestao/eventos/{{ e.id }}/inscricoes">Ver inscritos</a>
-            {% if tela_existe('/gestao/eventos/' ~ e.id ~ '/pagamentos') %}
+            {% if pode('eventos.editar') %}<a class="btn btn-primary" href="/gestao/eventos/{{ e.id }}/editar">Editar</a>{% endif %}
+            {% if pode('inscricoes.ver') and tela_existe('/gestao/eventos/' ~ e.id ~ '/inscricoes') %}
+                <a class="btn btn-outline-primary" href="/gestao/eventos/{{ e.id }}/inscricoes">Ver inscritos</a>
+            {% endif %}
+            {% if pode('pagamentos.ver') and tela_existe('/gestao/eventos/' ~ e.id ~ '/pagamentos') %}
                 <a class="btn btn-outline-primary" href="/gestao/eventos/{{ e.id }}/pagamentos">Ver pagamentos</a>
             {% endif %}
             {% if e.situacao.ehPublico %}
                 <a class="btn btn-outline-primary" href="/eventos/{{ e.id }}" target="_blank" rel="noopener">Ver página pública</a>
             {% endif %}
-            <form method="post" action="/gestao/eventos/{{ e.id }}/excluir"
+            {% if pode('eventos.excluir') %}<form method="post" action="/gestao/eventos/{{ e.id }}/excluir"
                   data-confirmar="Excluir este evento? O registro é preservado para histórico e auditoria." data-confirmar-acao="Excluir">
                 <button type="submit" class="btn btn-outline-danger">Excluir</button>
-            </form>
+            </form>{% endif %}
         </div>
 
         <dl class="dados">

@@ -6,7 +6,9 @@
 {% block topo %}{% include "_nav.html.twig" with {tela: 'Eventos'} %}{% endblock %}
 
 {% block conteudo %}
+    {% if pode('eventos.criar') %}
     <a href="/gestao/eventos/novo" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Novo evento</a>
+    {% endif %}
 
     <div class="cartao">
         <table class="lista" role="table">

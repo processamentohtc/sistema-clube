@@ -49,6 +49,7 @@
                 {{ f.campo_repetido('ds_item', 2, 'Nome 2', '') }}
             </div>
         </fieldset>
+        {{ f.marcar_varios('ds_varios', 'Escolher vários', [{valor: 'a', rotulo: 'Secretaria', dica: 'Atendimento e cadastros'}, {valor: 'b', rotulo: 'Portaria'}], ['a']) }}
         {{ f.marcar('ds_marcar', 'Caixa de marcar: o texto inteiro pode ser tocado.', true) }}
     </section>
 

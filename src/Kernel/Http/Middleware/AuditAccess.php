@@ -42,9 +42,14 @@ final class AuditAccess implements MiddlewareInterface
         // Contexto para os eventos de domínio que ocorrerão ao processar a requisição.
         $this->contexto->definir((string) $nome, $usuarioId, $ip, $userAgent);
 
-        /** @var array{opts?:array<string,mixed>, modulo?:?string}|null $rota */
+        /** @var array{path?:string, opts?:array<string,mixed>, modulo?:?string}|null $rota */
         $rota = $request->getAttribute('route');
         [$operacao, $frase] = ($rota['opts'] ?? [])['auditoria'] ?? ['Acesso', null];
+
+        // Quem lê a trilha não pode abrir um link que é de outra pessoa.
+        $caminho = (($rota['opts'] ?? [])['endereco_secreto'] ?? false) === true
+            ? (string) preg_replace('/\{(\w+):.*?\}(?=\/|$)/', '{$1}', (string) ($rota['path'] ?? ''))
+            : Texto::paraRegistro($request->getUri()->getPath(), 400);
 
         $status = 500; // se algo falhar no caminho, a tentativa também fica registrada
         try {
@@ -55,7 +60,7 @@ final class AuditAccess implements MiddlewareInterface
         } finally {
             $this->events->dispatch(new AccessOccurred(
                 metodo: $request->getMethod(),
-                caminho: Texto::paraRegistro($request->getUri()->getPath(), 400),
+                caminho: $caminho,
                 status: $status,
                 usuario: (string) $nome,
                 ip: $ip,

@@ -32,6 +32,14 @@ abstract class Modulo
     }
 
     /**
+     * Como as pessoas leem o nome do módulo. Troque se tiver acento ou mais de uma palavra.
+     */
+    public function titulo(): string
+    {
+        return $this->nome();
+    }
+
+    /**
      * Rotas, itens de menu, avisos e reações a eventos de outros módulos.
      */
     abstract public function register(

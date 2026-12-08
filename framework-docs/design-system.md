@@ -57,6 +57,7 @@ Nas telas: `{% import "componentes/tela.html.twig" as t %}` e `{% import "compon
 | Lista de opções | `f.selecao(nome, rótulo, opções, valores, erros, vazio, dica)`; opções são `{valor, rotulo}` |
 | Texto em várias linhas | `f.texto_longo(...)` |
 | Caixa de marcar | `f.marcar(nome, texto, marcado, atributos)` |
+| Escolher vários de uma lista | `f.marcar_varios(nome, título, opções, marcados, erros)`; no controller, `$l->marcados(...)` |
 | Vários campos com o mesmo nome | `f.campo_repetido(nome, número, rótulo, valor, atributos)` |
 | Campos lado a lado | `<div class="linha-de-campos">`; no celular ficam um embaixo do outro |
 | Campos que formam um conjunto | `<fieldset class="grupo">` com `<legend>` |
@@ -73,7 +74,7 @@ Nas telas: `{% import "componentes/tela.html.twig" as t %}` e `{% import "compon
 | Cartão que leva a outra tela | `t.cartao_link(endereço, título, texto, situação, tipo)` |
 | Situação em poucas palavras | `t.situacao('certo' \| 'atencao' \| 'info' \| 'neutro' \| 'erro', texto)`. O texto diz tudo; a cor só reforça |
 | Valor em dinheiro | `t.valor(dinheiro)`, que escreve "Gratuito" em vez de "R$ 0,00" |
-| Enviar um link | `t.compartilhar(rótulo, título, endereço)` |
+| Enviar um link | `t.compartilhar(rótulo, título, endereço, principal)` |
 | Dados de um registro | `<dl class="dados">` |
 | Itens separados por linha | `class="item"` |
 | Texto menos importante | `class="suave"` |

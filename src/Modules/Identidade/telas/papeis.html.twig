@@ -1,0 +1,22 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Papéis · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Papéis'} %}{% endblock %}
+
+{% block conteudo %}
+    <a href="/gestao/papeis/novo" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Novo papel</a>
+
+    <p>Um papel reúne permissões. Cada pessoa da equipe pode o que os papéis dela permitem; o administrador pode tudo.</p>
+    {% for linha in linhas %}
+        {{ t.cartao_link(
+            '/gestao/papeis/' ~ linha.papel.id,
+            linha.papel.nome,
+            (linha.papel.descricao ? linha.papel.descricao ~ ' · ') ~ (linha.pessoas == 0 ? 'ninguém com este papel' : (linha.pessoas == 1 ? '1 pessoa' : linha.pessoas ~ ' pessoas')),
+        ) }}
+    {% endfor %}
+
+    {{ t.voltar('/gestao/usuarios', 'Voltar aos usuários') }}
+{% endblock %}

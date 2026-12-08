@@ -7,12 +7,11 @@ namespace Clube\Modules\Identidade\Application;
 use Clube\Kernel\Database\Transacao;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Identidade\Domain\AdministradorCriado;
-use Clube\Modules\Identidade\Domain\Contas;
 use Clube\Modules\Identidade\Domain\Credenciais;
 use Clube\Modules\Identidade\Domain\ProtetorDeSenha;
 use Clube\Modules\Identidade\Domain\SenhaNova;
-use Clube\Shared\Email;
-use Clube\Shared\NomeDePessoa;
+use Clube\Modules\Identidade\Domain\Usuario;
+use Clube\Modules\Identidade\Domain\UsuarioRepository;
 
 /**
  * Caso de uso: criar a primeira conta de uma instalação, que não tem por onde entrar.
@@ -20,7 +19,7 @@ use Clube\Shared\NomeDePessoa;
 final class CriarAdministrador
 {
     public function __construct(
-        private readonly Contas $contas,
+        private readonly UsuarioRepository $usuarios,
         private readonly Credenciais $credenciais,
         private readonly ProtetorDeSenha $protetor,
         private readonly Transacao $transacao,
@@ -30,18 +29,17 @@ final class CriarAdministrador
 
     public function executar(string $nome, string $email, #[\SensitiveParameter] string $senha): void
     {
-        $nome = (new NomeDePessoa($nome))->valor();
-        $email = (new Email($email))->valor();
+        $usuario = new Usuario(null, $nome, $email, administrador: true);
         $nova = new SenhaNova($senha);
-        $nova->recusarSeContem([$nome, $email]);
-        if ($this->contas->emailEmUso($email)) {
+        $nova->recusarSeContem([$usuario->nome, $usuario->email]);
+        if ($this->usuarios->emailEmUso($usuario->email)) {
             throw new \DomainException('Já existe uma conta com este e-mail.');
         }
 
-        $this->transacao->executar(function () use ($nome, $email, $nova): void {
-            $id = $this->contas->criarAdministrador($nome, $email);
+        $this->transacao->executar(function () use ($usuario, $nova): void {
+            $id = $this->usuarios->salvar($usuario);
             $this->credenciais->definir($id, $this->protetor->meio(), $this->protetor->proteger($nova->valor));
         });
-        $this->events->dispatch(new AdministradorCriado($nome));
+        $this->events->dispatch(new AdministradorCriado($usuario->nome));
     }
 }

@@ -1,5 +1,14 @@
 [
     {"nome": "entrar", "endereco": "/entrar", "quem": "visitante"},
     {"nome": "conta-associado", "endereco": "/conta", "quem": "associado"},
-    {"nome": "conta-equipe", "endereco": "/conta", "quem": "equipe"}
+    {"nome": "conta-equipe", "endereco": "/conta", "quem": "equipe"},
+    {"nome": "senha-criada", "endereco": "/senha-criada", "quem": "visitante"},
+    {"nome": "usuarios", "endereco": "/gestao/usuarios", "quem": "equipe"},
+    {"nome": "usuario", "endereco": "/gestao/usuarios/2", "quem": "equipe"},
+    {"nome": "usuario-novo", "endereco": "/gestao/usuarios/novo", "quem": "equipe"},
+    {"nome": "usuario-editar", "endereco": "/gestao/usuarios/3/editar", "quem": "equipe"},
+    {"nome": "usuario-link", "endereco": "/gestao/usuarios/2/link", "quem": "equipe"},
+    {"nome": "usuario-administrador", "endereco": "/gestao/usuarios/3/administrador", "quem": "equipe"},
+    {"nome": "papeis", "endereco": "/gestao/papeis", "quem": "equipe"},
+    {"nome": "papel", "endereco": "/gestao/papeis/2", "quem": "equipe"}
 ]

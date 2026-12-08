@@ -1,0 +1,19 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Link pronto · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>Link pronto</h1>
+        <p>Envie agora a <strong>{{ u.nome }}</strong>. Por segurança, ele não aparece de novo.</p>
+        <p class="endereco"><a href="{{ endereco }}">{{ endereco }}</a></p>
+        <p>{{ t.compartilhar('Enviar o link', 'Crie sua senha: ' ~ app_nome, endereco, true) }}</p>
+        <p class="suave">Vale por {{ horas }} horas e uma vez só.</p>
+    </div>
+
+    {{ t.voltar('/gestao/usuarios/' ~ u.id, 'Voltar a ' ~ u.nome) }}
+{% endblock %}

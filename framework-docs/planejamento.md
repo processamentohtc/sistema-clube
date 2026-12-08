@@ -13,10 +13,10 @@
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
 | **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 e E5.2 concluídas; próxima, E5.3 |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
-| **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
+| **E7** | Pronto para publicar, no clube ou fora | ⏳ E7.1 (usuários e papéis) concluída; o restante é obrigatório antes do uso real |
 | **E8** | Módulos completos em si mesmos | ✅ concluída em 08/12/2026 |
 
-**Ordem sugerida para fechar a fundação:** E7.1 (usuários e papéis) → E5.4 (auditoria detalhada) → E5.3 (telas da equipe) → E6 → restante da E7. A E7.1 vem primeiro porque todo módulo novo nasce visível só ao administrador, e ainda não há tela para dar permissão a outra pessoa.
+**Ordem sugerida para fechar a fundação:** E5.4 (auditoria detalhada) → E5.3 (telas da equipe) → E6 → restante da E7.
 
 Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube. A E7 pode esperar até perto da publicação.
 
@@ -173,7 +173,15 @@ O que o teste automático não alcança. Quinze minutos bastam:
 - **Pronto quando:** o portal mostra a situação vinda do simulado; com ele "fora do ar", mostra a última conhecida e se atualiza sozinho na volta.
 
 ### E7 — Pronto para publicar
-- **E7.1 Usuários e papéis pela tela:** criar e desativar contas, escolher papéis, conceder permissões, redefinir senha. Hoje só há o comando `conta:administrador`.
+- **E7.1 Usuários e papéis pela tela. ✅ concluída em 08/12/2026** ([ADR 0019](adr/0019-administracao-de-contas.md)):
+  - contas da equipe e acesso de associados ao portal, com busca; desativar tira a pessoa na hora;
+  - papéis e o que cada um permite; módulo novo aparece lá sozinho;
+  - link de uso único para a pessoa criar a própria senha, na primeira vez ou se esqueceu;
+  - ninguém dá o que não tem, nem muda o próprio acesso; administrador só com a confirmação da senha;
+  - as telas deixaram de oferecer botões que a pessoa não pode usar (`pode()`).
+  - **Corrigido no caminho:** associado excluído continuava com a conta do portal ativa; a auditoria guardava endereços secretos de convites e comprovantes, que abrem para quem os conhece.
+- **E-mail:** avisar a dona da conta quando alguém gerar um link ou mudar o acesso dela; "esqueci minha senha" sem passar pela secretaria.
+- Registro do servidor web sem os endereços secretos (`/senha/`, `/convite/`, `/inscricao/`).
 - `APP_URL`, HTTPS obrigatório em produção e área interna limitável por rede.
 - Comando que confere o ambiente e recusa configuração insegura. (Dados de demonstração em produção já são recusados, desde a E8.)
 - Guias de instalação nos dois cenários (servidor no clube e hospedagem externa), com backup e restauração **testada**.

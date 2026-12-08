@@ -40,7 +40,7 @@
 {% macro valor(dinheiro) %}{{ dinheiro.ehZero ? 'Gratuito' : dinheiro.formatado }}{% endmacro %}
 
 {# Enviar o link da tela, ou de outra, por mensagem. Só aparece se o aparelho permitir. #}
-{% macro compartilhar(rotulo, titulo, endereco = '') %}<button type="button" class="btn btn-outline-primary acao-principal" data-compartilhar="{{ endereco }}" data-titulo="{{ titulo }}" hidden>{{ rotulo }}</button>{% endmacro %}
+{% macro compartilhar(rotulo, titulo, endereco = '', principal = false) %}<button type="button" class="btn {{ principal ? 'btn-primary' : 'btn-outline-primary' }} acao-principal" data-compartilhar="{{ endereco }}" data-titulo="{{ titulo }}" hidden>{{ rotulo }}</button>{% endmacro %}
 
 {# Link para a tela anterior, no fim da página. #}
 {% macro voltar(endereco, texto) %}<a class="voltar" href="{{ endereco }}">{{ _self.icone('voltar') }}{{ texto }}</a>{% endmacro %}

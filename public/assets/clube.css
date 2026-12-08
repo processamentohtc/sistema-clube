@@ -233,12 +233,14 @@ summary:focus-visible,
 /* Vários botões lado a lado; quebram a linha no celular. */
 .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
 .acoes > form { margin: 0; }
+.acoes > form:has(> .acao-principal) { width: 100%; }
 
 /* A ação principal ocupa a largura no celular, ao alcance do polegar. */
 .acao-principal { width: 100%; }
 
 @media (min-width: 576px) {
     .acao-principal { width: auto; min-width: 12rem; }
+    .acoes > form:has(> .acao-principal) { width: auto; }
 }
 
 /* ---------------------------------------------------------------- Campos

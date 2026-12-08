@@ -1,0 +1,40 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}{{ papel ? papel.nome : 'Novo papel' }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <form method="post" action="/gestao/papeis{{ papel ? '/' ~ papel.id }}">
+        <div class="cartao">
+            <h1>{{ papel ? papel.nome : 'Novo papel' }}</h1>
+            {{ t.aviso('erro', erro) }}
+            {{ f.erro('permissoes', erros) }}
+            {{ f.campo('nome', 'Nome *', valores, erros, {required: true, maxlength: 60, autocomplete: 'off'} | merge(do_sistema ? {readonly: true} : {}), do_sistema ? 'Este papel faz parte do sistema: o nome não muda.' : null) }}
+            {{ f.campo('descricao', 'Para quem é', valores, erros, {maxlength: 200, autocomplete: 'off'}) }}
+        </div>
+
+        <div class="cartao">
+            <h2>O que este papel permite</h2>
+            {% for grupo in grupos %}
+                {{ f.marcar_varios('permissoes', grupo.titulo, grupo.opcoes, valores.permissoes|default([])) }}
+            {% endfor %}
+            <p class="suave">A mudança vale na hora para todos que têm o papel.</p>
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">Salvar</button>
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/papeis">Cancelar</a>
+            </div>
+        </div>
+    </form>
+
+    {% if papel and not do_sistema %}
+        <form method="post" action="/gestao/papeis/{{ papel.id }}/excluir" class="mb-3"
+              data-confirmar="Excluir o papel {{ papel.nome }}?" data-confirmar-acao="Excluir">
+            <button type="submit" class="btn btn-outline-danger acao-principal">Excluir papel</button>
+        </form>
+    {% endif %}
+
+    {{ t.voltar('/gestao/papeis', 'Voltar aos papéis') }}
+{% endblock %}

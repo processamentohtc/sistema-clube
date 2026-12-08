@@ -8,24 +8,36 @@ use Clube\Kernel\Auth\ConfirmacaoDeIdentidade;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\Modulo;
+use Clube\Kernel\Rbac\Permissao;
 use Clube\Kernel\Support\ItemDeMenu;
 use Clube\Kernel\Support\Navegacao;
+use Clube\Modules\Associados\Domain\AssociadoExcluido;
 use Clube\Modules\Identidade\Application\ConfirmacaoPorMeio;
+use Clube\Modules\Identidade\Application\MudarSituacaoDaConta;
 use Clube\Modules\Identidade\Domain\Contas;
 use Clube\Modules\Identidade\Domain\Credenciais;
+use Clube\Modules\Identidade\Domain\LinksDeSenha;
+use Clube\Modules\Identidade\Domain\PapelRepository;
 use Clube\Modules\Identidade\Domain\ProtetorDeSenha;
+use Clube\Modules\Identidade\Domain\UsuarioRepository;
 use Clube\Modules\Identidade\Infrastructure\ContasDeDemonstracao;
 use Clube\Modules\Identidade\Infrastructure\MeioSenha;
 use Clube\Modules\Identidade\Infrastructure\SqlContas;
 use Clube\Modules\Identidade\Infrastructure\SqlCredenciais;
+use Clube\Modules\Identidade\Infrastructure\SqlLinksDeSenha;
+use Clube\Modules\Identidade\Infrastructure\SqlPapelRepository;
+use Clube\Modules\Identidade\Infrastructure\SqlUsuarioRepository;
 use Clube\Modules\Identidade\Presentation\AcessoController;
 use Clube\Modules\Identidade\Presentation\ContaController;
 use Clube\Modules\Identidade\Presentation\CriarAdministradorCommand;
+use Clube\Modules\Identidade\Presentation\PapelController;
+use Clube\Modules\Identidade\Presentation\SenhaPorLinkController;
+use Clube\Modules\Identidade\Presentation\UsuarioController;
 use Psr\Container\ContainerInterface;
 
 /**
  * Módulo de identidade e acesso: entrar por qualquer meio ligado, sair, confirmar a
- * identidade e cuidar da própria conta. Os contratos, a sessão e o RBAC vivem no
+ * identidade, cuidar da própria conta e administrar as contas e os papéis. Os contratos, a sessão e o RBAC vivem no
  * núcleo (ADR 0008).
  */
 final class IdentidadeModule extends Modulo
@@ -36,6 +48,7 @@ final class IdentidadeModule extends Modulo
         ContainerInterface $container,
     ): void {
         $menu = $container->get(Navegacao::class);
+        $menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu('Usuários', '/gestao/usuarios', 'equipe', 75, 'identidade.ver'));
         $menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu('Minha conta', '/conta', 'conta', 90));
         $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Conta', '/conta', 'conta', 90));
 
@@ -69,6 +82,115 @@ final class IdentidadeModule extends Modulo
             'area' => 'conta',
             'auditoria' => ['Troca de senha', 'Pediu para trocar a própria senha.'],
         ]);
+
+        // Contas da equipe e dos associados.
+        $routes->get('/gestao/usuarios', [UsuarioController::class, 'index'], [
+            'permission' => 'identidade.ver',
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou a lista de usuários.'],
+        ]);
+        $routes->get('/gestao/usuarios/novo', [UsuarioController::class, 'novo'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Cadastro', 'Abriu o formulário de novo usuário.'],
+        ]);
+        $routes->post('/gestao/usuarios', [UsuarioController::class, 'salvar'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Cadastro', 'Enviou o cadastro de um usuário.'],
+        ]);
+        $routes->get('/gestao/usuarios/{id:\d+}', [UsuarioController::class, 'ver'], [
+            'permission' => 'identidade.ver',
+            'auditoria' => ['Consulta de dados pessoais', 'Consultou a conta de um usuário.'],
+        ]);
+        $routes->get('/gestao/usuarios/{id:\d+}/editar', [UsuarioController::class, 'editar'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Edição', 'Abriu a edição de um usuário.'],
+        ]);
+        $routes->post('/gestao/usuarios/{id:\d+}', [UsuarioController::class, 'salvar'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Edição', 'Enviou a alteração de um usuário.'],
+        ]);
+        $routes->post('/gestao/usuarios/{id:\d+}/situacao', [UsuarioController::class, 'mudarSituacao'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Situação da conta', 'Pediu para desativar ou reativar uma conta.'],
+        ]);
+        $routes->get('/gestao/usuarios/{id:\d+}/link', [UsuarioController::class, 'link'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Link de senha', 'Abriu a tela do link de senha de um usuário.'],
+        ]);
+        $routes->post('/gestao/usuarios/{id:\d+}/link', [UsuarioController::class, 'gerarLink'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Link de senha', 'Pediu um link para um usuário criar a senha.'],
+        ]);
+        $routes->get('/gestao/usuarios/{id:\d+}/administrador', [UsuarioController::class, 'administrador'], [
+            'permission' => 'identidade.papeis',
+            'auditoria' => ['Administrador', 'Abriu a tela que dá ou tira o acesso de administrador.'],
+        ]);
+        $routes->post('/gestao/usuarios/{id:\d+}/administrador', [UsuarioController::class, 'mudarAdministrador'], [
+            'permission' => 'identidade.papeis',
+            'auditoria' => ['Administrador', 'Pediu para mudar quem é administrador.'],
+        ]);
+        $routes->get('/gestao/associados/{id:\d+}/acesso', [UsuarioController::class, 'doAssociado'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Acesso ao portal', 'Abriu o acesso de um associado ao portal.'],
+        ]);
+        $routes->post('/gestao/associados/{id:\d+}/acesso', [UsuarioController::class, 'criarDoAssociado'], [
+            'permission' => 'identidade.editar',
+            'auditoria' => ['Acesso ao portal', 'Pediu para dar a um associado acesso ao portal.'],
+        ]);
+
+        // O que cada papel permite.
+        $routes->get('/gestao/papeis', [PapelController::class, 'index'], [
+            'permission' => 'identidade.papeis',
+            'auditoria' => ['Consulta', 'Consultou os papéis.'],
+        ]);
+        $routes->get('/gestao/papeis/novo', [PapelController::class, 'novo'], [
+            'permission' => 'identidade.papeis',
+            'auditoria' => ['Cadastro', 'Abriu o formulário de novo papel.'],
+        ]);
+        $routes->post('/gestao/papeis', [PapelController::class, 'salvar'], [
+            'permission' => 'identidade.papeis',
+            'auditoria' => ['Cadastro', 'Enviou o cadastro de um papel.'],
+        ]);
+        $routes->get('/gestao/papeis/{id:\d+}', [PapelController::class, 'editar'], [
+            'permission' => 'identidade.papeis',
+            'auditoria' => ['Edição', 'Abriu a edição de um papel.'],
+        ]);
+        $routes->post('/gestao/papeis/{id:\d+}', [PapelController::class, 'salvar'], [
+            'permission' => 'identidade.papeis',
+            'auditoria' => ['Edição', 'Enviou a alteração de um papel.'],
+        ]);
+        $routes->post('/gestao/papeis/{id:\d+}/excluir', [PapelController::class, 'excluir'], [
+            'permission' => 'identidade.papeis',
+            'auditoria' => ['Exclusão', 'Pediu para excluir um papel.'],
+        ]);
+
+        // A pessoa cria a própria senha pelo link que recebeu. O endereço é o segredo.
+        $routes->get('/senha/{chave:[a-f0-9]{64}}', [SenhaPorLinkController::class, 'abrir'], [
+            'public' => true,
+            'endereco_secreto' => true,
+            'auditoria' => ['Link de senha', 'Abriu um link para criar a senha.'],
+        ]);
+        $routes->post('/senha/{chave:[a-f0-9]{64}}', [SenhaPorLinkController::class, 'criar'], [
+            'public' => true,
+            'endereco_secreto' => true,
+            'auditoria' => ['Link de senha', 'Enviou uma senha nova pelo link.'],
+        ]);
+        $routes->get('/senha-criada', [SenhaPorLinkController::class, 'criada'], [
+            'public' => true,
+            'auditoria' => ['Link de senha', 'Viu a confirmação de senha criada.'],
+        ]);
+
+        // Associado excluído não continua entrando no portal.
+        $events->listen(
+            AssociadoExcluido::class,
+            static function (AssociadoExcluido $fato) use ($container): void {
+                $container->get(MudarSituacaoDaConta::class)->associadoExcluido($fato->associadoId);
+            },
+        );
+    }
+
+    public function titulo(): string
+    {
+        return 'Usuários e papéis';
     }
 
     public function ligacoes(): array
@@ -78,6 +200,21 @@ final class IdentidadeModule extends Modulo
             Credenciais::class => SqlCredenciais::class,
             ProtetorDeSenha::class => MeioSenha::class,
             ConfirmacaoDeIdentidade::class => ConfirmacaoPorMeio::class,
+            UsuarioRepository::class => SqlUsuarioRepository::class,
+            PapelRepository::class => SqlPapelRepository::class,
+            LinksDeSenha::class => SqlLinksDeSenha::class,
+        ];
+    }
+
+    /**
+     * Nascem só com o administrador. Quem as recebe nunca passa do que já pode (ADR 0019).
+     */
+    public function permissoes(): array
+    {
+        return [
+            new Permissao('identidade.ver', 'Ver usuários'),
+            new Permissao('identidade.editar', 'Criar, editar e desativar usuários'),
+            new Permissao('identidade.papeis', 'Definir o que cada papel permite'),
         ];
     }
 

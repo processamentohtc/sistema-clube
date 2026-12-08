@@ -58,6 +58,7 @@ Celular primeiro ([ADR 0014](adr/0014-celular-primeiro.md)), com Bootstrap local
 - **Início do portal:** registre uma fonte em `DestaquesDoPortal`, no `register()`. Modelo: `AgendaDoAssociado`.
 - **Uma decisão por tela.** Lista leva ao detalhe; o detalhe tem endereço próprio e a ação. Depois de gravar, responda com redirecionamento 303.
 - **Listas** têm busca e páginas: `Entrada::daLista($request)`, `f.busca(...)`, `t.paginas(...)` e, no repositório, `TextoDeBusca` e `Pagina`. Modelo: `Setores`.
+- **Só ofereça o que a pessoa pode fazer:** `{% if pode('setores.editar') %}`. É conforto; quem barra é a rota.
 - **Algo de outro módulo na tela:** `{% set pagamentos = servico('pagamentos') %}`, nulo se ele estiver desligado.
 - **Tela nova** entra em `tests/Modules/<Nome>/telas.json`; fluxo com vários passos, em `tests/celular/fluxos.spec.js`.
 
@@ -93,7 +94,7 @@ Ficam em `tests/Arquitetura` e rodam com `composer test`. Se uma falhar, **corri
 | Toda tela abre sem erro e **nenhum `GET` altera dados** | `RotasTest`, que visita todas as rotas |
 | Desligar qualquer módulo não quebra os outros | `RotasTest` |
 
-Rota nova entra no percurso sozinha. Se tiver um parâmetro com nome inédito, acrescente um exemplo em `SistemaCompletoTestCase::preencher()`.
+Rota nova entra no percurso sozinha. Se tiver um parâmetro com nome inédito, devolva um exemplo em `tests/Modules/<Nome>/preparo.php`.
 
 ## Rotas
 Declaradas no `register()` do módulo via `RouteCollector`:
@@ -109,6 +110,7 @@ $routes->get('/associados', [AssociadoController::class, 'index'], [
 - `['area' => 'portal']` ⇒ associado logado, sobre os próprios dados.
 - `['area' => 'conta']` ⇒ qualquer pessoa que entrou (equipe ou portal), sobre a própria conta.
 - `['auditoria' => ['Consulta', 'Consultou a lista de associados.']]` ⇒ obrigatório em toda rota: a operação e a frase que aparecem na trilha.
+- `['endereco_secreto' => true]` ⇒ quem conhece o endereço entra (convite, comprovante, link de senha). A auditoria não guarda o endereço aberto.
 - `['origem_externa' => true]` ⇒ dispensa a verificação de origem (CSRF). Só para rotas de máquina que conferem a autenticidade por outro meio ([ADR 0005](adr/0005-csrf-por-verificacao-de-origem.md)).
 - Alteração de dados **nunca** em rota `GET`: a proteção contra CSRF só age em métodos de escrita.
 
@@ -164,6 +166,7 @@ O usuário precisa poder criar bancos. Só bancos `clube_teste_*`, criados pelos
 
 ## Entrar e confirmar identidade
 - Novo meio de login: siga o roteiro do [módulo Identidade](modulos/identidade.md#acrescentar-um-meio). Nunca confira senha fora dele.
+- Regra sobre quem pode mexer em quem: `Autoridade`, no módulo Identidade ([ADR 0019](adr/0019-administracao-de-contas.md)). Nunca a repita em uma tela.
 - Ação sensível que precisa de "é você mesmo?": injete `ConfirmacaoDeIdentidade`. Modelo: `TrocarSenha`.
 
 ## Recado para a equipe
