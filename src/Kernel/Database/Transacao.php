@@ -7,7 +7,7 @@ namespace Clube\Kernel\Database;
 /**
  * Executa um bloco de escrita como "tudo ou nada" no banco operacional.
  * Permite que casos de uso que tocam mais de um agregado fiquem íntegros sem
- * conhecer PDO. Dispare eventos de domínio DEPOIS, com a gravação já garantida.
+ * conhecer o banco. Dispare eventos de domínio DEPOIS, com a gravação já garantida.
  */
 final class Transacao
 {
@@ -22,17 +22,6 @@ final class Transacao
      */
     public function executar(\Closure $bloco): mixed
     {
-        $pdo = $this->connection->pdo();
-        $pdo->beginTransaction();
-
-        try {
-            $resultado = $bloco();
-            $pdo->commit();
-
-            return $resultado;
-        } catch (\Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
-        }
+        return $this->connection->db()->transactional(static fn (): mixed => $bloco());
     }
 }

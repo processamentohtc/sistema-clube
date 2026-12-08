@@ -59,7 +59,7 @@ final class InscreverConvidado
             valor: $valor,
             situacao: $situacao,
             convidado: $convidado,
-            consentimentoEm: (new \DateTimeImmutable('now'))->format(DATE_ATOM),
+            consentimentoEm: new \DateTimeImmutable('now'),
             codigo: 'ins_' . bin2hex(random_bytes(16)),
         );
 

@@ -6,28 +6,28 @@ namespace Clube\Tests\Modules\Inscricoes;
 
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
-use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Associados\Domain\Associado;
-use Clube\Modules\Associados\Infrastructure\PdoAssociadoRepository;
+use Clube\Modules\Associados\Infrastructure\SqlAssociadoRepository;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
-use Clube\Modules\Eventos\Infrastructure\PdoEventoRepository;
+use Clube\Modules\Eventos\Infrastructure\SqlEventoRepository;
 use Clube\Modules\Inscricoes\Application\CancelarInscricao;
 use Clube\Modules\Inscricoes\Application\InscreverAssociado;
 use Clube\Modules\Inscricoes\Domain\InscricaoCancelada;
 use Clube\Modules\Inscricoes\Domain\InscricaoRealizada;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
-use Clube\Modules\Inscricoes\Infrastructure\PdoInscricaoRepository;
+use Clube\Modules\Inscricoes\Infrastructure\SqlInscricaoRepository;
 use Clube\Shared\Cpf;
 use Clube\Shared\Dinheiro;
+use Clube\Tests\BancoDeTeste;
 use DomainException;
 use PHPUnit\Framework\TestCase;
 
 final class InscricaoTest extends TestCase
 {
-    private PdoEventoRepository $eventos;
-    private PdoInscricaoRepository $inscricoes;
+    private SqlEventoRepository $eventos;
+    private SqlInscricaoRepository $inscricoes;
     private EventDispatcher $events;
     private InscreverAssociado $inscrever;
     private CancelarInscricao $cancelar;
@@ -35,17 +35,17 @@ final class InscricaoTest extends TestCase
     protected function setUp(): void
     {
         $raiz = dirname(__DIR__, 3);
-        $config = new Config(['database' => ['dsn' => 'sqlite::memory:']], $raiz);
+        $config = new Config(['database' => BancoDeTeste::vazio()], $raiz);
         $conexao = new Connection($config);
-        (new Migrator($conexao, $raiz . '/database/migrations'))->run();
+        BancoDeTeste::migrar($conexao);
 
         // Dois associados reais (ids 1 e 2) — satisfazem a FK e refletem o uso real.
-        $associados = new PdoAssociadoRepository($conexao);
+        $associados = new SqlAssociadoRepository($conexao);
         $associados->salvar(new Associado(id: null, nome: 'Carlos Andrade', cpf: new Cpf('529.982.247-25')));
         $associados->salvar(new Associado(id: null, nome: 'Ana Souza', cpf: new Cpf('168.995.350-09')));
 
-        $this->eventos = new PdoEventoRepository($conexao);
-        $this->inscricoes = new PdoInscricaoRepository($conexao);
+        $this->eventos = new SqlEventoRepository($conexao);
+        $this->inscricoes = new SqlInscricaoRepository($conexao);
         $this->events = new EventDispatcher();
         $this->inscrever = new InscreverAssociado($this->inscricoes, $this->eventos, $this->events);
         $this->cancelar = new CancelarInscricao($this->inscricoes, $this->eventos, $this->events);

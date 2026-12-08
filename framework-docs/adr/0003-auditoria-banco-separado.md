@@ -21,7 +21,7 @@ Gravar a trilha em um **banco de dados separado**, via uma conexão própria (`A
 4. **Imutabilidade**: sem caminho de escrita que altere/apague — só INSERT e SELECT.
 
 ## Consequências
-- Duas conexões PDO: operacional e de auditoria (hoje dois arquivos SQLite; em produção, bancos/servidores distintos via `AUDIT_DB_DSN`).
+- Duas conexões: operacional e de auditoria (hoje dois arquivos SQLite; em produção, bancos/servidores distintos via `AUDIT_DB_DSN`).
 - Se a escrita no banco de auditoria falhar, o evento é **espelhado no arquivo** (`AuditLogger`) para não se perder e poder ser reprocessado — a resposta ao usuário nunca é quebrada pela auditoria.
 - Escrita ainda **síncrona**; o doc 15 prevê fila/assíncrono garantido como evolução.
 - Redução de ruído (doc 15 §5: não auditar leitura de listas comuns) fica como refinamento; hoje todo acesso é registrado.

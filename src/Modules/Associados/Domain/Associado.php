@@ -23,7 +23,7 @@ final class Associado
         private ?string $telefone = null,
         private ?int $categoriaId = null,
         private SituacaoAssociado $situacao = SituacaoAssociado::Ativo,
-        private ?string $consentimentoEm = null,
+        private ?\DateTimeImmutable $consentimentoEm = null,
     ) {
         $nome = trim($nome);
         if ($nome === '') {
@@ -73,9 +73,9 @@ final class Associado
     }
 
     /**
-     * Data/hora (ISO-8601) em que o consentimento LGPD foi registrado, ou null.
+     * Momento em que o consentimento LGPD foi registrado, ou null.
      */
-    public function consentimentoEm(): ?string
+    public function consentimentoEm(): ?\DateTimeImmutable
     {
         return $this->consentimentoEm;
     }

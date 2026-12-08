@@ -18,20 +18,29 @@ Inscrições em eventos pelo **associado logado** (portal) e pelo **convidado po
 
 ## Aplicação (regras de negócio)
 - **`InscreverAssociado`**: evento existente e **com inscrições abertas** (`Evento::inscricoesAbertas`); recusa **duplicidade** (inscrição ativa do mesmo associado); **vagas** esgotadas → **lista de espera**; taxa **gratuita confirma**, taxa paga fica **pendente**. Congela o valor (taxa de associado).
-- **`InscreverConvidado`**: idem para convidado (sem conta), com a **taxa de convidado**; **consentimento LGPD obrigatório** (dado pessoal coletado no formulário público). Registra o momento do consentimento. Há um limite de inscrições por endereço de internet (`config/seguranca.php`).
+- **`InscreverConvidado`**: idem para convidado (sem conta), com a **taxa de convidado**; **consentimento LGPD obrigatório** (dado pessoal coletado no formulário público). Registra o momento do consentimento. Há um limite de inscrições por hora vindas da mesma rede (ver abaixo).
 - **`GerarTokenConvite`** (gestão): gera/regenera um token de alta entropia (`cvt_` + 32 hex); regenerar **invalida** o link anterior.
 - **`CancelarInscricao`**: **escopo por dono** — recusa cancelar inscrição de outro associado (posse no domínio, não só na URL); recusa recancelar.
 
 ## Infraestrutura
-`PdoInscricaoRepository` (data-mapper). Migrations **0008_inscricoes** (tabela, `associado_id` anulável, valor em centavos, `cancelado_em`; FKs para `eventos`/`associados`, SQLite com `foreign_keys` ligado) e **0009_convidados** (`eventos.token_convite` com índice único parcial; colunas de convidado + `consentimento_em` em `inscricoes`).
+`SqlInscricaoRepository` (data-mapper). Estrutura em **`0001_base.php`** (tabela, `associado_id` anulável, valor em centavos, `cancelado_em`; FKs para `eventos`/`associados`, SQLite com `foreign_keys` ligado); convidado (`eventos.token_convite` com valor único; colunas de convidado + `consentimento_em` em `inscricoes`).
 
 ## Apresentação
 - `PortalInscricaoController` (área `portal`): `/portal/eventos`, `POST /portal/eventos/{id}/inscrever`, `/portal/inscricoes`, `POST /portal/inscricoes/{id}/cancelar`. Usa **sempre** o associado do usuário logado.
-- `ConviteController` (**público** por token): `GET /convite/{token}` (formulário) e `POST /convite/{token}` (inscreve → redireciona ao comprovante). `GET /inscricao/{codigo}` é o **comprovante permanente** do convidado: código próprio, não adivinhável, restrito àquela inscrição (migration 0010). Link inválido → página "Convite indisponível" (404).
+- `ConviteController` (**público** por token): `GET /convite/{token}` (formulário) e `POST /convite/{token}` (inscreve → redireciona ao comprovante). `GET /inscricao/{codigo}` é o **comprovante permanente** do convidado: código próprio, não adivinhável, restrito àquela inscrição. Link inválido → página "Convite indisponível" (404).
 - `InscricaoGestaoController` (área interna, `inscricoes.ver`): `GET /gestao/eventos/{id}/inscricoes`; `POST /gestao/eventos/{id}/convite` gera o link (permissão `eventos.editar`).
 - Views: `inscricoes/portal_eventos`, `portal_minhas`, `gestao_lista` (coluna Tipo: Associado/Convidado) e `convite/{formulario,comprovante,indisponivel}`; seção "Link de convidados" na ficha do evento.
 
 > **Nota de padrão:** o dispatcher passa o array de *vars* da rota como 2º argumento da ação. Métodos de rota recebem `array $vars = []`; mensagens de erro de re-render vão por métodos privados (`renderEventos`/`renderMinhas`).
+
+## Evento grande no Wi-Fi do clube
+Por proteção, o sistema aceita **30 inscrições de convidado por hora vindas da mesma rede**. Todos os que estão no Wi-Fi do clube contam como **uma rede só**. A 31ª pessoa na mesma hora é barrada.
+
+- **Antes de um evento grande:** aumente `INSCRICOES_PUBLICAS_POR_HORA` no `.env` (ex.: `300`). Vale na hora, sem reiniciar nem publicar de novo. Se o servidor guardar a configuração em variável de ambiente, altere lá.
+- **O que a pessoa barrada vê:** a sugestão de usar a internet do celular, aguardar ou procurar a secretaria. O que ela digitou não se perde.
+- **O que a equipe vê:** um aviso no topo de todas as telas internas, com o evento, a quantidade de tentativas barradas, o horário da última e o que fazer. Ele some 24 horas depois da última tentativa.
+- Associados não são afetados: eles se inscrevem pelo portal, com login.
+- Atrás de um proxy, `APP_PROXIES` precisa estar preenchido. Sem isso, **todos** os visitantes contam como uma rede só.
 
 ## Auditoria
 Inscrição e cancelamento geram eventos de domínio auditados no **banco separado** (ex.: *"Inscrição no evento 'Torneio de Verão' foi realizada (situação: Pendente)."*), atribuídos ao associado. Acessos às telas também entram na trilha.

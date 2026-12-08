@@ -27,31 +27,27 @@ final class ConsultaAuditoria
         $parametros = [];
 
         if (($filtros['usuario'] ?? '') !== '') {
-            $condicoes[] = 'usuario LIKE :usuario';
-            $parametros['usuario'] = '%' . $filtros['usuario'] . '%';
+            // Sem diferenciar maiúsculas, em qualquer banco.
+            $condicoes[] = 'LOWER(usuario) LIKE ?';
+            $parametros[] = '%' . mb_strtolower((string) $filtros['usuario']) . '%';
         }
         if (($filtros['modulo'] ?? '') !== '') {
-            $condicoes[] = 'modulo = :modulo';
-            $parametros['modulo'] = $filtros['modulo'];
+            $condicoes[] = 'modulo = ?';
+            $parametros[] = $filtros['modulo'];
         }
         if (($filtros['tipo'] ?? '') !== '') {
-            $condicoes[] = 'tipo = :tipo';
-            $parametros['tipo'] = $filtros['tipo'];
+            $condicoes[] = 'tipo = ?';
+            $parametros[] = $filtros['tipo'];
         }
 
         $where = $condicoes === [] ? '' : ' WHERE ' . implode(' AND ', $condicoes);
         $limite = max(1, min($limite, 1000));
 
         try {
-            $stmt = $this->connection->pdo()->prepare(
-                'SELECT * FROM registros_auditoria' . $where . ' ORDER BY id DESC LIMIT ' . $limite
+            return $this->connection->db()->fetchAllAssociative(
+                'SELECT * FROM registros_auditoria' . $where . ' ORDER BY id DESC LIMIT ' . $limite,
+                $parametros,
             );
-            $stmt->execute($parametros);
-
-            /** @var list<array<string,mixed>> $linhas */
-            $linhas = $stmt->fetchAll();
-
-            return $linhas;
         } catch (Throwable) {
             // Banco de auditoria ainda sem esquema (nenhum registro): nada a mostrar.
             return [];
@@ -64,12 +60,9 @@ final class ConsultaAuditoria
     public function modulos(): array
     {
         try {
-            $linhas = $this->connection->pdo()
-                ->query('SELECT DISTINCT modulo FROM registros_auditoria WHERE modulo IS NOT NULL ORDER BY modulo')
-                ->fetchAll(\PDO::FETCH_COLUMN);
-
-            /** @var list<string> $linhas */
-            return $linhas;
+            return array_map('strval', $this->connection->db()->fetchFirstColumn(
+                'SELECT DISTINCT modulo FROM registros_auditoria WHERE modulo IS NOT NULL ORDER BY modulo'
+            ));
         } catch (Throwable) {
             return [];
         }

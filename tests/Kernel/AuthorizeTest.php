@@ -8,6 +8,7 @@ use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Http\Middleware\Authorize;
 use Clube\Kernel\Rbac\AccessControl;
+use Clube\Tests\BancoDeTeste;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,7 @@ final class AuthorizeTest extends TestCase
     protected function setUp(): void
     {
         $psr17 = new Psr17Factory();
-        $rbac = new AccessControl(new Connection(new Config(['database' => ['dsn' => 'sqlite::memory:']], __DIR__)));
+        $rbac = new AccessControl(new Connection(new Config(['database' => BancoDeTeste::vazio()], __DIR__)));
         $this->authorize = new Authorize($rbac, $psr17);
 
         $this->ok = new class ($psr17) implements RequestHandlerInterface {

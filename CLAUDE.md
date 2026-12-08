@@ -33,7 +33,8 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
    Nunca use `|raw` nem monte SQL com texto. Rota de escrita nova exige um exemplo em `EntradasHostisTest`.
 8. **O que vem de fora entra por porta e adaptador** (ADRs `0004`, `0008`, `0009`, `0012`) — provedor, meio de login, confirmação
    facial, legado em Delphi 7/Firebird (**não integrar ainda**). O domínio nunca conhece o formato do outro sistema, e todo adaptador tem um simulado para desenvolver.
-9. **O banco pode mudar** (ADR `0007`) — SQL padrão; não acrescente recursos exclusivos do SQLite.
+9. **O banco pode mudar** (ADR `0007`) — SQLite, PostgreSQL e MariaDB, todos testados. SQL padrão e migrations
+   com `Esquema`/`Tabela`; horário vem da aplicação (`Carimbo`).
 10. **Bootstrap 5 local, sem CDN** (ADR `0010`) — a partir da fase E5, telas só com os componentes Twig.
 11. **Nada depende de uma máquina** (ADR `0011`) — sem caminhos absolutos; decisões e estado ficam no repositório;
     cada fase termina com push nos dois repositórios. Serve hospedado no clube ou fora (ADR `0013`).
@@ -44,7 +45,8 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 - **DDD** por módulo: `Domain / Application / Infrastructure / Presentation`.
 - **PSRs:** PSR-4, PSR-7/15/17 (nyholm), PSR-11 (PHP-DI, autowiring), PSR-14 (eventos), PSR-3 (Monolog), PSR-12.
 - **Libs:** nikic/fast-route, php-di/php-di, nyholm/psr7, twig/twig, monolog, vlucas/phpdotenv, symfony/console.
-- **Persistência:** PDO **data-mapper** (sem ORM); **SQLite** em dev/testes; migrations `.sql` versionadas.
+- **Persistência:** Doctrine **DBAL** com data-mappers `Sql*Repository` (sem ORM); **SQLite** em dev/testes;
+  migrations em PHP, independentes de banco.
 - **Pipeline HTTP:** CabecalhosDeSeguranca → ErrorHandler → Routing → Authenticate → AuditAccess → LimitarTamanho → Authorize → VerificarOrigem (CSRF, ADR `0005`) → Dispatcher.
 - **Autenticação:** sessão (argon2id) **e** token **Bearer** para API (hash SHA-256, revogável).
 - **Autorização:** middleware `Authorize`, áreas `interno` × `portal` × `api`, "negar por padrão".
@@ -55,7 +57,7 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 ```
 bin/            console (symfony/console) e smoke.php
 config/         app.php (lista de módulos), auditoria.php (banco separado), etc.
-database/       migrations .sql
+database/       migrations (PHP, independentes de banco)
 public/         front controller
 resources/views twig (layout acessível, telas)
 src/Kernel/     núcleo: Http, Auth, Audit, Database, Console, Support
@@ -89,7 +91,7 @@ Comandos do console: `db:migrate`, `db:seed`, `api:token <email> "<rótulo>"`, `
 composer verificar   # estilo + PHPStan + PHPUnit + smoke: tudo precisa passar
 ```
 
-- O **GitHub repete isso a cada push**, em clone limpo, com PHP 8.3 e 8.5. Depois do push, confira com `gh run list`.
+- O **GitHub repete isso a cada push**, em clone limpo, com PHP 8.3 e 8.5 e nos três bancos. Depois do push, confira com `gh run list`.
   A fase só está concluída com a verificação verde.
 - **Teste de `tests/Arquitetura` falhou?** Corrija o código, não o teste. As listas de pendências só diminuem.
 
@@ -120,17 +122,17 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   lista de espera (vagas), cancelamento do próprio; (b) **convidado por token** — página **pública**
   `/convite/{token}` (sem conta) com consentimento LGPD e comprovante; o token vive em `eventos.token_convite`
   (gerenciado fora do `salvar()` do evento), gerado na gestão. Gestão vê inscritos e gera o link
-  (`/gestao/eventos/{id}/inscricoes` e `.../convite`). Migrations 0008 e 0009. Ver `framework-docs/modulos/inscricoes.md`.
+  (`/gestao/eventos/{id}/inscricoes` e `.../convite`). Ver `framework-docs/modulos/inscricoes.md`.
 
 - Módulo **Pagamentos** — pagamento online da taxa: porta `GatewayPagamento` + provedor **simulado** (recusado fora
   de `APP_ENV=local/testing`). Só o **aviso autenticado** do provedor (`POST /pagamentos/aviso`) confirma; idempotente;
   pagamento e inscrição na mesma transação; dinheiro sem inscrição a confirmar → "Avaliar devolução" em
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
-  Migration 0010. Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
+  Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**219 testes** + PHPStan limpo.
+**233 testes** + PHPStan limpo.
 
-> **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; carimbos do banco e da auditoria são UTC. Nunca altere dados em
+> **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
 
 > Padrão de controller: o dispatcher passa o array de *vars* da rota como **2º argumento** da ação —
@@ -147,7 +149,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** fases **E3 a E7** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
+**Próximo trabalho:** fases **E4 a E7** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
 Quadras/Reservas e Notificações (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação
@@ -155,7 +157,7 @@ Quadras/Reservas e Notificações (`especificacao-sistema/docs/17` §3 e `docs/1
 - **`src/Kernel/Database/Seeder.php` tem credenciais e um token FIXOS de dev** (ex.: `admin@clube.test`,
   token `clube_devtoken_...`). São **só para desenvolvimento** — o seed de produção deve ser condicionado
   por ambiente; esses valores **não podem** ir para produção.
-- Produção ainda não exercitada (dev é SQLite; `Connection` aceita qualquer DSN). Limites em `config/autenticacao.php` e `config/seguranca.php`.
+- Produção ainda não exercitada; a bateria roda em PostgreSQL e MariaDB no GitHub. Limites em `config/autenticacao.php` e `config/seguranca.php`.
 - Nunca enfraquecer os controles acima para "fazer funcionar": corrija a causa.
 
 ## 10. Fluxo de trabalho (padrão do projeto)

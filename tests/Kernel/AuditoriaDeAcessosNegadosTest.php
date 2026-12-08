@@ -10,6 +10,7 @@ use Clube\Kernel\Container\ContainerFactory;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\HttpKernel;
 use Clube\Kernel\Http\RouteCollector;
+use Clube\Tests\BancoDeTeste;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -22,7 +23,7 @@ final class AuditoriaDeAcessosNegadosTest extends TestCase
     {
         $container = ContainerFactory::create(new Config([
             'app' => ['name' => 'Clube', 'debug' => false],
-            'database' => ['dsn' => 'sqlite::memory:'],
+            'database' => BancoDeTeste::vazio(),
         ], dirname(__DIR__, 2)));
 
         $registrados = [];

@@ -7,6 +7,7 @@ use Clube\Kernel\Application;
 use Clube\Kernel\Console\AboutCommand;
 use Clube\Kernel\Console\ApiTokenCommand;
 use Clube\Kernel\Console\DbMigrateCommand;
+use Clube\Kernel\Console\DbRecriarCommand;
 use Clube\Kernel\Console\DbSeedCommand;
 use Symfony\Component\Console\Application as Console;
 
@@ -19,5 +20,6 @@ $console = new Console('Clube — CLI', '0.1.0-dev');
 $console->add($app->get(AboutCommand::class));
 $console->add($app->get(DbMigrateCommand::class));
 $console->add($app->get(DbSeedCommand::class));
+$console->add($app->get(DbRecriarCommand::class));
 $console->add($app->get(ApiTokenCommand::class));
 $console->run();

@@ -69,12 +69,10 @@ final class SessionAuth
             return null;
         }
 
-        $stmt = $this->connection->pdo()->prepare(
-            'SELECT id, nome, email, is_admin, operacional, associado_id
-               FROM usuarios WHERE id = ? AND ativo = 1 LIMIT 1'
+        $row = $this->connection->db()->fetchAssociative(
+            'SELECT id, nome, email, is_admin, operacional, associado_id FROM usuarios WHERE id = ? AND ativo = TRUE',
+            [$id],
         );
-        $stmt->execute([$id]);
-        $row = $stmt->fetch();
         if ($row === false) {
             return null;
         }
@@ -94,11 +92,10 @@ final class SessionAuth
      */
     public function entrar(string $email, string $senha): bool
     {
-        $stmt = $this->connection->pdo()->prepare(
-            'SELECT id, senha_hash FROM usuarios WHERE email = ? AND ativo = 1 LIMIT 1'
+        $row = $this->connection->db()->fetchAssociative(
+            'SELECT id, senha_hash FROM usuarios WHERE email = ? AND ativo = TRUE',
+            [$email],
         );
-        $stmt->execute([$email]);
-        $row = $stmt->fetch();
 
         $confere = password_verify($senha, $row === false ? self::HASH_DE_NINGUEM : (string) $row['senha_hash']);
         if ($row === false || !$confere) {
@@ -119,9 +116,7 @@ final class SessionAuth
      */
     public function nomeDaConta(string $email): ?string
     {
-        $stmt = $this->connection->pdo()->prepare('SELECT nome FROM usuarios WHERE email = ? AND ativo = 1 LIMIT 1');
-        $stmt->execute([$email]);
-        $nome = $stmt->fetchColumn();
+        $nome = $this->connection->db()->fetchOne('SELECT nome FROM usuarios WHERE email = ? AND ativo = TRUE', [$email]);
 
         return $nome === false ? null : (string) $nome;
     }

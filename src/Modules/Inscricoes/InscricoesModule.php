@@ -7,6 +7,8 @@ namespace Clube\Modules\Inscricoes;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
+use Clube\Kernel\Support\AvisosInternos;
+use Clube\Modules\Inscricoes\Presentation\AvisoDeInscricoesBarradas;
 use Clube\Modules\Inscricoes\Presentation\ConviteController;
 use Clube\Modules\Inscricoes\Presentation\InscricaoGestaoController;
 use Clube\Modules\Inscricoes\Presentation\PortalInscricaoController;
@@ -31,6 +33,10 @@ final class InscricoesModule implements ModuleInterface
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        $container->get(AvisosInternos::class)->registrar(
+            static fn (): array => $container->get(AvisoDeInscricoesBarradas::class)->avisos()
+        );
+
         // Portal do associado (área externa, escopo por dono).
         $routes->get('/portal/eventos', [PortalInscricaoController::class, 'eventos'], ['area' => 'portal']);
         $routes->post('/portal/eventos/{id:\d+}/inscrever', [PortalInscricaoController::class, 'inscrever'], ['area' => 'portal']);

@@ -8,9 +8,13 @@ if (!function_exists('env')) {
      */
     function env(string $key, mixed $default = null): mixed
     {
-        $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
-
+        // O ambiente real vem primeiro; $_ENV é onde o arquivo .env é carregado.
+        $value = getenv($key);
         if ($value === false) {
+            $value = $_ENV[$key] ?? $_SERVER[$key] ?? null;
+        }
+
+        if ($value === null) {
             return $default;
         }
 

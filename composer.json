@@ -8,11 +8,13 @@
         "ext-json": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*",
+        "doctrine/dbal": "^4.2",
         "monolog/monolog": "^3.0",
         "nikic/fast-route": "^1.3",
         "nyholm/psr7": "^1.8",
         "nyholm/psr7-server": "^1.1",
         "php-di/php-di": "^7.0",
+        "psr/clock": "^1.0",
         "psr/container": "^2.0",
         "psr/event-dispatcher": "^1.0",
         "psr/http-message": "^2.0",
@@ -55,6 +57,10 @@
             "@php bin/console db:migrate",
             "@php bin/console db:seed"
         ],
+        "recriar": [
+            "@php bin/console db:recriar",
+            "@preparar"
+        ],
         "serve": [
             "Composer\\Config::disableProcessTimeout",
             "@php -S 127.0.0.1:8080 -t public public/index.php"
@@ -62,14 +68,8 @@
         "smoke": "@php bin/smoke.php",
         "test": "phpunit",
         "stan": "phpstan analyse --memory-limit=1G",
-        "cs": [
-            "@putenv PHP_CS_FIXER_IGNORE_ENV=1",
-            "php-cs-fixer fix"
-        ],
-        "cs:conferir": [
-            "@putenv PHP_CS_FIXER_IGNORE_ENV=1",
-            "php-cs-fixer fix --dry-run --diff"
-        ],
+        "cs": "php-cs-fixer fix",
+        "cs:conferir": "php-cs-fixer fix --dry-run --diff",
         "verificar": [
             "@cs:conferir",
             "@stan",
@@ -79,6 +79,7 @@
     },
     "scripts-descriptions": {
         "preparar": "Prepara uma máquina nova: .env, migrations e dados de demonstração.",
+        "recriar": "Apaga o banco de desenvolvimento e prepara de novo.",
         "serve": "Sobe o sistema em http://127.0.0.1:8080.",
         "cs": "Corrige o estilo do código.",
         "cs:conferir": "Confere o estilo sem alterar nada.",

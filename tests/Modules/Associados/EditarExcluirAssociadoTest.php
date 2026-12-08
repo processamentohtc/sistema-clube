@@ -6,7 +6,6 @@ namespace Clube\Tests\Modules\Associados;
 
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
-use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Associados\Application\AtualizacaoAssociado;
 use Clube\Modules\Associados\Application\CadastrarAssociado;
@@ -16,13 +15,14 @@ use Clube\Modules\Associados\Application\NovoAssociado;
 use Clube\Modules\Associados\Domain\AssociadoAtualizado;
 use Clube\Modules\Associados\Domain\AssociadoExcluido;
 use Clube\Modules\Associados\Domain\SituacaoAssociado;
-use Clube\Modules\Associados\Infrastructure\PdoAssociadoRepository;
+use Clube\Modules\Associados\Infrastructure\SqlAssociadoRepository;
+use Clube\Tests\BancoDeTeste;
 use DomainException;
 use PHPUnit\Framework\TestCase;
 
 final class EditarExcluirAssociadoTest extends TestCase
 {
-    private PdoAssociadoRepository $repositorio;
+    private SqlAssociadoRepository $repositorio;
     private EventDispatcher $eventos;
     private CadastrarAssociado $cadastrar;
     private EditarAssociado $editarAssociado;
@@ -31,11 +31,11 @@ final class EditarExcluirAssociadoTest extends TestCase
     protected function setUp(): void
     {
         $raiz = dirname(__DIR__, 3);
-        $config = new Config(['database' => ['dsn' => 'sqlite::memory:']], $raiz);
+        $config = new Config(['database' => BancoDeTeste::vazio()], $raiz);
         $conexao = new Connection($config);
-        (new Migrator($conexao, $raiz . '/database/migrations'))->run();
+        BancoDeTeste::migrar($conexao);
 
-        $this->repositorio = new PdoAssociadoRepository($conexao);
+        $this->repositorio = new SqlAssociadoRepository($conexao);
         $this->eventos = new EventDispatcher();
         $this->cadastrar = new CadastrarAssociado($this->repositorio, $this->eventos);
         $this->editarAssociado = new EditarAssociado($this->repositorio, $this->eventos);
@@ -145,7 +145,7 @@ final class EditarExcluirAssociadoTest extends TestCase
             situacao: SituacaoAssociado::Ativo->value,
         ));
 
-        self::assertSame($antes, $this->repositorio->porId($id)?->consentimentoEm());
+        self::assertEquals($antes, $this->repositorio->porId($id)?->consentimentoEm());
     }
 
     public function testExclusaoEhLogicaEEmiteEvento(): void

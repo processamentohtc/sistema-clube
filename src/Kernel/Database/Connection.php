@@ -5,18 +5,23 @@ declare(strict_types=1);
 namespace Clube\Kernel\Database;
 
 use Clube\Kernel\Config\Config;
-use PDO;
+use Doctrine\DBAL\Configuration;
+use Doctrine\DBAL\Connection as DbalConnection;
+use Doctrine\DBAL\Driver\AbstractSQLiteDriver\Middleware\EnableForeignKeys;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 
 /**
- * Conexão PDO (lazy). Isola o resto do sistema dos detalhes do driver.
- * Repositórios dependem desta classe, não de PDO global.
+ * Conexão com o banco (aberta só no primeiro uso). Único lugar que sabe QUAL
+ * banco está por trás; os demais usam SQL padrão pelo DBAL (ADR 0007).
  *
- * O prefixo escolhe qual bloco de configuração usar: 'database' (operacional,
- * padrão) ou 'auditoria' (banco separado — ver AuditConnection e doc 15).
+ * O prefixo escolhe o bloco de configuração: 'database' (operacional, padrão) ou
+ * 'auditoria' (banco separado — ver AuditConnection e doc 15).
  */
 class Connection
 {
-    private ?PDO $pdo = null;
+    private ?DbalConnection $db = null;
 
     public function __construct(
         private readonly Config $config,
@@ -24,55 +29,120 @@ class Connection
     ) {
     }
 
-    public function pdo(): PDO
+    public function db(): DbalConnection
     {
-        if ($this->pdo !== null) {
-            return $this->pdo;
-        }
-
-        $dsn = (string) $this->config->get($this->prefixo . '.dsn', 'sqlite:storage/database.sqlite');
-        $user = $this->config->get($this->prefixo . '.user');
-        $pass = $this->config->get($this->prefixo . '.pass');
-
-        $dsn = $this->normalizarSqlite($dsn);
-
-        $this->pdo = new PDO(
-            $dsn,
-            is_string($user) && $user !== '' ? $user : null,
-            is_string($pass) && $pass !== '' ? $pass : null,
-            [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ],
-        );
-
-        if (str_starts_with($dsn, 'sqlite:')) {
-            $this->pdo->exec('PRAGMA foreign_keys = ON');
-        }
-
-        return $this->pdo;
+        return $this->db ??= $this->abrir();
     }
 
     /**
-     * Resolve caminho relativo do SQLite contra a raiz do projeto e garante a pasta.
+     * Executa uma mudança de estrutura, como "tudo ou nada" onde o banco permite.
+     *
+     * SQLite altera tabelas recriando-as; com as chaves estrangeiras ligadas, isso
+     * apagaria os registros ligados a elas. Por isso são desligadas durante a mudança
+     * e conferidas no fim. O MariaDB confirma cada mudança de estrutura na hora, sem
+     * desfazer: faça backup antes de atualizar e mantenha cada migration pequena.
+     *
+     * @param \Closure(DbalConnection): void $mudanca
      */
-    private function normalizarSqlite(string $dsn): string
+    public function alterarEstrutura(\Closure $mudanca): void
     {
-        if (!str_starts_with($dsn, 'sqlite:') || str_contains($dsn, ':memory:')) {
-            return $dsn;
+        $db = $this->db();
+        if ($db->getDatabasePlatform() instanceof MariaDBPlatform) {
+            $mudanca($db);
+
+            return;
+        }
+        $sqlite = $db->getDatabasePlatform() instanceof SQLitePlatform;
+
+        if ($sqlite) {
+            $db->executeStatement('PRAGMA foreign_keys = OFF');
+        }
+        try {
+            $db->transactional(static function (DbalConnection $db) use ($mudanca, $sqlite): void {
+                $mudanca($db);
+                if ($sqlite && $db->fetchAllAssociative('PRAGMA foreign_key_check') !== []) {
+                    throw new \RuntimeException('A mudança deixaria registros apontando para o que não existe.');
+                }
+            });
+        } finally {
+            if ($sqlite) {
+                $db->executeStatement('PRAGMA foreign_keys = ON');
+            }
+        }
+    }
+
+    private function abrir(): DbalConnection
+    {
+        $dsn = (string) $this->config->get($this->prefixo . '.dsn', '');
+        [$tipo, $resto] = array_pad(explode(':', $dsn, 2), 2, '');
+
+        return match ($tipo) {
+            'sqlite' => $this->abrirSqlite($resto),
+            'pgsql' => $this->abrirServidor('pdo_pgsql', 5432, 'utf8', $resto),
+            'mariadb' => $this->abrirServidor('pdo_mysql', 3306, 'utf8mb4', $resto),
+            default => throw new \InvalidArgumentException(sprintf(
+                'Banco não suportado em "%s": "%s". Use sqlite:, pgsql: ou mariadb: (ver ADR 0007).',
+                $this->prefixo,
+                $tipo,
+            )),
+        };
+    }
+
+    private function abrirSqlite(string $caminho): DbalConnection
+    {
+        $configuracao = new Configuration();
+        $configuracao->setMiddlewares([new EnableForeignKeys()]);
+
+        if ($caminho === ':memory:') {
+            return DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $configuracao);
         }
 
-        $path = substr($dsn, 7);
-        if (!preg_match('#^([A-Za-z]:|/|\\\\)#', $path)) {
-            $path = $this->config->basePath . '/' . $path;
+        // Caminho relativo parte da raiz do projeto, não da pasta de quem executa.
+        if (preg_match('#^([A-Za-z]:|/|\\\\)#', $caminho) !== 1) {
+            $caminho = $this->config->basePath . '/' . $caminho;
+        }
+        if (!is_dir(dirname($caminho))) {
+            @mkdir(dirname($caminho), 0777, true);
         }
 
-        $dir = dirname($path);
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0777, true);
+        return DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => $caminho], $configuracao);
+    }
+
+    /**
+     * @param 'pdo_pgsql'|'pdo_mysql' $driver
+     */
+    private function abrirServidor(string $driver, int $porta, string $charset, string $opcoes): DbalConnection
+    {
+        $lidas = [];
+        foreach (array_filter(explode(';', $opcoes)) as $par) {
+            [$nome, $valor] = array_pad(explode('=', $par, 2), 2, '');
+            $lidas[trim($nome)] = trim($valor);
+        }
+        if (($lidas['dbname'] ?? '') === '') {
+            throw new \InvalidArgumentException('Informe o banco na configuração: "...:host=...;port=...;dbname=...".');
         }
 
-        return 'sqlite:' . $path;
+        $parametros = [
+            'driver' => $driver,
+            'host' => $lidas['host'] ?? '127.0.0.1',
+            'port' => (int) ($lidas['port'] ?? $porta),
+            'dbname' => $lidas['dbname'],
+            'user' => (string) $this->config->get($this->prefixo . '.user', ''),
+            'password' => (string) $this->config->get($this->prefixo . '.pass', ''),
+            'charset' => $charset,
+        ];
+        if ($driver === 'pdo_mysql') {
+            $parametros['driverOptions'] = [\PDO::ATTR_EMULATE_PREPARES => false];
+            $parametros['defaultTableOptions'] = ['charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci'];
+        } elseif (isset($lidas['sslmode'])) {
+            $parametros['sslmode'] = $lidas['sslmode'];
+        }
+
+        $db = DriverManager::getConnection($parametros);
+        if ($driver === 'pdo_mysql' && !$db->getDatabasePlatform() instanceof MariaDBPlatform) {
+            throw new \InvalidArgumentException('O servidor não é MariaDB. MySQL não é testado neste projeto (ver ADR 0007).');
+        }
+
+        return $db;
     }
 }

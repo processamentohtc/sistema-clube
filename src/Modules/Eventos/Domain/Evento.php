@@ -24,7 +24,6 @@ final class Evento
         private ?\DateTimeImmutable $inscricoesAte = null,
         private ?int $vagas = null,
         private SituacaoEvento $situacao = SituacaoEvento::Rascunho,
-        private ?string $excluidoEm = null,
         private ?string $tokenConvite = null,
     ) {
         $titulo = trim($titulo);
@@ -90,11 +89,6 @@ final class Evento
     public function situacao(): SituacaoEvento
     {
         return $this->situacao;
-    }
-
-    public function excluidoEm(): ?string
-    {
-        return $this->excluidoEm;
     }
 
     /**

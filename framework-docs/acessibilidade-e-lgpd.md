@@ -18,7 +18,7 @@ Nas telas: rótulos (`<label>`) associados a cada campo, mensagens de erro com `
 ### Consentimento no cadastro
 - Checkbox **obrigatório** no formulário de novo associado, com link à Política de Privacidade.
 - Validação no servidor: `CadastrarAssociado` recusa o cadastro sem consentimento (não depende do `required` do HTML).
-- Guardado em `associados.consentimento_em` (migration 0006). É **preservado na edição** (não se re-consente ao editar) e exibido na ficha e no portal.
+- Guardado em `associados.consentimento_em`. É **preservado na edição** (não se re-consente ao editar) e exibido na ficha e no portal.
 
 ### Política de Privacidade (pública)
 - Página `/privacidade` (módulo `Site`, rota pública) explica em linguagem simples: quais dados, para quê, base legal, retenção, direitos e segurança.

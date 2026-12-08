@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Auth;
 
+use Clube\Kernel\Database\Carimbo;
 use Clube\Kernel\Database\Connection;
+use Clube\Kernel\Support\Relogio;
+use Psr\Clock\ClockInterface;
 
 /**
  * Autenticação por token Bearer, para acesso de MÁQUINA (integração/app) à API.
@@ -18,8 +21,10 @@ final class TokenAuth
     private const PREFIXO = 'clube_';
     private const PREFIXO_GUARDADO = 14; // "clube_" + 8 chars, para identificar na interface
 
-    public function __construct(private readonly Connection $connection)
-    {
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly ClockInterface $relogio = new Relogio(),
+    ) {
     }
 
     /**
@@ -53,22 +58,19 @@ final class TokenAuth
      */
     public function autenticar(string $token): ?array
     {
-        $pdo = $this->connection->pdo();
-        $stmt = $pdo->prepare(
+        $db = $this->connection->db();
+        $row = $db->fetchAssociative(
             'SELECT t.id AS token_id, u.id, u.nome, u.email, u.is_admin, u.operacional, u.associado_id
                FROM api_tokens t
                JOIN usuarios u ON u.id = t.usuario_id
-              WHERE t.token_hash = :hash AND t.revogado_em IS NULL AND u.ativo = 1
-              LIMIT 1'
+              WHERE t.token_hash = ? AND t.revogado_em IS NULL AND u.ativo = TRUE',
+            [$this->hash($token)],
         );
-        $stmt->execute(['hash' => $this->hash($token)]);
-        $row = $stmt->fetch();
         if ($row === false) {
             return null;
         }
 
-        $pdo->prepare("UPDATE api_tokens SET ultimo_uso_em = datetime('now') WHERE id = ?")
-            ->execute([(int) $row['token_id']]);
+        $db->update('api_tokens', ['ultimo_uso_em' => $this->agora()], ['id' => (int) $row['token_id']]);
 
         return [
             'id' => (int) $row['id'],
@@ -82,31 +84,31 @@ final class TokenAuth
 
     public function revogar(int $tokenId): void
     {
-        $this->connection->pdo()
-            ->prepare("UPDATE api_tokens SET revogado_em = datetime('now') WHERE id = ? AND revogado_em IS NULL")
-            ->execute([$tokenId]);
+        $this->connection->db()->executeStatement(
+            'UPDATE api_tokens SET revogado_em = ? WHERE id = ? AND revogado_em IS NULL',
+            [$this->agora(), $tokenId],
+        );
     }
 
     private function inserir(int $usuarioId, string $nome, string $token): void
     {
-        $stmt = $this->connection->pdo()->prepare(
-            'INSERT INTO api_tokens (usuario_id, nome, prefixo, token_hash)
-             VALUES (:usuario, :nome, :prefixo, :hash)'
-        );
-        $stmt->execute([
-            'usuario' => $usuarioId,
+        $this->connection->db()->insert('api_tokens', [
+            'usuario_id' => $usuarioId,
             'nome' => $nome,
             'prefixo' => substr($token, 0, self::PREFIXO_GUARDADO),
-            'hash' => $this->hash($token),
+            'token_hash' => $this->hash($token),
+            'criado_em' => $this->agora(),
         ]);
     }
 
     private function existeHash(string $hash): bool
     {
-        $stmt = $this->connection->pdo()->prepare('SELECT 1 FROM api_tokens WHERE token_hash = ? LIMIT 1');
-        $stmt->execute([$hash]);
+        return $this->connection->db()->fetchOne('SELECT id FROM api_tokens WHERE token_hash = ?', [$hash]) !== false;
+    }
 
-        return $stmt->fetchColumn() !== false;
+    private function agora(): string
+    {
+        return Carimbo::gravar($this->relogio->now());
     }
 
     private function hash(string $token): string

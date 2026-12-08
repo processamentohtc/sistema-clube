@@ -8,9 +8,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Regras que valem arquivo a arquivo (ADRs 0006, 0007, 0010 e 0011).
- *
- * A lista "PENDENTES" é uma catraca: só pode diminuir. Ao corrigir um arquivo,
- * retire-o da lista. Nunca acrescente um.
  */
 final class RegrasDeCodigoTest extends TestCase
 {
@@ -20,24 +17,6 @@ final class RegrasDeCodigoTest extends TestCase
         'src/Kernel/Entrada/Entrada.php',
         'src/Kernel/Http/IpDoCliente.php',
         'src/Kernel/Support/helpers.php',
-    ];
-
-    /** Usam recursos exclusivos do SQLite; a fase E3 zera a lista. */
-    private const array SO_SQLITE_PENDENTES = [
-        'database/migrations/0001_auth_rbac.sql',
-        'database/migrations/0002_associados.sql',
-        'database/migrations/0005_api_tokens.sql',
-        'database/migrations/0007_eventos.sql',
-        'database/migrations/0008_inscricoes.sql',
-        'database/migrations/0010_pagamentos.sql',
-        'src/Kernel/Audit/AuditStore.php',
-        'src/Kernel/Auth/TokenAuth.php',
-        'src/Kernel/Database/Connection.php',
-        'src/Kernel/Database/Seeder.php',
-        'src/Modules/Associados/Infrastructure/PdoAssociadoRepository.php',
-        'src/Modules/Eventos/Infrastructure/PdoEventoRepository.php',
-        'src/Modules/Inscricoes/Infrastructure/PdoInscricaoRepository.php',
-        'src/Modules/Pagamentos/Infrastructure/PdoPagamentoRepository.php',
     ];
 
     public function testSoALeituraUnicaTocaARequisicao(): void
@@ -53,16 +32,18 @@ final class RegrasDeCodigoTest extends TestCase
         );
     }
 
-    public function testNenhumRecursoNovoExclusivoDoSqlite(): void
+    public function testSqlServeAQualquerBancoSuportado(): void
     {
         self::assertSame(
-            self::SO_SQLITE_PENDENTES,
+            ['src/Kernel/Database/Connection.php'], // único lugar que conhece as diferenças
             CodigoFonte::queContem(
-                "#datetime\('now'\)|strftime\(|randomblob|\bINSERT OR\b|\bAUTOINCREMENT\b|\bPRAGMA\b#i",
-                [...CodigoFonte::arquivos('database/migrations', '.sql'), ...CodigoFonte::arquivos('src', '.php')],
+                '#\b(datetime|strftime|randomblob|NOW|IFNULL|GROUP_CONCAT|string_agg)\(|CURRENT_TIMESTAMP'
+                . '|\bINSERT (OR|IGNORE)\b|\bON (CONFLICT|DUPLICATE KEY)\b|\bREPLACE INTO\b|\bRETURNING\b'
+                . '|\b(AUTOINCREMENT|AUTO_INCREMENT|SERIAL|PRAGMA|ILIKE)\b#',
+                [...CodigoFonte::arquivos('database/migrations', '.php'), ...CodigoFonte::arquivos('src', '.php')],
             ),
-            'O banco pode mudar (ADR 0007): use SQL padrão e horário vindo da aplicação. '
-            . 'A lista de pendentes só pode diminuir.',
+            'O banco pode ser SQLite, PostgreSQL ou MariaDB (ADR 0007): use SQL padrão, TRUE/FALSE, '
+            . 'horário vindo da aplicação (Carimbo) e Tabela nas migrations.',
         );
     }
 

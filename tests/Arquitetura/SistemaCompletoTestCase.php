@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Clube\Tests\Arquitetura;
 
+use Clube\Kernel\Auth\TokenAuth;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Container\ContainerFactory;
 use Clube\Kernel\Database\Connection;
-use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Database\Seeder;
 use Clube\Kernel\Http\HttpKernel;
 use Clube\Kernel\Http\RouteCollector;
@@ -20,6 +20,7 @@ use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
 use Clube\Modules\Pagamentos\Domain\Pagamento;
 use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Shared\Dinheiro;
+use Clube\Tests\BancoDeTeste;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -33,27 +34,7 @@ abstract class SistemaCompletoTestCase extends TestCase
     protected const string TOKEN_CONVITE = 'cvt_00000000000000000000000000000001';
     protected const string CODIGO_INSCRICAO = 'ins_00000000000000000000000000000001';
 
-    /** Banco já migrado e semeado uma vez; cada teste usa uma cópia (as senhas do seed são lentas de propósito). */
-    private static string $modelo = '';
-
     private string $referencia = '';
-
-    /** @var list<string> */
-    private array $bancos = [];
-
-    public static function setUpBeforeClass(): void
-    {
-        self::$modelo = (string) tempnam(sys_get_temp_dir(), 'clube');
-        $container = ContainerFactory::create(self::configuracao(self::$modelo));
-        (new Migrator($container->get(Connection::class), CodigoFonte::raiz() . '/database/migrations'))->run();
-        $container->get(Seeder::class)->run();
-    }
-
-    public static function tearDownAfterClass(): void
-    {
-        gc_collect_cycles(); // fecha a conexão: o Windows não apaga arquivo aberto
-        unlink(self::$modelo);
-    }
 
     protected function setUp(): void
     {
@@ -63,9 +44,6 @@ abstract class SistemaCompletoTestCase extends TestCase
     protected function tearDown(): void
     {
         $_SESSION = [];
-        gc_collect_cycles();
-        array_map('unlink', $this->bancos);
-        $this->bancos = [];
     }
 
     /**
@@ -81,12 +59,14 @@ abstract class SistemaCompletoTestCase extends TestCase
      */
     protected function subir(array $modulos): ContainerInterface
     {
-        $banco = (string) tempnam(sys_get_temp_dir(), 'clube');
-        $this->bancos[] = $banco;
-        copy(self::$modelo, $banco);
-        $container = ContainerFactory::create(self::configuracao($banco));
-        // Banco descartável: dispensa esperar o disco a cada gravação.
-        $container->get(Connection::class)->pdo()->exec('PRAGMA synchronous = OFF; PRAGMA journal_mode = MEMORY');
+        $container = ContainerFactory::create(self::configuracao());
+        $conexao = $container->get(Connection::class);
+        BancoDeTeste::migrar($conexao);
+        (new Seeder(
+            $conexao,
+            $container->get(TokenAuth::class),
+            opcoesDaSenha: ['memory_cost' => 8, 'time_cost' => 1],
+        ))->run();
 
         foreach ($modulos as $modulo) {
             $container->get(ModuleManager::class)->register($modulo);
@@ -115,9 +95,7 @@ abstract class SistemaCompletoTestCase extends TestCase
     {
         $_SESSION = [];
         if ($email !== null) {
-            $stmt = $container->get(Connection::class)->pdo()->prepare('SELECT id FROM usuarios WHERE email = ?');
-            $stmt->execute([$email]);
-            $id = $stmt->fetchColumn();
+            $id = $container->get(Connection::class)->db()->fetchOne('SELECT id FROM usuarios WHERE email = ?', [$email]);
             self::assertNotFalse($id, "Conta {$email} não existe no seed.");
             $_SESSION['user_id'] = (int) $id;
         }
@@ -126,10 +104,10 @@ abstract class SistemaCompletoTestCase extends TestCase
     /**
      * Abre cada rota GET como visitante, administrador e associado.
      *
-     * @param (\Closure(): int)|null $contarAlteracoes
+     * @param (\Closure(): string)|null $retratar
      * @return iterable<array{rota:string, status:int, corpo:string, alterou:bool}>
      */
-    protected function visitar(ContainerInterface $container, ?\Closure $contarAlteracoes = null): iterable
+    protected function visitar(ContainerInterface $container, ?\Closure $retratar = null): iterable
     {
         foreach ($container->get(RouteCollector::class)->all() as $rota) {
             if ($rota['method'] !== 'GET') {
@@ -137,7 +115,7 @@ abstract class SistemaCompletoTestCase extends TestCase
             }
             foreach ([null, 'admin@clube.test', 'carlos@clube.test'] as $conta) {
                 $this->agirComo($container, $conta);
-                $antes = $contarAlteracoes !== null ? $contarAlteracoes() : 0;
+                $antes = $retratar !== null ? $retratar() : '';
                 $resposta = $container->get(HttpKernel::class)
                     ->handle(new ServerRequest('GET', $this->preencher($rota['path'])));
 
@@ -145,7 +123,7 @@ abstract class SistemaCompletoTestCase extends TestCase
                     'rota' => 'GET ' . $rota['path'],
                     'status' => $resposta->getStatusCode(),
                     'corpo' => (string) $resposta->getBody(),
-                    'alterou' => $contarAlteracoes !== null && $contarAlteracoes() !== $antes,
+                    'alterou' => $retratar !== null && $retratar() !== $antes,
                 ];
             }
         }
@@ -166,12 +144,12 @@ abstract class SistemaCompletoTestCase extends TestCase
         }, $caminho);
     }
 
-    private static function configuracao(string $banco): Config
+    private static function configuracao(): Config
     {
         return new Config([
             'app' => ['name' => 'Clube', 'env' => 'testing', 'debug' => false],
-            'database' => ['dsn' => 'sqlite:' . $banco],
-            'auditoria' => ['dsn' => 'sqlite::memory:'],
+            'database' => BancoDeTeste::vazio(),
+            'auditoria' => BancoDeTeste::vazio(),
             'pagamentos' => ['provedor' => 'simulado', 'segredo' => 'segredo-de-teste'],
             'autenticacao' => ['tentativas' => ['por_conta' => 2, 'por_endereco' => 3]],
             'seguranca' => ['inscricoes_publicas' => ['limite' => 1000]],

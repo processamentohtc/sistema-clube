@@ -7,7 +7,8 @@ namespace Clube\Tests\Kernel;
 use Clube\Kernel\Auth\TokenAuth;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
-use Clube\Kernel\Database\Migrator;
+use Clube\Tests\BancoDeTeste;
+use Doctrine\DBAL\ParameterType;
 use PHPUnit\Framework\TestCase;
 
 final class TokenAuthTest extends TestCase
@@ -18,21 +19,24 @@ final class TokenAuthTest extends TestCase
     protected function setUp(): void
     {
         $raiz = dirname(__DIR__, 2);
-        $config = new Config(['database' => ['dsn' => 'sqlite::memory:']], $raiz);
+        $config = new Config(['database' => BancoDeTeste::vazio()], $raiz);
         $this->connection = new Connection($config);
-        (new Migrator($this->connection, $raiz . '/database/migrations'))->run();
+        BancoDeTeste::migrar($this->connection);
         $this->tokens = new TokenAuth($this->connection);
     }
 
     private function criarUsuario(bool $operacional = true): int
     {
-        $pdo = $this->connection->pdo();
-        $pdo->prepare(
-            'INSERT INTO usuarios (nome, email, senha_hash, is_admin, operacional, ativo)
-             VALUES (?, ?, ?, 0, ?, 1)'
-        )->execute(['Integração', 'api@clube.test', 'x', $operacional ? 1 : 0]);
+        $db = $this->connection->db();
+        $db->insert('usuarios', [
+            'nome' => 'Integração',
+            'email' => 'api@clube.test',
+            'senha_hash' => 'x',
+            'operacional' => $operacional,
+            'criado_em' => '2026-12-08 12:00:00',
+        ], ['operacional' => ParameterType::BOOLEAN]);
 
-        return (int) $pdo->lastInsertId();
+        return (int) $db->lastInsertId();
     }
 
     public function testGeraTokenEAutentica(): void
@@ -53,9 +57,7 @@ final class TokenAuthTest extends TestCase
         $id = $this->criarUsuario();
         $token = $this->tokens->gerar($id, 'x');
 
-        $guardado = (string) $this->connection->pdo()
-            ->query('SELECT token_hash FROM api_tokens LIMIT 1')
-            ->fetchColumn();
+        $guardado = (string) $this->connection->db()->fetchOne('SELECT token_hash FROM api_tokens');
 
         self::assertNotSame($token, $guardado);
         self::assertSame(hash('sha256', $token), $guardado);
@@ -72,7 +74,7 @@ final class TokenAuthTest extends TestCase
         $id = $this->criarUsuario();
         $token = $this->tokens->gerar($id, 'x');
 
-        $tokenId = (int) $this->connection->pdo()->query('SELECT id FROM api_tokens LIMIT 1')->fetchColumn();
+        $tokenId = (int) $this->connection->db()->fetchOne('SELECT id FROM api_tokens');
         $this->tokens->revogar($tokenId);
 
         self::assertNull($this->tokens->autenticar($token));
@@ -82,7 +84,7 @@ final class TokenAuthTest extends TestCase
     {
         $id = $this->criarUsuario();
         $token = $this->tokens->gerar($id, 'x');
-        $this->connection->pdo()->prepare('UPDATE usuarios SET ativo = 0 WHERE id = ?')->execute([$id]);
+        $this->connection->db()->executeStatement('UPDATE usuarios SET ativo = FALSE WHERE id = ?', [$id]);
 
         self::assertNull($this->tokens->autenticar($token));
     }
@@ -93,7 +95,7 @@ final class TokenAuthTest extends TestCase
         $this->tokens->registrarComValor($id, 'dev', 'clube_fixo_dev');
         $this->tokens->registrarComValor($id, 'dev', 'clube_fixo_dev');
 
-        $total = (int) $this->connection->pdo()->query('SELECT COUNT(*) FROM api_tokens')->fetchColumn();
+        $total = (int) $this->connection->db()->fetchOne('SELECT COUNT(*) FROM api_tokens');
         self::assertSame(1, $total);
         self::assertNotNull($this->tokens->autenticar('clube_fixo_dev'));
     }

@@ -5,7 +5,7 @@ API REST de integração **máquina-a-máquina**, a fundação da integração f
 ## Autenticação: token Bearer (`TokenAuth`, núcleo)
 - O cliente envia `Authorization: Bearer <token>`. O middleware `Authenticate` tenta o token **antes** da sessão e resolve o usuário dono.
 - O token é um segredo de alta entropia (`clube_` + 48 hex). O sistema guarda **apenas o hash SHA-256** (nunca o valor) + um prefixo curto para identificação. A busca é direta pelo hash (rápida, indexada).
-- **Revogável** (`revogado_em`) e com `ultimo_uso_em`. Tabela `api_tokens` (migration 0005).
+- **Revogável** (`revogado_em`) e com `ultimo_uso_em`. Tabela `api_tokens`.
 
 ### Emitir um token
 ```bash

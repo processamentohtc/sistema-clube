@@ -10,7 +10,7 @@ A taxa de evento precisa ser paga online por associados e convidados (especifica
 1. O domínio conhece só a porta **`GatewayPagamento`** (`abrirCobranca`, `lerAviso`). Cada provedor é um adaptador na Infrastructure, escolhido em `config/pagamentos.php` pela `GatewayFactory`.
 2. **Só o aviso autenticado do provedor confirma um pagamento.** A volta da pessoa ao site não confirma nada.
 3. O processamento é **idempotente** (a condição do `UPDATE` decide) e pagamento + inscrição mudam na **mesma transação** (`Kernel\Database\Transacao`). Eventos de domínio saem depois do commit.
-4. **Uma cobrança em aberto por inscrição**, garantida por índice único parcial.
+4. **Uma cobrança em aberto por inscrição**, garantida pela coluna única `em_aberto_de`.
 5. **Nenhum dado de cartão ou conta** passa pelo sistema: a pessoa paga na página do provedor.
 6. Para desenvolver sem provedor há o **`GatewaySimulado`**, que percorre o mesmo caminho (página + aviso assinado por HMAC). Ele é **recusado fora de `APP_ENV=local/testing`**: nesse caso o pagamento online fica desligado e o erro vai para o log.
 

@@ -40,7 +40,7 @@ Ficam em `tests/Arquitetura` e rodam com `composer test`. Se uma falhar, **corri
 | Um módulo usa do outro **só o `Domain`**, e nunca em círculo | `CamadasTest` |
 | Só `Entrada` lê a requisição | `RegrasDeCodigoTest` |
 | Nenhuma rota de escrita cai, revela avisos ou devolve código ativo diante de conteúdo malicioso | `EntradasHostisTest` (rota nova exige um exemplo válido) |
-| Nenhum SQL novo exclusivo do SQLite | `RegrasDeCodigoTest` (lista que só diminui) |
+| SQL que serve a todos os bancos suportados | `RegrasDeCodigoTest` e a bateria inteira nos três bancos |
 | Sem `\|raw`, sem arquivos de terceiros nas telas, sem caminho de uma máquina | `RegrasDeCodigoTest` |
 | Rota interna exige permissão cadastrada no `Seeder` | `RotasTest` |
 | Toda tela abre sem erro e **nenhum `GET` altera dados** | `RotasTest`, que visita todas as rotas |
@@ -84,7 +84,34 @@ try {
 ## Datas e fuso
 - O fuso do clube vem de `APP_TIMEZONE` (padrão `America/Sao_Paulo`) e é aplicado na inicialização, qualquer que seja o do servidor.
 - **Horários digitados** (início do evento, prazo de inscrição) são gravados e lidos na hora do clube.
-- **Carimbos automáticos** do banco (`datetime('now')`) e a trilha de auditoria são **UTC**. Ao exibir um carimbo do banco, informe isso: `(valor ~ ' UTC')|date('d/m/Y H:i')`.
+- **Momentos registrados pelo sistema** (cadastro, pagamento, exclusão) são gravados em **UTC** com `Carimbo::gravar()` e lidos com `Carimbo::ler()`. O horário vem do relógio da aplicação, nunca do banco. O Twig converte para a hora do clube.
+
+## Banco de dados
+Suportados: **SQLite, PostgreSQL e MariaDB** ([ADR 0007](adr/0007-banco-substituivel.md), com as regras de SQL).
+
+**Repositório:** `$this->connection->db()` devolve a conexão DBAL. Use `insert()`, `update()`, `fetchAssociative()` e `executeStatement()` com `?`. Modelo: `SqlEventoRepository`.
+
+**Nova tabela ou coluna:** crie `database/migrations/NNNN_assunto.php`. Modelo: `0002_inscricoes_barradas.php`.
+```php
+return new class () extends Migration {
+    public function estrutura(Esquema $esquema): void
+    {
+        $esquema->alterar('associados', static function (Tabela $t): void {
+            $t->texto('apelido', 50, opcional: true);
+        });
+    }
+};
+```
+Migration publicada nunca muda. Para recomeçar o banco de desenvolvimento: `composer recriar`.
+
+**Testar em outro banco na sua máquina** (sem isso, usa SQLite em memória):
+```bash
+TEST_DB_DSN="mariadb:host=127.0.0.1;port=3306" TEST_DB_USER=... TEST_DB_PASS=... composer test
+```
+O usuário precisa poder criar bancos. Só bancos `clube_teste_*`, criados pelos testes, são usados e apagados.
+
+## Recado para a equipe
+Um módulo mostra um aviso no topo das telas internas registrando uma fonte em `AvisosInternos`, no `register()`. Modelo: `AvisoDeInscricoesBarradas`.
 
 ## Nomes e estilo
 - **PSR-12** (verificado por `composer cs`).

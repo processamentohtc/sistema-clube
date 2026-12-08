@@ -6,6 +6,7 @@ namespace Clube\Tests\Arquitetura;
 
 use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Http\RouteCollector;
+use Doctrine\DBAL\Schema\Name\OptionallyQualifiedName;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -19,8 +20,7 @@ final class RotasTest extends SistemaCompletoTestCase
     public function testRotaInternaSempreExigePermissaoCadastrada(): void
     {
         $container = $this->subir(self::modulos());
-        $cadastradas = $container->get(Connection::class)->pdo()
-            ->query('SELECT nome FROM permissoes')->fetchAll(\PDO::FETCH_COLUMN);
+        $cadastradas = $container->get(Connection::class)->db()->fetchFirstColumn('SELECT nome FROM permissoes');
 
         $problemas = [];
         foreach ($container->get(RouteCollector::class)->all() as $rota) {
@@ -51,12 +51,20 @@ final class RotasTest extends SistemaCompletoTestCase
     public function testAbrirUmaTelaNuncaFalhaNemAlteraDados(): void
     {
         $container = $this->subir(self::modulos());
-        $pdo = $container->get(Connection::class)->pdo();
-        $contar = static fn (): int => (int) $pdo->query('SELECT total_changes()')->fetchColumn();
+        $db = $container->get(Connection::class)->db();
+        $tabelas = array_map(
+            static fn (OptionallyQualifiedName $nome): string => $nome->getUnqualifiedName()->getValue(),
+            $db->createSchemaManager()->introspectTableNames(),
+        );
+        // Retrato de tudo o que há no banco, para comparar antes e depois.
+        $retratar = static fn (): string => md5(serialize(array_map(
+            static fn (string $tabela): array => $db->fetchAllAssociative('SELECT * FROM ' . $tabela . ' ORDER BY 1, 2'),
+            $tabelas,
+        )));
 
         $problemas = [];
         $abertas = 0;
-        foreach ($this->visitar($container, $contar) as $visita) {
+        foreach ($this->visitar($container, $retratar) as $visita) {
             if ($visita['status'] >= 500) {
                 $problemas[] = "{$visita['rota']} falhou (status {$visita['status']})";
             }

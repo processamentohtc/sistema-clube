@@ -6,19 +6,18 @@ namespace Clube\Tests\Modules\Pagamentos;
 
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
-use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Database\Transacao;
 use Clube\Kernel\Events\DomainEvent;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Associados\Domain\Associado;
-use Clube\Modules\Associados\Infrastructure\PdoAssociadoRepository;
+use Clube\Modules\Associados\Infrastructure\SqlAssociadoRepository;
 use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
-use Clube\Modules\Eventos\Infrastructure\PdoEventoRepository;
+use Clube\Modules\Eventos\Infrastructure\SqlEventoRepository;
 use Clube\Modules\Inscricoes\Domain\Inscricao;
 use Clube\Modules\Inscricoes\Domain\InscricaoConfirmada;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
-use Clube\Modules\Inscricoes\Infrastructure\PdoInscricaoRepository;
+use Clube\Modules\Inscricoes\Infrastructure\SqlInscricaoRepository;
 use Clube\Modules\Pagamentos\Application\IniciarPagamento;
 use Clube\Modules\Pagamentos\Application\ProcessarAviso;
 use Clube\Modules\Pagamentos\Domain\AvisoInvalido;
@@ -35,9 +34,10 @@ use Clube\Modules\Pagamentos\Domain\PagamentoRecusado;
 use Clube\Modules\Pagamentos\Domain\SituacaoPagamento;
 use Clube\Modules\Pagamentos\Infrastructure\GatewayIndisponivel;
 use Clube\Modules\Pagamentos\Infrastructure\GatewaySimulado;
-use Clube\Modules\Pagamentos\Infrastructure\PdoPagamentoRepository;
+use Clube\Modules\Pagamentos\Infrastructure\SqlPagamentoRepository;
 use Clube\Shared\Cpf;
 use Clube\Shared\Dinheiro;
+use Clube\Tests\BancoDeTeste;
 use DomainException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -45,9 +45,9 @@ use Psr\Log\NullLogger;
 final class PagamentoTest extends TestCase
 {
     private Connection $conexao;
-    private PdoEventoRepository $eventos;
-    private PdoInscricaoRepository $inscricoes;
-    private PdoPagamentoRepository $pagamentos;
+    private SqlEventoRepository $eventos;
+    private SqlInscricaoRepository $inscricoes;
+    private SqlPagamentoRepository $pagamentos;
     private GatewaySimulado $gateway;
     private EventDispatcher $events;
     private int $eventoId;
@@ -58,15 +58,15 @@ final class PagamentoTest extends TestCase
     protected function setUp(): void
     {
         $raiz = dirname(__DIR__, 3);
-        $this->conexao = new Connection(new Config(['database' => ['dsn' => 'sqlite::memory:']], $raiz));
-        (new Migrator($this->conexao, $raiz . '/database/migrations'))->run();
+        $this->conexao = new Connection(new Config(['database' => BancoDeTeste::vazio()], $raiz));
+        BancoDeTeste::migrar($this->conexao);
 
-        $associados = new PdoAssociadoRepository($this->conexao);
+        $associados = new SqlAssociadoRepository($this->conexao);
         $associados->salvar(new Associado(id: null, nome: 'Carlos Andrade', cpf: new Cpf('529.982.247-25')));
 
-        $this->eventos = new PdoEventoRepository($this->conexao);
-        $this->inscricoes = new PdoInscricaoRepository($this->conexao);
-        $this->pagamentos = new PdoPagamentoRepository($this->conexao);
+        $this->eventos = new SqlEventoRepository($this->conexao);
+        $this->inscricoes = new SqlInscricaoRepository($this->conexao);
+        $this->pagamentos = new SqlPagamentoRepository($this->conexao);
         $this->gateway = new GatewaySimulado('segredo-de-teste');
         $this->events = new EventDispatcher();
         $this->events->listen(DomainEvent::class, function (DomainEvent $e): void {

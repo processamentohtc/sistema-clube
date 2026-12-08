@@ -6,7 +6,7 @@ Sistema de gestão do clube de tênis, construído sobre um **framework próprio
 > **Documentação técnica do framework**: [`framework-docs/`](framework-docs/README.md).
 
 ## Estado
-**MVP completo: Core + Associados + Portal + Auditoria + API + LGPD/acessibilidade.** Funcionando de ponta a ponta: persistência (PDO + migrations), login por sessão **e token Bearer (API)**, **RBAC central em banco**, **auditoria obrigatória/automática/imutável em banco separado** com **tela de consulta**, o **cadastro de associados** (titular + dependentes + categorias, com **edição**, **exclusão lógica** e **consentimento LGPD**), o **portal do associado** (externo, isolado, escopo por dono, com **exportação dos próprios dados**), a **API REST** (`/api/v1/associados`, token Bearer), a página pública de **Privacidade** e um layout com **baseline de acessibilidade** (skip-link, foco visível, reduced-motion). Mensalidades/financeiro ficam fora do escopo (sistema externo).
+**MVP completo: Core + Associados + Portal + Auditoria + API + LGPD/acessibilidade.** Funcionando de ponta a ponta: persistência (SQLite, PostgreSQL ou MariaDB), login por sessão **e token Bearer (API)**, **RBAC central em banco**, **auditoria obrigatória/automática/imutável em banco separado** com **tela de consulta**, o **cadastro de associados** (titular + dependentes + categorias, com **edição**, **exclusão lógica** e **consentimento LGPD**), o **portal do associado** (externo, isolado, escopo por dono, com **exportação dos próprios dados**), a **API REST** (`/api/v1/associados`, token Bearer), a página pública de **Privacidade** e um layout com **baseline de acessibilidade** (skip-link, foco visível, reduced-motion). Mensalidades/financeiro ficam fora do escopo (sistema externo).
 
 **Fase 2:** **Eventos**, **Inscrições** (associado pelo portal e convidado por link) e **Pagamentos** da taxa. O pagamento funciona com um provedor **simulado**, aceito só em desenvolvimento; o provedor real ainda será escolhido ([ADR 0004](framework-docs/adr/0004-pagamento-por-porta-e-adaptador.md)).
 
@@ -14,7 +14,7 @@ Sistema de gestão do clube de tênis, construído sobre um **framework próprio
 
 ## Requisitos
 - PHP 8.3+ (testado em 8.5) · Composer
-- Dev/testes usam **SQLite** (zero setup). Produção: PostgreSQL/MySQL via `DB_DSN`.
+- Dev/testes usam **SQLite** (zero setup). Produção: PostgreSQL (recomendado) ou MariaDB 10.11+, trocando `DB_DSN` no `.env` ([ADR 0007](framework-docs/adr/0007-banco-substituivel.md)).
 
 > No Windows, se o PHP CLI não tiver `openssl`/`curl`, rode o Composer como
 > `php -d extension=openssl -d extension=curl <caminho do composer.phar> install`.

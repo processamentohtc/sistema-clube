@@ -1,4 +1,5 @@
-# Verifica o projeto a partir de um clone limpo, em uma máquina neutra (ADR 0011).
+# Verifica o projeto a partir de um clone limpo, em uma máquina neutra (ADR 0011),
+# em cada banco suportado (ADR 0007).
 # Para rodar o mesmo no seu computador: composer preparar && composer verificar
 name: Verificar
 
@@ -16,13 +17,17 @@ concurrency:
 
 jobs:
   verificar:
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }} + ${{ matrix.banco }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.5'] # a mínima suportada e a usada no desenvolvimento
+        include:
+          - { php: '8.3', banco: SQLite }     # a versão mínima do PHP
+          - { php: '8.5', banco: SQLite }     # a usada no desenvolvimento
+          - { php: '8.5', banco: PostgreSQL }
+          - { php: '8.5', banco: MariaDB }
     steps:
       # Ações fixadas pelo commit: uma versão trocada na origem não entra aqui.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,7 +37,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, pdo_sqlite
+          extensions: mbstring, pdo_sqlite, pdo_pgsql, pdo_mysql
           coverage: none
           tools: composer:v2
 
@@ -41,6 +46,48 @@ jobs:
           path: ~/.cache/composer
           key: composer-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
           restore-keys: composer-${{ matrix.php }}-
+
+      # Bancos descartáveis, em memória. A senha só existe nesta máquina temporária.
+      - name: Subir o PostgreSQL
+        if: matrix.banco == 'PostgreSQL'
+        run: |
+          docker run -d --name banco -p 5432:5432 -e POSTGRES_PASSWORD=descartavel \
+            --tmpfs /var/lib/postgresql/data postgres:17 -c fsync=off -c max_connections=300
+          timeout 60 sh -c 'until docker exec banco psql -h 127.0.0.1 -U postgres -c "SELECT 1" >/dev/null 2>&1; do sleep 1; done'
+          docker exec banco psql -U postgres -c 'CREATE DATABASE clube' -c 'CREATE DATABASE clube_auditoria'
+          {
+            echo 'TEST_DB_DSN=pgsql:host=127.0.0.1;port=5432'
+            echo 'TEST_DB_USER=postgres'
+            echo 'DB_DSN=pgsql:host=127.0.0.1;port=5432;dbname=clube'
+            echo 'AUDIT_DB_DSN=pgsql:host=127.0.0.1;port=5432;dbname=clube_auditoria'
+            echo 'DB_USER=postgres'
+            echo 'AUDIT_DB_USER=postgres'
+          } >> "$GITHUB_ENV"
+
+      - name: Subir o MariaDB
+        if: matrix.banco == 'MariaDB'
+        run: |
+          docker run -d --name banco -p 3306:3306 -e MARIADB_ROOT_PASSWORD=descartavel \
+            --tmpfs /var/lib/mysql mariadb:10.11 --max-connections=300
+          timeout 90 sh -c 'until docker exec banco mariadb -h 127.0.0.1 -uroot -pdescartavel -e "SELECT 1" >/dev/null 2>&1; do sleep 1; done'
+          docker exec banco mariadb -uroot -pdescartavel -e 'CREATE DATABASE clube; CREATE DATABASE clube_auditoria'
+          {
+            echo 'TEST_DB_DSN=mariadb:host=127.0.0.1;port=3306'
+            echo 'TEST_DB_USER=root'
+            echo 'DB_DSN=mariadb:host=127.0.0.1;port=3306;dbname=clube'
+            echo 'AUDIT_DB_DSN=mariadb:host=127.0.0.1;port=3306;dbname=clube_auditoria'
+            echo 'DB_USER=root'
+            echo 'AUDIT_DB_USER=root'
+          } >> "$GITHUB_ENV"
+
+      - name: Informar a senha do banco descartável
+        if: matrix.banco != 'SQLite'
+        run: |
+          {
+            echo 'TEST_DB_PASS=descartavel'
+            echo 'DB_PASS=descartavel'
+            echo 'AUDIT_DB_PASS=descartavel'
+          } >> "$GITHUB_ENV"
 
       - name: Conferir o composer.json
         run: composer validate --strict

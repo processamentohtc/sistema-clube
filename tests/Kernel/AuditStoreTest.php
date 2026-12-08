@@ -12,7 +12,7 @@ use Clube\Kernel\Audit\AuditStore;
 use Clube\Kernel\Audit\UserAgentParser;
 use Clube\Kernel\Config\Config;
 use Clube\Modules\Associados\Domain\AssociadoExcluido;
-use PDO;
+use Clube\Tests\BancoDeTeste;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -27,7 +27,7 @@ final class AuditStoreTest extends TestCase
 
     protected function setUp(): void
     {
-        $config = new Config(['auditoria' => ['dsn' => 'sqlite::memory:']], __DIR__);
+        $config = new Config(['auditoria' => BancoDeTeste::vazio()], __DIR__);
         $this->connection = new AuditConnection($config);
         $this->contexto = new AuditContext();
         $this->store = new AuditStore(
@@ -43,10 +43,8 @@ final class AuditStoreTest extends TestCase
      */
     private function ultimoRegistro(): array
     {
-        /** @var array<string,mixed> $linha */
-        $linha = $this->connection->pdo()
-            ->query('SELECT * FROM registros_auditoria ORDER BY id DESC LIMIT 1')
-            ->fetch(PDO::FETCH_ASSOC);
+        $linha = $this->connection->db()->fetchAssociative('SELECT * FROM registros_auditoria ORDER BY id DESC LIMIT 1');
+        self::assertIsArray($linha);
 
         return $linha;
     }
@@ -108,9 +106,7 @@ final class AuditStoreTest extends TestCase
         // Sem db:migrate: o primeiro registro já cria a tabela (auditoria obrigatória).
         $this->store->registrarAcesso(new AccessOccurred('GET', '/', 200, 'anônimo', '127.0.0.1', self::UA_WINDOWS_CHROME));
 
-        $total = (int) $this->connection->pdo()
-            ->query('SELECT COUNT(*) FROM registros_auditoria')
-            ->fetchColumn();
+        $total = (int) $this->connection->db()->fetchOne('SELECT COUNT(*) FROM registros_auditoria');
         self::assertSame(1, $total);
     }
 }

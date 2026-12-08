@@ -36,16 +36,13 @@ final class AccessControl
             return false;
         }
 
-        $stmt = $this->connection->pdo()->prepare(
-            'SELECT 1
+        return (int) $this->connection->db()->fetchOne(
+            'SELECT COUNT(*)
                FROM permissao_papel pp
                JOIN papel_usuario pu ON pu.papel_id = pp.papel_id
                JOIN permissoes p ON p.id = pp.permissao_id
-              WHERE pu.usuario_id = :uid AND p.nome = :perm
-              LIMIT 1'
-        );
-        $stmt->execute(['uid' => $usuarioId, 'perm' => $permission]);
-
-        return $stmt->fetchColumn() !== false;
+              WHERE pu.usuario_id = ? AND p.nome = ?',
+            [$usuarioId, $permission],
+        ) > 0;
     }
 }

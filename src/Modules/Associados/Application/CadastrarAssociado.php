@@ -46,7 +46,7 @@ final class CadastrarAssociado
             telefone: Telefone::opcional($dados->telefone)?->valor(),
             categoriaId: $dados->categoriaId,
             situacao: SituacaoAssociado::Ativo,
-            consentimentoEm: (new \DateTimeImmutable('now'))->format(DATE_ATOM),
+            consentimentoEm: new \DateTimeImmutable('now'),
         );
 
         foreach ($dados->dependentes as $dependente) {

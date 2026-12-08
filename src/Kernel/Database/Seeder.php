@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Clube\Kernel\Database;
 
 use Clube\Kernel\Auth\TokenAuth;
-use PDO;
+use Clube\Kernel\Support\Relogio;
+use Doctrine\DBAL\Connection as DbalConnection;
+use Doctrine\DBAL\ParameterType;
+use Psr\Clock\ClockInterface;
 
 /**
  * Popula dados iniciais, de forma idempotente (pode rodar várias vezes).
@@ -43,9 +46,14 @@ final class Seeder
         'pagamentos.ver' => 'Ver pagamentos de eventos',
     ];
 
+    /**
+     * @param array{memory_cost?:int, time_cost?:int} $opcoesDaSenha custo do cálculo; os testes usam o mínimo
+     */
     public function __construct(
         private readonly Connection $connection,
         private readonly TokenAuth $tokens,
+        private readonly ClockInterface $relogio = new Relogio(),
+        private readonly array $opcoesDaSenha = [],
     ) {
     }
 
@@ -54,91 +62,78 @@ final class Seeder
      */
     public function run(): array
     {
-        $pdo = $this->connection->pdo();
+        $db = $this->connection->db();
         $mensagens = [];
 
         foreach (self::PERMISSOES as $nome => $descricao) {
-            $this->garantirLinha($pdo, 'permissoes', 'nome', $nome, ['descricao' => $descricao]);
+            $this->garantirLinha($db, 'permissoes', 'nome', $nome, ['descricao' => $descricao]);
         }
 
         // Auditoria é SENSÍVEL: fica só no Administrador, não na Secretaria.
-        $this->garantirLinha($pdo, 'permissoes', 'nome', 'auditoria.ver', ['descricao' => 'Consultar a trilha de auditoria']);
+        $this->garantirLinha($db, 'permissoes', 'nome', 'auditoria.ver', ['descricao' => 'Consultar a trilha de auditoria']);
 
-        $admPapelId = $this->garantirPapel($pdo, 'Administrador', 'Acesso total ao sistema');
-        $secPapelId = $this->garantirPapel($pdo, 'Secretaria', 'Atendimento e cadastro de associados');
+        $admPapelId = $this->garantirPapel($db, 'Administrador', 'Acesso total ao sistema');
+        $secPapelId = $this->garantirPapel($db, 'Secretaria', 'Atendimento e cadastro de associados');
         foreach (array_keys(self::PERMISSOES) as $permissao) {
-            $this->vincularPermissaoAoPapel($pdo, $secPapelId, $permissao);
+            $this->vincularPermissaoAoPapel($db, $secPapelId, $permissao);
         }
-        $this->vincularPermissaoAoPapel($pdo, $admPapelId, 'auditoria.ver');
+        $this->vincularPermissaoAoPapel($db, $admPapelId, 'auditoria.ver');
         $mensagens[] = 'Permissões e papéis garantidos.';
 
-        $mensagens[] = $this->garantirAdmin($pdo, $admPapelId);
+        $mensagens[] = $this->garantirAdmin($db, $admPapelId);
 
         foreach (['Titular', 'Familiar', 'Temporário'] as $categoria) {
-            $this->garantirLinha($pdo, 'categorias_associacao', 'nome', $categoria, []);
+            $this->garantirLinha($db, 'categorias_associacao', 'nome', $categoria, []);
         }
         $mensagens[] = 'Categorias de associação garantidas (Titular, Familiar, Temporário).';
 
-        $associadoId = $this->garantirAssociadoDemo($pdo, $this->idPor($pdo, 'categorias_associacao', 'nome', 'Titular'));
-        $mensagens[] = $this->garantirUsuarioPortal($pdo, $associadoId);
+        $associadoId = $this->garantirAssociadoDemo($db, $this->idPor($db, 'categorias_associacao', 'nome', 'Titular'));
+        $mensagens[] = $this->garantirUsuarioPortal($db, $associadoId);
 
-        $mensagens[] = $this->garantirIntegracaoApi($pdo);
+        $mensagens[] = $this->garantirIntegracaoApi($db);
 
-        $mensagens[] = $this->garantirEventoDemo($pdo);
+        $mensagens[] = $this->garantirEventoDemo($db);
 
         return $mensagens;
     }
 
-    private function garantirEventoDemo(PDO $pdo): string
+    private function garantirEventoDemo(DbalConnection $db): string
     {
         $titulo = 'Torneio de Verão';
-        $id = $this->idPor($pdo, 'eventos', 'titulo', $titulo);
+        $id = $this->idPor($db, 'eventos', 'titulo', $titulo);
         if ($id !== null) {
             return 'Evento de demonstração já existente.';
         }
 
-        $stmt = $pdo->prepare(
-            "INSERT INTO eventos (titulo, descricao, local, inicio_em, inscricoes_ate, vagas,
-                                  taxa_associado, taxa_convidado, situacao)
-             VALUES (:titulo, :descricao, :local, :inicio, :ate, :vagas, :tx_assoc, :tx_conv, 'publicado')"
-        );
-        $stmt->execute([
+        $db->insert('eventos', [
             'titulo' => $titulo,
             'descricao' => 'Abertura da temporada com jogos por categoria, confraternização e premiação.',
             'local' => 'Quadras centrais do clube',
-            'inicio' => (new \DateTimeImmutable('+30 days 09:00'))->format('Y-m-d H:i:s'),
-            'ate' => (new \DateTimeImmutable('+25 days 23:59'))->format('Y-m-d H:i:s'),
+            'inicio_em' => (new \DateTimeImmutable('+30 days 09:00'))->format('Y-m-d H:i:s'),
+            'inscricoes_ate' => (new \DateTimeImmutable('+25 days 23:59'))->format('Y-m-d H:i:s'),
             'vagas' => 32,
-            'tx_assoc' => 5000,  // R$ 50,00 em centavos
-            'tx_conv' => 8000,   // R$ 80,00 em centavos
+            'taxa_associado' => 5000,  // R$ 50,00 em centavos
+            'taxa_convidado' => 8000,  // R$ 80,00 em centavos
+            'situacao' => 'publicado',
+            'criado_em' => $this->agora(),
         ]);
 
         return 'Evento de demonstração garantido (Torneio de Verão, publicado).';
     }
 
-    private function garantirIntegracaoApi(PDO $pdo): string
+    private function garantirIntegracaoApi(DbalConnection $db): string
     {
         // Papel "Integração": só leitura de associados (ajuste conforme a necessidade).
-        $papelId = $this->garantirPapel($pdo, 'Integração', 'Conta de serviço para a API (somente leitura)');
-        $this->vincularPermissaoAoPapel($pdo, $papelId, 'associados.ver');
+        $papelId = $this->garantirPapel($db, 'Integração', 'Conta de serviço para a API (somente leitura)');
+        $this->vincularPermissaoAoPapel($db, $papelId, 'associados.ver');
 
         // Usuário de serviço: operacional (acessa a área interna via API), sem senha útil.
-        $id = $this->idPor($pdo, 'usuarios', 'email', self::INTEGRACAO_EMAIL);
+        $id = $this->idPor($db, 'usuarios', 'email', self::INTEGRACAO_EMAIL);
         if ($id === null) {
-            $stmt = $pdo->prepare(
-                'INSERT INTO usuarios (nome, email, senha_hash, is_admin, operacional, ativo)
-                 VALUES (:nome, :email, :hash, 0, 1, 1)'
-            );
-            $stmt->execute([
-                'nome' => 'Integração (API)',
-                'email' => self::INTEGRACAO_EMAIL,
-                // Sem login por senha: random forte, nunca usado para entrar.
-                'hash' => password_hash(bin2hex(random_bytes(16)), PASSWORD_ARGON2ID),
-            ]);
-            $id = (int) $pdo->lastInsertId();
+            // Sem login por senha: valor aleatório forte, nunca usado para entrar.
+            $id = $this->criarUsuario($db, 'Integração (API)', self::INTEGRACAO_EMAIL, bin2hex(random_bytes(16)));
         }
-        $pdo->prepare('INSERT OR IGNORE INTO papel_usuario (papel_id, usuario_id) VALUES (?, ?)')
-            ->execute([$papelId, $id]);
+        $this->vincularUsuarioAoPapel($db, $papelId, $id);
 
         // Token de DESENVOLVIMENTO conhecido (idempotente). Troque/gere em produção.
         $this->tokens->registrarComValor($id, 'Token de desenvolvimento', self::INTEGRACAO_TOKEN);
@@ -146,45 +141,38 @@ final class Seeder
         return sprintf('Conta e token de integração (API) garantidos (%s).', self::INTEGRACAO_EMAIL);
     }
 
-    private function garantirAssociadoDemo(PDO $pdo, ?int $categoriaId): int
+    private function garantirAssociadoDemo(DbalConnection $db, ?int $categoriaId): int
     {
-        $id = $this->idPor($pdo, 'associados', 'cpf', '52998224725');
+        $id = $this->idPor($db, 'associados', 'cpf', '52998224725');
         if ($id !== null) {
             return $id;
         }
 
-        $stmt = $pdo->prepare(
-            "INSERT INTO associados (nome, cpf, email, telefone, categoria_id, situacao, consentimento_em)
-             VALUES (:nome, :cpf, :email, NULL, :categoria, :situacao, datetime('now'))"
-        );
-        $stmt->execute([
+        $db->insert('associados', [
             'nome' => 'Carlos Andrade',
             'cpf' => '52998224725',
             'email' => 'carlos@exemplo.com',
-            'categoria' => $categoriaId,
+            'categoria_id' => $categoriaId,
             'situacao' => 'ativo',
+            'consentimento_em' => $this->agora(),
+            'criado_em' => $this->agora(),
         ]);
 
-        return (int) $pdo->lastInsertId();
+        return (int) $db->lastInsertId();
     }
 
-    private function garantirUsuarioPortal(PDO $pdo, int $associadoId): string
+    private function garantirUsuarioPortal(DbalConnection $db, int $associadoId): string
     {
-        $id = $this->idPor($pdo, 'usuarios', 'email', self::PORTAL_EMAIL);
+        $id = $this->idPor($db, 'usuarios', 'email', self::PORTAL_EMAIL);
         if ($id === null) {
-            $stmt = $pdo->prepare(
-                'INSERT INTO usuarios (nome, email, senha_hash, is_admin, operacional, associado_id, ativo)
-                 VALUES (:nome, :email, :hash, 0, 0, :associado, 1)'
-            );
-            $stmt->execute([
-                'nome' => 'Carlos Andrade',
-                'email' => self::PORTAL_EMAIL,
-                'hash' => password_hash(self::PORTAL_SENHA, PASSWORD_ARGON2ID),
-                'associado' => $associadoId,
-            ]);
+            $this->criarUsuario($db, 'Carlos Andrade', self::PORTAL_EMAIL, self::PORTAL_SENHA, operacional: false, associadoId: $associadoId);
         } else {
-            $pdo->prepare('UPDATE usuarios SET associado_id = :associado, operacional = 0 WHERE id = :id')
-                ->execute(['associado' => $associadoId, 'id' => $id]);
+            $db->update(
+                'usuarios',
+                ['associado_id' => $associadoId, 'operacional' => false],
+                ['id' => $id],
+                ['operacional' => ParameterType::BOOLEAN],
+            );
         }
 
         return sprintf('Usuário de portal garantido (%s).', self::PORTAL_EMAIL);
@@ -193,74 +181,96 @@ final class Seeder
     /**
      * @param array<string,mixed> $extras
      */
-    private function garantirLinha(PDO $pdo, string $tabela, string $coluna, string $valor, array $extras): int
+    private function garantirLinha(DbalConnection $db, string $tabela, string $coluna, string $valor, array $extras): int
     {
-        $id = $this->idPor($pdo, $tabela, $coluna, $valor);
+        $id = $this->idPor($db, $tabela, $coluna, $valor);
         if ($id !== null) {
             return $id;
         }
 
-        $colunas = array_merge([$coluna], array_keys($extras));
-        $placeholders = array_map(static fn (string $c): string => ':' . $c, $colunas);
-        $sql = sprintf(
-            'INSERT INTO %s (%s) VALUES (%s)',
-            $tabela,
-            implode(', ', $colunas),
-            implode(', ', $placeholders),
-        );
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute(array_merge([$coluna => $valor], $extras));
+        $db->insert($tabela, [$coluna => $valor] + $extras);
 
-        return (int) $pdo->lastInsertId();
+        return (int) $db->lastInsertId();
     }
 
-    private function garantirPapel(PDO $pdo, string $nome, string $descricao): int
+    private function garantirPapel(DbalConnection $db, string $nome, string $descricao): int
     {
-        return $this->garantirLinha($pdo, 'papeis', 'nome', $nome, ['descricao' => $descricao]);
+        return $this->garantirLinha($db, 'papeis', 'nome', $nome, ['descricao' => $descricao]);
     }
 
-    private function vincularPermissaoAoPapel(PDO $pdo, int $papelId, string $permissao): void
+    private function vincularPermissaoAoPapel(DbalConnection $db, int $papelId, string $permissao): void
     {
-        $permissaoId = $this->idPor($pdo, 'permissoes', 'nome', $permissao);
+        $permissaoId = $this->idPor($db, 'permissoes', 'nome', $permissao);
         if ($permissaoId === null) {
             return;
         }
 
-        $stmt = $pdo->prepare(
-            'INSERT OR IGNORE INTO permissao_papel (permissao_id, papel_id) VALUES (?, ?)'
-        );
-        $stmt->execute([$permissaoId, $papelId]);
+        $this->garantirVinculo($db, 'permissao_papel', ['permissao_id' => $permissaoId, 'papel_id' => $papelId]);
     }
 
-    private function garantirAdmin(PDO $pdo, int $papelId): string
+    private function vincularUsuarioAoPapel(DbalConnection $db, int $papelId, int $usuarioId): void
     {
-        $id = $this->idPor($pdo, 'usuarios', 'email', self::ADMIN_EMAIL);
-        if ($id === null) {
-            $stmt = $pdo->prepare(
-                'INSERT INTO usuarios (nome, email, senha_hash, is_admin, operacional, ativo)
-                 VALUES (:nome, :email, :hash, 1, 1, 1)'
-            );
-            $stmt->execute([
-                'nome' => self::ADMIN_NOME,
-                'email' => self::ADMIN_EMAIL,
-                'hash' => password_hash(self::ADMIN_SENHA, PASSWORD_ARGON2ID),
-            ]);
-            $id = (int) $pdo->lastInsertId();
-        }
+        $this->garantirVinculo($db, 'papel_usuario', ['papel_id' => $papelId, 'usuario_id' => $usuarioId]);
+    }
 
-        $vinculo = $pdo->prepare(
-            'INSERT OR IGNORE INTO papel_usuario (papel_id, usuario_id) VALUES (?, ?)'
-        );
-        $vinculo->execute([$papelId, $id]);
+    /**
+     * @param non-empty-array<string,int> $chaves
+     */
+    private function garantirVinculo(DbalConnection $db, string $tabela, array $chaves): void
+    {
+        $condicao = implode(' AND ', array_map(static fn (string $c): string => $c . ' = ?', array_keys($chaves)));
+        $sql = sprintf('SELECT COUNT(*) FROM %s WHERE %s', $tabela, $condicao);
+        if ((int) $db->fetchOne($sql, array_values($chaves)) === 0) {
+            $db->insert($tabela, $chaves);
+        }
+    }
+
+    private function criarUsuario(
+        DbalConnection $db,
+        string $nome,
+        string $email,
+        string $senha,
+        bool $admin = false,
+        bool $operacional = true,
+        ?int $associadoId = null,
+    ): int {
+        $db->insert('usuarios', [
+            'nome' => $nome,
+            'email' => $email,
+            'senha_hash' => password_hash($senha, PASSWORD_ARGON2ID, $this->opcoesDaSenha),
+            'is_admin' => $admin,
+            'operacional' => $operacional,
+            'associado_id' => $associadoId,
+            'ativo' => true,
+            'criado_em' => $this->agora(),
+        ], [
+            'is_admin' => ParameterType::BOOLEAN,
+            'operacional' => ParameterType::BOOLEAN,
+            'ativo' => ParameterType::BOOLEAN,
+        ]);
+
+        return (int) $db->lastInsertId();
+    }
+
+    private function agora(): string
+    {
+        return Carimbo::gravar($this->relogio->now());
+    }
+
+    private function garantirAdmin(DbalConnection $db, int $papelId): string
+    {
+        $id = $this->idPor($db, 'usuarios', 'email', self::ADMIN_EMAIL);
+        if ($id === null) {
+            $id = $this->criarUsuario($db, self::ADMIN_NOME, self::ADMIN_EMAIL, self::ADMIN_SENHA, admin: true);
+        }
+        $this->vincularUsuarioAoPapel($db, $papelId, $id);
 
         return sprintf('Usuário admin garantido (%s).', self::ADMIN_EMAIL);
     }
 
-    private function idPor(PDO $pdo, string $tabela, string $coluna, string $valor): ?int
+    private function idPor(DbalConnection $db, string $tabela, string $coluna, string $valor): ?int
     {
-        $stmt = $pdo->prepare(sprintf('SELECT id FROM %s WHERE %s = ? LIMIT 1', $tabela, $coluna));
-        $stmt->execute([$valor]);
-        $id = $stmt->fetchColumn();
+        $id = $db->fetchOne(sprintf('SELECT id FROM %s WHERE %s = ?', $tabela, $coluna), [$valor]);
 
         return $id === false ? null : (int) $id;
     }

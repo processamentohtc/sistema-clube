@@ -9,8 +9,8 @@
 | **E0** | Auditar acessos negados e limitar tentativas de login | ✅ concluída em 08/12/2026 |
 | **E1** | Independência de máquina e travas automáticas | ✅ concluída em 08/12/2026 |
 | **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
-| **E3** | Banco de dados substituível | ⏳ próxima |
-| **E4** | Vários meios de autenticação | planejada |
+| **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
+| **E4** | Vários meios de autenticação | ⏳ próxima |
 | **E5** | Interface em Bootstrap 5 local | planejada |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
 | **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
@@ -51,7 +51,7 @@ Cada uma tem um ADR com as alternativas descartadas.
 > **Por que não um filtro que "limpa" tudo automaticamente?** Porque ele estraga dados legítimos (senhas com `<`, sobrenomes como D'Ávila) e dá falsa segurança: o que é perigoso depende de onde o dado vai ser usado. O mesmo texto é inofensivo no banco e perigoso em uma planilha.
 
 ### 2. Banco substituível — [ADR 0007](adr/0007-banco-substituivel.md)
-**Doctrine DBAL** por baixo dos repositórios atuais (sem ORM), migrations independentes de banco e a **mesma bateria de testes em SQLite e PostgreSQL**. Produção recomendada: PostgreSQL.
+**Doctrine DBAL** por baixo dos repositórios atuais (sem ORM), migrations independentes de banco e a **mesma bateria de testes em SQLite, PostgreSQL e MariaDB**. Produção recomendada: PostgreSQL; MariaDB também atende.
 
 ### 3. Vários meios de autenticação — [ADR 0008](adr/0008-meios-de-autenticacao.md)
 Separar **provar quem é** (senha, chave de acesso, facial...), **manter a sessão** e **o que pode fazer** (RBAC, que não muda). Cada meio é um adaptador. A **confirmação de identidade para uma ação** (inclusive por rosto) é uma porta separada — [ADR 0012](adr/0012-confirmacao-facial.md).
@@ -89,7 +89,7 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - `Dinheiro` e `Cpf` vão para `src/Shared`, porque já são usados por mais de um módulo.
 - **Pronto quando:** o GitHub mostra a verificação verde, partindo de um clone limpo.
 - **Entregue:** verificação em PHP 8.3 e 8.5 (`.github/workflows/verificar.yml`), com busca de falhas conhecidas nas dependências; `composer preparar` e `composer verificar`; 26 testes em `tests/Arquitetura`, conferidos com 16 violações propositais, todas detectadas.
-- **Para as próximas fases:** `RegrasDeCodigoTest` tem duas listas de pendências que só podem diminuir. A E2 zera a de entrada direta (6 arquivos); a E3, a de SQL exclusivo do SQLite (14 arquivos).
+- **Para as próximas fases:** `RegrasDeCodigoTest` tem duas listas de pendências que só podem diminuir. A E2 zerou a de entrada direta (6 arquivos); a E3, a de SQL exclusivo do SQLite (14 arquivos).
 
 ### E2 — Toda entrada é hostil
 - `Kernel\Entrada`: leitura tipada, normalização, limites e erros por campo; contrato `Regra` para regras reutilizáveis.
@@ -102,10 +102,13 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - **Ficou para depois:** `'unsafe-inline'` na política de conteúdo sai na E5; CAPTCHA só se o limite de envios não bastar; leitura de arquivos enviados, quando houver.
 
 ### E3 — Banco substituível
-- DBAL na `Connection`; relógio da aplicação (PSR-20) no lugar de `datetime('now')`.
+- DBAL na `Connection`; relógio da aplicação (PSR-20) no lugar do horário do banco.
 - Migrations refeitas a partir de uma base única.
-- Repositórios e auditoria testados em SQLite e PostgreSQL na integração contínua.
-- **Pronto quando:** trocar `DB_DSN` para PostgreSQL basta para o sistema funcionar.
+- Toda a bateria em **SQLite, PostgreSQL e MariaDB** (este a pedido do clube) na verificação do GitHub.
+- **Pronto quando:** trocar `DB_DSN` basta para o sistema funcionar em outro banco.
+- **Entregue:** `Connection`, `Esquema`, `Tabela`, `Migrator` e `Carimbo`; repositórios `Sql*`; `composer recriar`; regras de SQL portável no ADR 0007, com trava. O sistema foi usado de ponta a ponta no MariaDB trocando só as variáveis de ambiente.
+- **Corrigido no caminho:** no servidor web, o arquivo `.env` vencia as variáveis reais do ambiente. Em uma hospedagem, o sistema usaria o banco errado sem avisar.
+- **Também a pedido do clube:** aviso nas telas internas quando o limite de inscrições barra convidados. `AvisosInternos` serve a qualquer módulo que precise dar um recado à equipe.
 
 ### E4 — Meios de autenticação
 - Contrato `MeioDeAutenticacao`; senha vira o primeiro adaptador.

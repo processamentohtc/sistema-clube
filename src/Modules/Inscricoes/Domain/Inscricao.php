@@ -19,10 +19,10 @@ final class Inscricao
         private readonly ?int $associadoId,
         private readonly Dinheiro $valor,
         private SituacaoInscricao $situacao,
-        private ?string $criadoEm = null,
-        private ?string $canceladoEm = null,
+        private ?\DateTimeImmutable $criadoEm = null,
+        private ?\DateTimeImmutable $canceladoEm = null,
         private ?DadosConvidado $convidado = null,
-        private ?string $consentimentoEm = null,
+        private ?\DateTimeImmutable $consentimentoEm = null,
         private readonly ?string $codigo = null,
     ) {
     }
@@ -57,12 +57,12 @@ final class Inscricao
         return $this->situacao;
     }
 
-    public function criadoEm(): ?string
+    public function criadoEm(): ?\DateTimeImmutable
     {
         return $this->criadoEm;
     }
 
-    public function canceladoEm(): ?string
+    public function canceladoEm(): ?\DateTimeImmutable
     {
         return $this->canceladoEm;
     }
@@ -72,7 +72,7 @@ final class Inscricao
         return $this->convidado;
     }
 
-    public function consentimentoEm(): ?string
+    public function consentimentoEm(): ?\DateTimeImmutable
     {
         return $this->consentimentoEm;
     }

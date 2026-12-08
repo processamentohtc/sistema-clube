@@ -22,7 +22,7 @@ As rotas internas ficam sob `/gestao/eventos` para não colidir com a URL públi
 `CadastrarEvento`, `EditarEvento`, `ExcluirEvento` (exclusão **lógica** via `excluido_em` — preserva histórico/auditoria). A conversão de entrada (datas, situação) fica em `EntradaEvento`, com mensagens humanas (doc 14 §3); o dinheiro é convertido pelo próprio `Dinheiro::deTexto()`.
 
 ## Infraestrutura
-`PdoEventoRepository` (data-mapper manual). Datas gravadas como texto ISO; taxa em centavos. Migration **0007_eventos.sql** (tabela `eventos` com `excluido_em` para exclusão lógica e índices por situação/início).
+`SqlEventoRepository` (data-mapper manual). Início e prazo gravados na hora do clube; taxa em centavos. Estrutura em **`0001_base.php`** (tabela `eventos` com `excluido_em` para exclusão lógica e índices por situação/início).
 
 ## Apresentação
 - `EventoController` (gestão): lista, novo, salvar, ver, editar, atualizar, excluir.

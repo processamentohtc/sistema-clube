@@ -21,8 +21,8 @@ final readonly class Pagamento
         public SituacaoPagamento $situacao = SituacaoPagamento::Aguardando,
         public ?string $idExterno = null,
         public ?string $urlPagamento = null,
-        public ?string $criadoEm = null,
-        public ?string $pagoEm = null,
+        public ?\DateTimeImmutable $criadoEm = null,
+        public ?\DateTimeImmutable $pagoEm = null,
     ) {
     }
 

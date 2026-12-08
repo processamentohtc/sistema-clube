@@ -6,3 +6,9 @@
     <a href="/auditoria">Auditoria</a>
     <a href="/sair">Sair</a>
 </nav>
+{% for aviso in avisos_internos.todos %}
+    <div role="status" style="max-width:720px; margin:0 auto 1.5rem; padding:1rem 1.25rem; background:#fff4e5; border:1px solid #c77700; border-radius:8px;">
+        <strong>Atenção.</strong> {{ aviso.texto }}
+        <a href="{{ aviso.endereco }}">{{ aviso.rotulo }}</a>
+    </div>
+{% endfor %}

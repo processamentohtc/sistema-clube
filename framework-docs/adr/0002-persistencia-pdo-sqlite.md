@@ -1,7 +1,7 @@
 # ADR 0002 — Persistência com data-mapper sobre PDO; SQLite no dev
 
 - **Data:** 2026-12-06
-- **Status:** aceito
+- **Status:** aceito; a parte de PDO e de dialeto SQLite foi substituída pelo [ADR 0007](0007-banco-substituivel.md)
 
 ## Contexto
 A primeira fatia (módulo Associados) precisa de persistência. As opções eram Doctrine ORM, Cycle ORM ou um data-mapper manual sobre PDO. O ambiente de dev não tinha servidor de banco configurado e o PHP CLI expõe drivers `sqlite` e `mysql`.

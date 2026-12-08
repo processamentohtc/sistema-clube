@@ -19,6 +19,7 @@ $kernel = $app->get(HttpKernel::class);
 $casos = [
     ['GET', '/'],
     ['GET', '/hello/Mundo'],
+    ['GET', '/eventos'], // lê o banco configurado (rode antes: composer preparar)
     ['GET', '/rota-inexistente'],
 ];
 

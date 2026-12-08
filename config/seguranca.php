@@ -14,10 +14,11 @@ return [
     // O provedor de pagamento real entra aqui (ex.: 'https://checkout.provedor.com').
     'destinos_de_formulario' => [],
 
-    // Inscrições de convidado por endereço de internet. É folgado porque várias
-    // pessoas podem se inscrever pela mesma rede.
+    // Inscrições de convidado por hora vindas da mesma rede. Todos no Wi-Fi do clube
+    // contam como uma rede só: antes de um evento grande, aumente o limite no .env.
+    // Quando alguém é barrado, um aviso aparece nas telas internas.
     'inscricoes_publicas' => [
-        'limite' => 30,
+        'limite' => (int) env('INSCRICOES_PUBLICAS_POR_HORA', 30),
         'janela_segundos' => 3600,
     ],
 ];

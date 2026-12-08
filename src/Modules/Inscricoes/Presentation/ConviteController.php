@@ -15,6 +15,7 @@ use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Inscricoes\Application\InscreverConvidado;
 use Clube\Modules\Inscricoes\Domain\DadosConvidado;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
+use Clube\Modules\Inscricoes\Domain\InscricoesBarradas;
 use Clube\Shared\Email;
 use Clube\Shared\NomeDePessoa;
 use Clube\Shared\Telefone;
@@ -36,6 +37,7 @@ final class ConviteController
         private readonly InscricaoRepository $inscricoes,
         private readonly InscreverConvidado $inscrever,
         private readonly LimiteDeTentativas $limite,
+        private readonly InscricoesBarradas $barradas,
         private readonly IpDoCliente $ip,
         private readonly Config $config,
         private readonly Psr17Factory $psr17,
@@ -94,6 +96,8 @@ final class ConviteController
                 (int) $this->config->get('seguranca.inscricoes_publicas.janela_segundos', 3600),
             );
             if ($espera > 0) {
+                $this->barradas->registrar($eventoId); // a equipe é avisada nas telas internas
+
                 return $this->muitosEnvios($evento, $token, $entrada->valores(), $espera);
             }
 
@@ -138,7 +142,8 @@ final class ConviteController
             $evento,
             $token,
             $valores,
-            'Recebemos muitas inscrições deste endereço em pouco tempo. Aguarde alguns minutos ou procure a secretaria.',
+            'Recebemos muitas inscrições desta mesma rede em pouco tempo. Se estiver no Wi-Fi, tente pela internet do '
+            . 'celular. Se preferir, aguarde alguns minutos ou procure a secretaria.',
         ));
 
         return $resposta;

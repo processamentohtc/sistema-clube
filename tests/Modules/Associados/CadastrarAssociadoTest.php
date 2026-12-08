@@ -6,29 +6,29 @@ namespace Clube\Tests\Modules\Associados;
 
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
-use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Associados\Application\CadastrarAssociado;
 use Clube\Modules\Associados\Application\NovoAssociado;
 use Clube\Modules\Associados\Domain\AssociadoCadastrado;
-use Clube\Modules\Associados\Infrastructure\PdoAssociadoRepository;
+use Clube\Modules\Associados\Infrastructure\SqlAssociadoRepository;
+use Clube\Tests\BancoDeTeste;
 use DomainException;
 use PHPUnit\Framework\TestCase;
 
 final class CadastrarAssociadoTest extends TestCase
 {
-    private PdoAssociadoRepository $repositorio;
+    private SqlAssociadoRepository $repositorio;
     private EventDispatcher $eventos;
     private CadastrarAssociado $cadastrar;
 
     protected function setUp(): void
     {
         $raiz = dirname(__DIR__, 3);
-        $config = new Config(['database' => ['dsn' => 'sqlite::memory:']], $raiz);
+        $config = new Config(['database' => BancoDeTeste::vazio()], $raiz);
         $conexao = new Connection($config);
-        (new Migrator($conexao, $raiz . '/database/migrations'))->run();
+        BancoDeTeste::migrar($conexao);
 
-        $this->repositorio = new PdoAssociadoRepository($conexao);
+        $this->repositorio = new SqlAssociadoRepository($conexao);
         $this->eventos = new EventDispatcher();
         $this->cadastrar = new CadastrarAssociado($this->repositorio, $this->eventos);
     }

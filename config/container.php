@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 use Clube\Kernel\Audit\AuditLogger;
 use Clube\Kernel\Auth\LimiteDeTentativas;
-use Clube\Kernel\Auth\PdoLimiteDeTentativas;
+use Clube\Kernel\Auth\SqlLimiteDeTentativas;
 use Clube\Kernel\Config\Config;
+use Clube\Kernel\Support\AvisosInternos;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\CategoriaRepository;
-use Clube\Modules\Associados\Infrastructure\PdoAssociadoRepository;
-use Clube\Modules\Associados\Infrastructure\PdoCategoriaRepository;
+use Clube\Modules\Associados\Infrastructure\SqlAssociadoRepository;
+use Clube\Modules\Associados\Infrastructure\SqlCategoriaRepository;
 use Clube\Modules\Eventos\Domain\EventoRepository;
-use Clube\Modules\Eventos\Infrastructure\PdoEventoRepository;
+use Clube\Modules\Eventos\Infrastructure\SqlEventoRepository;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
-use Clube\Modules\Inscricoes\Infrastructure\PdoInscricaoRepository;
+use Clube\Modules\Inscricoes\Domain\InscricoesBarradas;
+use Clube\Modules\Inscricoes\Infrastructure\SqlInscricaoRepository;
+use Clube\Modules\Inscricoes\Infrastructure\SqlInscricoesBarradas;
 use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
 use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Modules\Pagamentos\Infrastructure\GatewayFactory;
-use Clube\Modules\Pagamentos\Infrastructure\PdoPagamentoRepository;
+use Clube\Modules\Pagamentos\Infrastructure\SqlPagamentoRepository;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -58,7 +61,7 @@ return [
     },
 
     // Templates (Twig).
-    Environment::class => function (Config $config): Environment {
+    Environment::class => function (Config $config, AvisosInternos $avisos): Environment {
         $loader = new FilesystemLoader($config->basePath . '/resources/views');
         $twig = new Environment($loader, [
             'debug' => (bool) $config->get('app.debug', false),
@@ -69,18 +72,21 @@ return [
         // Preenchida pelo módulo Pagamentos ao ser registrado. Nasce nula para as
         // telas dos outros módulos funcionarem sem ele.
         $twig->addGlobal('pagamentos', null);
+        // Recados dos módulos para a equipe, mostrados no topo das telas internas.
+        $twig->addGlobal('avisos_internos', $avisos);
 
         return $twig;
     },
 
-    LimiteDeTentativas::class => autowire(PdoLimiteDeTentativas::class),
+    LimiteDeTentativas::class => autowire(SqlLimiteDeTentativas::class),
 
     // Contratos de domínio -> implementações de infraestrutura (data-mapper PDO).
-    AssociadoRepository::class => autowire(PdoAssociadoRepository::class),
-    CategoriaRepository::class => autowire(PdoCategoriaRepository::class),
-    EventoRepository::class => autowire(PdoEventoRepository::class),
-    InscricaoRepository::class => autowire(PdoInscricaoRepository::class),
-    PagamentoRepository::class => autowire(PdoPagamentoRepository::class),
+    AssociadoRepository::class => autowire(SqlAssociadoRepository::class),
+    CategoriaRepository::class => autowire(SqlCategoriaRepository::class),
+    EventoRepository::class => autowire(SqlEventoRepository::class),
+    InscricaoRepository::class => autowire(SqlInscricaoRepository::class),
+    InscricoesBarradas::class => autowire(SqlInscricoesBarradas::class),
+    PagamentoRepository::class => autowire(SqlPagamentoRepository::class),
 
     // Provedor de pagamento escolhido por configuração (config/pagamentos.php).
     GatewayPagamento::class => static fn (GatewayFactory $fabrica): GatewayPagamento => $fabrica->criar(),

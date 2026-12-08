@@ -7,7 +7,6 @@ namespace Clube\Tests\Modules\Pagamentos;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Container\ContainerFactory;
 use Clube\Kernel\Database\Connection;
-use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\HttpKernel;
 use Clube\Kernel\Module\ModuleManager;
@@ -24,6 +23,7 @@ use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Modules\Pagamentos\Infrastructure\GatewaySimulado;
 use Clube\Modules\Pagamentos\PagamentosModule;
 use Clube\Shared\Dinheiro;
+use Clube\Tests\BancoDeTeste;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,10 +44,10 @@ final class ModuloPagamentosTest extends TestCase
         $raiz = dirname(__DIR__, 3);
         $container = ContainerFactory::create(new Config([
             'app' => ['name' => 'Clube', 'env' => $ambiente, 'debug' => false],
-            'database' => ['dsn' => 'sqlite::memory:'],
+            'database' => BancoDeTeste::vazio(),
             'pagamentos' => ['provedor' => 'simulado', 'segredo' => 'segredo-de-teste'],
         ], $raiz));
-        (new Migrator($container->get(Connection::class), $raiz . '/database/migrations'))->run();
+        BancoDeTeste::migrar($container->get(Connection::class));
 
         foreach ($modulos as $modulo) {
             $container->get(ModuleManager::class)->register($modulo);

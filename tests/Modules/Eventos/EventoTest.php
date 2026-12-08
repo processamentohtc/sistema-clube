@@ -6,7 +6,6 @@ namespace Clube\Tests\Modules\Eventos;
 
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
-use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\Eventos\Application\AtualizacaoEvento;
 use Clube\Modules\Eventos\Application\CadastrarEvento;
@@ -17,14 +16,15 @@ use Clube\Modules\Eventos\Domain\EventoAtualizado;
 use Clube\Modules\Eventos\Domain\EventoCriado;
 use Clube\Modules\Eventos\Domain\EventoExcluido;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
-use Clube\Modules\Eventos\Infrastructure\PdoEventoRepository;
+use Clube\Modules\Eventos\Infrastructure\SqlEventoRepository;
+use Clube\Tests\BancoDeTeste;
 use DomainException;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class EventoTest extends TestCase
 {
-    private PdoEventoRepository $repositorio;
+    private SqlEventoRepository $repositorio;
     private EventDispatcher $eventos;
     private CadastrarEvento $cadastrar;
     private EditarEvento $editar;
@@ -33,11 +33,11 @@ final class EventoTest extends TestCase
     protected function setUp(): void
     {
         $raiz = dirname(__DIR__, 3);
-        $config = new Config(['database' => ['dsn' => 'sqlite::memory:']], $raiz);
+        $config = new Config(['database' => BancoDeTeste::vazio()], $raiz);
         $conexao = new Connection($config);
-        (new Migrator($conexao, $raiz . '/database/migrations'))->run();
+        BancoDeTeste::migrar($conexao);
 
-        $this->repositorio = new PdoEventoRepository($conexao);
+        $this->repositorio = new SqlEventoRepository($conexao);
         $this->eventos = new EventDispatcher();
         $this->cadastrar = new CadastrarEvento($this->repositorio, $this->eventos);
         $this->editar = new EditarEvento($this->repositorio, $this->eventos);

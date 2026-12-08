@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 final class CamadasTest extends TestCase
 {
     /** Bibliotecas e detalhes técnicos que o domínio e os casos de uso não conhecem. */
-    private const array DETALHES_TECNICOS = ['PDO', 'Twig', 'Psr\\Http', 'Nyholm', 'Monolog', 'FastRoute', 'DI', 'Symfony'];
+    private const array DETALHES_TECNICOS = ['PDO', 'Doctrine', 'Twig', 'Psr\\Http', 'Nyholm', 'Monolog', 'FastRoute', 'DI', 'Symfony'];
 
     public function testNucleoNaoConheceModulos(): void
     {
@@ -71,7 +71,7 @@ final class CamadasTest extends TestCase
     {
         self::assertSame(
             [],
-            CodigoFonte::queContem('#->pdo\(\)|\bPDO\b#', [
+            CodigoFonte::queContem('#->db\(\)|\bPDO\b|Doctrine#', [
                 ...$this->daCamada('Domain'),
                 ...$this->daCamada('Application'),
                 ...$this->daCamada('Presentation'),

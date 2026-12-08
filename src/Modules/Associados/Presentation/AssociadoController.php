@@ -159,7 +159,7 @@ final class AssociadoController
             'telefone' => $associado->telefone(),
             'categoria' => $categoria?->nome,
             'situacao' => $associado->situacao()->rotulo(),
-            'consentimento_lgpd_em' => $associado->consentimentoEm(),
+            'consentimento_lgpd_em' => $associado->consentimentoEm()?->format(DATE_ATOM),
             'dependentes' => $dependentes,
         ];
 

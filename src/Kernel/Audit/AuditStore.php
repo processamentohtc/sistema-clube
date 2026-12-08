@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Audit;
 
+use Clube\Kernel\Database\Esquema;
+use Clube\Kernel\Database\Tabela;
 use Clube\Kernel\Events\DomainEvent;
 use Throwable;
 
@@ -76,29 +78,31 @@ final class AuditStore
             return;
         }
 
-        $this->connection->pdo()->exec(
-            'CREATE TABLE IF NOT EXISTS registros_auditoria (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ocorrido_em TEXT NOT NULL,
-                tipo TEXT NOT NULL,
-                usuario TEXT NOT NULL,
-                usuario_id INTEGER NULL,
-                ip TEXT NULL,
-                sistema_operacional TEXT NULL,
-                navegador TEXT NULL,
-                dispositivo TEXT NULL,
-                modulo TEXT NULL,
-                operacao TEXT NULL,
-                alvo TEXT NULL,
-                descricao TEXT NOT NULL,
-                user_agent TEXT NULL,
-                detalhes TEXT NULL
-            )'
-        );
-        $pdo = $this->connection->pdo();
-        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_aud_ocorrido ON registros_auditoria(ocorrido_em)');
-        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_aud_usuario ON registros_auditoria(usuario)');
-        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_aud_modulo ON registros_auditoria(modulo)');
+        $db = $this->connection->db();
+        if (!$db->createSchemaManager()->tableExists('registros_auditoria')) {
+            $esquema = new Esquema($db);
+            $esquema->criar('registros_auditoria', static function (Tabela $t): void {
+                $t->id();
+                $t->texto('ocorrido_em', 32); // ISO 8601 em UTC, com o fuso escrito
+                $t->texto('tipo', 20);
+                $t->texto('usuario', 190);
+                $t->inteiro('usuario_id', opcional: true);
+                $t->texto('ip', 64, opcional: true);
+                $t->texto('sistema_operacional', 100, opcional: true);
+                $t->texto('navegador', 100, opcional: true);
+                $t->texto('dispositivo', 100, opcional: true);
+                $t->texto('modulo', 190, opcional: true);
+                $t->texto('operacao', 190, opcional: true);
+                $t->textoLongo('alvo', opcional: true);
+                $t->textoLongo('descricao');
+                $t->textoLongo('user_agent', opcional: true);
+                $t->textoLongo('detalhes', opcional: true);
+                $t->indice('ocorrido_em');
+                $t->indice('usuario');
+                $t->indice('modulo');
+            });
+            $esquema->aplicar();
+        }
 
         $this->esquemaGarantido = true;
     }
@@ -118,24 +122,16 @@ final class AuditStore
 
         try {
             $this->garantirEsquema();
-            $stmt = $this->connection->pdo()->prepare(
-                'INSERT INTO registros_auditoria
-                    (ocorrido_em, tipo, usuario, usuario_id, ip, sistema_operacional,
-                     navegador, dispositivo, modulo, operacao, alvo, descricao, user_agent, detalhes)
-                 VALUES
-                    (:ocorrido_em, :tipo, :usuario, :usuario_id, :ip, :so,
-                     :navegador, :dispositivo, :modulo, :operacao, :alvo, :descricao, :user_agent, :detalhes)'
-            );
-            $stmt->execute([
+            $this->connection->db()->insert('registros_auditoria', [
                 'ocorrido_em' => $ocorridoEm,
                 'tipo' => $dados['tipo'],
                 'usuario' => $dados['usuario'],
                 'usuario_id' => $dados['usuario_id'],
                 'ip' => $dados['ip'],
-                'so' => $agente['so'],
+                'sistema_operacional' => $agente['so'],
                 'navegador' => $agente['navegador'],
                 'dispositivo' => $agente['dispositivo'],
-                'modulo' => $dados['modulo'],
+                'modulo' => $dados['modulo'] !== null ? mb_substr($dados['modulo'], 0, 190) : null,
                 'operacao' => $dados['operacao'],
                 'alvo' => $dados['alvo'],
                 'descricao' => $dados['descricao'],
@@ -182,6 +178,8 @@ final class AuditStore
             ['POST', '#^/associados/\d+$#', 'Associados', 'Edição', 'Enviou a alteração de um associado.'],
             ['GET', '#^/portal$#', 'Portal', 'Consulta de dados pessoais', 'Consultou o próprio painel do associado.'],
             ['POST', '#^/portal/inscricoes/\d+/pagar$#', 'Pagamentos', 'Pagamento', 'Pediu para pagar a taxa de uma inscrição.'],
+            ['GET', '#^/convite/[^/]+$#', 'Inscricoes', 'Acesso', 'Abriu a página de inscrição de convidado.'],
+            ['POST', '#^/convite/[^/]+$#', 'Inscricoes', 'Inscrição', 'Enviou uma inscrição de convidado.'],
             ['GET', '#^/inscricao/[^/]+$#', 'Inscricoes', 'Consulta de dados pessoais', 'Consultou o comprovante de uma inscrição de convidado.'],
             ['POST', '#^/inscricao/[^/]+/pagar$#', 'Pagamentos', 'Pagamento', 'Pediu para pagar a taxa de uma inscrição de convidado.'],
             ['POST', '#^/pagamentos/aviso$#', 'Pagamentos', 'Aviso do provedor', 'Enviou um aviso de pagamento ao sistema.'],

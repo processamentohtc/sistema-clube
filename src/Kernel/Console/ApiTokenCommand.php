@@ -37,9 +37,7 @@ final class ApiTokenCommand extends Command
         $email = (string) $input->getArgument('email');
         $nome = (string) $input->getArgument('nome');
 
-        $stmt = $this->connection->pdo()->prepare('SELECT id FROM usuarios WHERE email = ? AND ativo = 1 LIMIT 1');
-        $stmt->execute([$email]);
-        $id = $stmt->fetchColumn();
+        $id = $this->connection->db()->fetchOne('SELECT id FROM usuarios WHERE email = ? AND ativo = TRUE', [$email]);
 
         if ($id === false) {
             $output->writeln(sprintf('<error>Usuário não encontrado (ou inativo): %s</error>', $email));
