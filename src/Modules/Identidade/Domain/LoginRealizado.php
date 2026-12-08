@@ -11,12 +11,17 @@ use Clube\Kernel\Events\DomainEvent;
  */
 final readonly class LoginRealizado implements DomainEvent
 {
-    public function __construct(public string $nome)
-    {
+    /**
+     * @param list<string> $meios como ela provou quem é
+     */
+    public function __construct(
+        public string $nome,
+        public array $meios,
+    ) {
     }
 
     public function descricaoAuditoria(): string
     {
-        return sprintf('%s entrou no sistema.', $this->nome);
+        return sprintf('%s entrou no sistema (%s).', $this->nome, implode(' + ', $this->meios));
     }
 }

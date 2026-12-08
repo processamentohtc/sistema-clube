@@ -1,0 +1,6 @@
+{# Campos do meio "senha". Quando a pessoa já é conhecida, só a senha é pedida. #}
+{% import "componentes/formulario.html.twig" as f %}
+{% if not identificado %}
+    {{ f.campo('email', 'E-mail', {}, {}, {type: 'email', required: true, maxlength: 254, autocomplete: 'username', autocapitalize: 'none'}) }}
+{% endif %}
+{{ f.campo('senha', identificado ? 'Senha atual' : 'Senha', {}, erros|default({}), {type: 'password', required: true, maxlength: 1024, autocomplete: 'current-password'}) }}

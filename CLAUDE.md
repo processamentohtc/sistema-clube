@@ -48,8 +48,9 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 - **Persistência:** Doctrine **DBAL** com data-mappers `Sql*Repository` (sem ORM); **SQLite** em dev/testes;
   migrations em PHP, independentes de banco.
 - **Pipeline HTTP:** CabecalhosDeSeguranca → ErrorHandler → Routing → Authenticate → AuditAccess → LimitarTamanho → Authorize → VerificarOrigem (CSRF, ADR `0005`) → Dispatcher.
-- **Autenticação:** sessão (argon2id) **e** token **Bearer** para API (hash SHA-256, revogável).
-- **Autorização:** middleware `Authorize`, áreas `interno` × `portal` × `api`, "negar por padrão".
+- **Autenticação:** meios plugáveis (`MeioDeAutenticacao`; hoje, senha argon2id) que abrem uma sessão, **e** token
+  **Bearer** para API (hash SHA-256, revogável). Ver `framework-docs/modulos/identidade.md`.
+- **Autorização:** middleware `Authorize`, áreas `interno` × `portal` × `conta` × `api`, "negar por padrão".
   A separação interno × portal vive no **acesso operacional** (coluna `operacional` em `usuarios`).
 
 ## 4. Estrutura do repositório
@@ -130,7 +131,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**233 testes** + PHPStan limpo.
+**254 testes** + PHPStan limpo.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -144,12 +145,13 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Responsividade mobile a refinar (portal é "celular em primeiro lugar").
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
+- **Não há telas para administrar usuários** (criar conta, papéis, redefinir senha): só o seed cria contas. Prevista na E7.
 - **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** fases **E4 a E7** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
+**Próximo trabalho:** fases **E5 a E7** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
 Quadras/Reservas e Notificações (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

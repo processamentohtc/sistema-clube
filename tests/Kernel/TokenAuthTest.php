@@ -31,7 +31,6 @@ final class TokenAuthTest extends TestCase
         $db->insert('usuarios', [
             'nome' => 'Integração',
             'email' => 'api@clube.test',
-            'senha_hash' => 'x',
             'operacional' => $operacional,
             'criado_em' => '2026-12-08 12:00:00',
         ], ['operacional' => ParameterType::BOOLEAN]);

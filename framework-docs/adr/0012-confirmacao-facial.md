@@ -1,7 +1,7 @@
 # ADR 0012 — Confirmação de identidade por rosto
 
 - **Data:** 2026-12-08
-- **Status:** direção aceita; **sem implementação agora**. O contrato nasce na fase E4; o adaptador facial, quando existir um uso real.
+- **Status:** direção aceita. O contrato `ConfirmacaoDeIdentidade` existe desde a fase E4, com a senha como primeiro adaptador e a troca de senha como primeiro uso. O **adaptador facial não existe**; será feito quando houver um uso real.
 
 ## O que o clube quer
 Confirmar que **quem está agindo é mesmo o associado ou dependente**, sem pedir senha: liberar um pedido no cardápio digital, inscrever-se em um evento. Não é para a catraca, e não há fornecedor nem equipamento. A ideia é uma biblioteca instalada no próprio servidor, **sem guardar a foto**, só o "código" do rosto.

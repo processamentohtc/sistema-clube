@@ -25,7 +25,13 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
      * rota, acrescente o exemplo dela; cada campo será atacado sozinho.
      */
     private const array EXEMPLOS = [
-        'POST /entrar' => [null, ['email' => 'ninguem@clube.test', 'senha' => 'errada']],
+        'POST /entrar' => [null, ['meio' => 'senha', 'email' => 'ninguem@clube.test', 'senha' => 'errada']],
+        'POST /entrar/continuar' => [null, ['meio' => 'senha', 'senha' => 'errada']],
+        'POST /conta/senha' => ['carlos@clube.test', [
+            'senha' => 'portal123',
+            'senha_nova' => 'saque e voleio',
+            'senha_repetida' => 'saque e voleio',
+        ]],
         'POST /associados' => ['admin@clube.test', self::ASSOCIADO + ['consentimento' => '1']],
         'POST /associados/{id:\d+}' => ['admin@clube.test', ['cpf' => '529.982.247-25', 'situacao' => 'ativo'] + self::ASSOCIADO],
         'POST /associados/{id:\d+}/excluir' => ['admin@clube.test', []],
@@ -160,14 +166,14 @@ final class EntradasHostisTest extends SistemaCompletoTestCase
     }
 
     /**
-     * Rotas com campos, menos o login (o exemplo dele é de propósito uma conta que não existe).
+     * Rotas com campos que respondem redirecionando. As de acesso têm testes próprios (AcessoTest).
      *
      * @return iterable<string, array{string}>
      */
     public static function cadaFormulario(): iterable
     {
         foreach (self::EXEMPLOS as $rota => [, $campos]) {
-            if ($campos !== [] && $rota !== 'POST /entrar') {
+            if ($campos !== [] && !str_starts_with($rota, 'POST /entrar') && $rota !== 'POST /conta/senha') {
                 yield $rota => [$rota];
             }
         }

@@ -130,8 +130,8 @@ final class Seeder
         // Usuário de serviço: operacional (acessa a área interna via API), sem senha útil.
         $id = $this->idPor($db, 'usuarios', 'email', self::INTEGRACAO_EMAIL);
         if ($id === null) {
-            // Sem login por senha: valor aleatório forte, nunca usado para entrar.
-            $id = $this->criarUsuario($db, 'Integração (API)', self::INTEGRACAO_EMAIL, bin2hex(random_bytes(16)));
+            // Sem credencial de pessoa: só entra por token de API.
+            $id = $this->criarUsuario($db, 'Integração (API)', self::INTEGRACAO_EMAIL, null);
         }
         $this->vincularUsuarioAoPapel($db, $papelId, $id);
 
@@ -229,7 +229,7 @@ final class Seeder
         DbalConnection $db,
         string $nome,
         string $email,
-        string $senha,
+        ?string $senha,
         bool $admin = false,
         bool $operacional = true,
         ?int $associadoId = null,
@@ -237,7 +237,6 @@ final class Seeder
         $db->insert('usuarios', [
             'nome' => $nome,
             'email' => $email,
-            'senha_hash' => password_hash($senha, PASSWORD_ARGON2ID, $this->opcoesDaSenha),
             'is_admin' => $admin,
             'operacional' => $operacional,
             'associado_id' => $associadoId,
@@ -248,8 +247,19 @@ final class Seeder
             'operacional' => ParameterType::BOOLEAN,
             'ativo' => ParameterType::BOOLEAN,
         ]);
+        $id = (int) $db->lastInsertId();
 
-        return (int) $db->lastInsertId();
+        if ($senha !== null) {
+            $db->insert('credenciais', [
+                'usuario_id' => $id,
+                'meio' => 'senha',
+                'identificador' => (string) $id,
+                'segredo' => password_hash($senha, PASSWORD_ARGON2ID, $this->opcoesDaSenha),
+                'criada_em' => $this->agora(),
+            ]);
+        }
+
+        return $id;
     }
 
     private function agora(): string

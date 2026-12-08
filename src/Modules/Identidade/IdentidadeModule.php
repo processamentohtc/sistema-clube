@@ -7,12 +7,14 @@ namespace Clube\Modules\Identidade;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
-use Clube\Modules\Identidade\Presentation\LoginController;
+use Clube\Modules\Identidade\Presentation\AcessoController;
+use Clube\Modules\Identidade\Presentation\ContaController;
 use Psr\Container\ContainerInterface;
 
 /**
- * Módulo de identidade e acesso: telas de entrar/sair. A verificação em si
- * (sessão, RBAC) vive no kernel; aqui ficam apenas as telas públicas.
+ * Módulo de identidade e acesso: entrar por qualquer meio ligado, sair, confirmar a
+ * identidade e cuidar da própria conta. Os contratos, a sessão e o RBAC vivem no
+ * núcleo (ADR 0008).
  */
 final class IdentidadeModule implements ModuleInterface
 {
@@ -26,8 +28,14 @@ final class IdentidadeModule implements ModuleInterface
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
-        $routes->get('/entrar', [LoginController::class, 'mostrar'], ['public' => true]);
-        $routes->post('/entrar', [LoginController::class, 'entrar'], ['public' => true]);
-        $routes->get('/sair', [LoginController::class, 'sair'], ['public' => true]);
+        $routes->get('/entrar', [AcessoController::class, 'mostrar'], ['public' => true]);
+        $routes->post('/entrar', [AcessoController::class, 'entrar'], ['public' => true]);
+        $routes->get('/entrar/continuar', [AcessoController::class, 'mostrarEtapa'], ['public' => true]);
+        $routes->post('/entrar/continuar', [AcessoController::class, 'continuar'], ['public' => true]);
+        $routes->get('/sair', [AcessoController::class, 'sair'], ['public' => true]);
+
+        // Área 'conta': qualquer pessoa que entrou, da equipe ou do portal, sobre si mesma.
+        $routes->get('/conta', [ContaController::class, 'mostrar'], ['area' => 'conta']);
+        $routes->post('/conta/senha', [ContaController::class, 'trocarSenha'], ['area' => 'conta']);
     }
 }

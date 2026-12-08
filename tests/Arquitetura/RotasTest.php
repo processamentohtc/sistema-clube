@@ -25,7 +25,7 @@ final class RotasTest extends SistemaCompletoTestCase
         $problemas = [];
         foreach ($container->get(RouteCollector::class)->all() as $rota) {
             $opts = $rota['opts'];
-            if (($opts['public'] ?? false) === true || ($opts['area'] ?? '') === 'portal') {
+            if (($opts['public'] ?? false) === true || in_array($opts['area'] ?? '', ['portal', 'conta'], true)) {
                 continue;
             }
             if (!in_array($opts['permission'] ?? null, $cadastradas, true)) {

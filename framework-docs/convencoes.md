@@ -57,6 +57,8 @@ $routes->get('/evento/{slug}', [EventoPublicoController::class, 'show'], ['publi
 - Sem `public` nem permissão satisfeita ⇒ **negado** (regra "negar por padrão").
 - `['public' => true]` ⇒ página aberta (sem login).
 - `['permission' => '<modulo>.<acao>']` ⇒ exige a permissão no RBAC central.
+- `['area' => 'portal']` ⇒ associado logado, sobre os próprios dados.
+- `['area' => 'conta']` ⇒ qualquer pessoa que entrou (equipe ou portal), sobre a própria conta.
 - `['origem_externa' => true]` ⇒ dispensa a verificação de origem (CSRF). Só para rotas de máquina que conferem a autenticidade por outro meio ([ADR 0005](adr/0005-csrf-por-verificacao-de-origem.md)).
 - Alteração de dados **nunca** em rota `GET`: a proteção contra CSRF só age em métodos de escrita.
 
@@ -109,6 +111,10 @@ Migration publicada nunca muda. Para recomeçar o banco de desenvolvimento: `com
 TEST_DB_DSN="mariadb:host=127.0.0.1;port=3306" TEST_DB_USER=... TEST_DB_PASS=... composer test
 ```
 O usuário precisa poder criar bancos. Só bancos `clube_teste_*`, criados pelos testes, são usados e apagados.
+
+## Entrar e confirmar identidade
+- Novo meio de login: siga o roteiro do [módulo Identidade](modulos/identidade.md#acrescentar-um-meio). Nunca confira senha fora dele.
+- Ação sensível que precisa de "é você mesmo?": injete `ConfirmacaoDeIdentidade`. Modelo: `TrocarSenha`.
 
 ## Recado para a equipe
 Um módulo mostra um aviso no topo das telas internas registrando uma fonte em `AvisosInternos`, no `register()`. Modelo: `AvisoDeInscricoesBarradas`.

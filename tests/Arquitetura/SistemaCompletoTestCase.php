@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Tests\Arquitetura;
 
+use Clube\Kernel\Auth\SessionAuth;
 use Clube\Kernel\Auth\TokenAuth;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Container\ContainerFactory;
@@ -97,7 +98,7 @@ abstract class SistemaCompletoTestCase extends TestCase
         if ($email !== null) {
             $id = $container->get(Connection::class)->db()->fetchOne('SELECT id FROM usuarios WHERE email = ?', [$email]);
             self::assertNotFalse($id, "Conta {$email} não existe no seed.");
-            $_SESSION['user_id'] = (int) $id;
+            $container->get(SessionAuth::class)->abrir((int) $id);
         }
     }
 
@@ -151,7 +152,8 @@ abstract class SistemaCompletoTestCase extends TestCase
             'database' => BancoDeTeste::vazio(),
             'auditoria' => BancoDeTeste::vazio(),
             'pagamentos' => ['provedor' => 'simulado', 'segredo' => 'segredo-de-teste'],
-            'autenticacao' => ['tentativas' => ['por_conta' => 2, 'por_endereco' => 3]],
+            'autenticacao' => ['tentativas' => ['por_conta' => 2, 'por_endereco' => 3]]
+                + require CodigoFonte::raiz() . '/config/autenticacao.php',
             'seguranca' => ['inscricoes_publicas' => ['limite' => 1000]],
         ], CodigoFonte::raiz());
     }

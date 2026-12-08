@@ -63,7 +63,7 @@ final class Leitor
      * Senha ou código secreto: conferido só no tipo e no tamanho. Nunca é
      * normalizado, cortado nem devolvido ao formulário.
      */
-    public function segredo(string $campo, string $rotulo, int $maximo = 1024): string
+    public function segredo(string $campo, string $rotulo, int $maximo = 1024, Regra ...$regras): string
     {
         $valor = $this->bruto($campo, $rotulo);
         if ($valor === '') {
@@ -73,6 +73,9 @@ final class Leitor
             $this->recusar($campo, sprintf('O campo “%s” está longo demais.', $rotulo));
 
             return '';
+        }
+        if (!isset($this->erros[$campo])) {
+            $this->aplicar($regras, $campo, $valor);
         }
 
         return $valor;
@@ -198,15 +201,23 @@ final class Leitor
         $this->valores[$campo] = $valor;
 
         if ($valor !== '' && !isset($this->erros[$campo])) {
-            foreach ($regras as $regra) {
-                $erro = $regra->conferir($valor);
-                if ($erro !== null) {
-                    $this->recusar($campo, $erro);
-                }
-            }
+            $this->aplicar($regras, $campo, $valor);
         }
 
         return $valor;
+    }
+
+    /**
+     * @param array<array-key,Regra> $regras
+     */
+    private function aplicar(array $regras, string $campo, #[\SensitiveParameter] string $valor): void
+    {
+        foreach ($regras as $regra) {
+            $erro = $regra->conferir($valor);
+            if ($erro !== null) {
+                $this->recusar($campo, $erro);
+            }
+        }
     }
 
     private function celula(string $chave, string $rotulo, mixed $celula, int $tamanho): string

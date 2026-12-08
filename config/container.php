@@ -3,16 +3,25 @@
 declare(strict_types=1);
 
 use Clube\Kernel\Audit\AuditLogger;
+use Clube\Kernel\Auth\ConfirmacaoDeIdentidade;
 use Clube\Kernel\Auth\LimiteDeTentativas;
 use Clube\Kernel\Auth\SqlLimiteDeTentativas;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Support\AvisosInternos;
+use Clube\Kernel\Support\Relogio;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\CategoriaRepository;
 use Clube\Modules\Associados\Infrastructure\SqlAssociadoRepository;
 use Clube\Modules\Associados\Infrastructure\SqlCategoriaRepository;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Eventos\Infrastructure\SqlEventoRepository;
+use Clube\Modules\Identidade\Application\ConfirmacaoPorMeio;
+use Clube\Modules\Identidade\Domain\Contas;
+use Clube\Modules\Identidade\Domain\Credenciais;
+use Clube\Modules\Identidade\Domain\ProtetorDeSenha;
+use Clube\Modules\Identidade\Infrastructure\MeioSenha;
+use Clube\Modules\Identidade\Infrastructure\SqlContas;
+use Clube\Modules\Identidade\Infrastructure\SqlCredenciais;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Domain\InscricoesBarradas;
 use Clube\Modules\Inscricoes\Infrastructure\SqlInscricaoRepository;
@@ -21,14 +30,17 @@ use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
 use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Modules\Pagamentos\Infrastructure\GatewayFactory;
 use Clube\Modules\Pagamentos\Infrastructure\SqlPagamentoRepository;
+
+use function DI\autowire;
+use function DI\get;
+
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
-
-use function DI\autowire;
 
 /**
  * Definições de infraestrutura para o container (PSR-11).
@@ -79,6 +91,13 @@ return [
     },
 
     LimiteDeTentativas::class => autowire(SqlLimiteDeTentativas::class),
+    ClockInterface::class => autowire(Relogio::class),
+
+    // Identidade: quem é a pessoa e como ela confirma ser ela mesma.
+    Contas::class => autowire(SqlContas::class),
+    Credenciais::class => autowire(SqlCredenciais::class),
+    ProtetorDeSenha::class => get(MeioSenha::class),
+    ConfirmacaoDeIdentidade::class => autowire(ConfirmacaoPorMeio::class),
 
     // Contratos de domínio -> implementações de infraestrutura (data-mapper PDO).
     AssociadoRepository::class => autowire(SqlAssociadoRepository::class),

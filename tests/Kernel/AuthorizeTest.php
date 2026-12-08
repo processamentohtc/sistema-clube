@@ -81,6 +81,23 @@ final class AuthorizeTest extends TestCase
         self::assertSame(200, $this->statusDe(['area' => 'interno'], $interno));
     }
 
+    public function testPropriaContaServeAEquipeEAoPortal(): void
+    {
+        self::assertSame(200, $this->statusDe(['area' => 'conta'], ['operacional' => true, 'associado_id' => null]));
+        self::assertSame(200, $this->statusDe(['area' => 'conta'], ['operacional' => false, 'associado_id' => 7]));
+        self::assertSame(401, $this->statusDe(['area' => 'conta'], null));
+    }
+
+    public function testPropriaContaNaoServeAMaquinaComToken(): void
+    {
+        $request = (new ServerRequest('GET', '/conta'))
+            ->withAttribute('route', ['opts' => ['area' => 'conta']])
+            ->withAttribute('user', ['operacional' => true, 'associado_id' => null])
+            ->withAttribute('por_token', true);
+
+        self::assertSame(403, $this->authorize->process($request, $this->ok)->getStatusCode());
+    }
+
     public function testApiSemUsuarioRecebe401(): void
     {
         self::assertSame(401, $this->statusDe(['area' => 'api'], null));

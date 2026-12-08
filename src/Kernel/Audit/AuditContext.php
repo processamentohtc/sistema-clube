@@ -27,6 +27,15 @@ final class AuditContext
         $this->userAgent = $userAgent;
     }
 
+    /**
+     * A pessoa acabou de se identificar no meio da requisição (entrou no sistema).
+     */
+    public function identificar(string $usuario, int $usuarioId): void
+    {
+        $this->usuario = $usuario;
+        $this->usuarioId = $usuarioId;
+    }
+
     public function usuario(): string
     {
         return $this->usuario;

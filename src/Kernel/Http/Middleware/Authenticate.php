@@ -29,9 +29,13 @@ final class Authenticate implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $user = $this->porToken($request) ?? $this->sessao->usuarioAtual();
+        $maquina = $this->porToken($request);
 
-        return $handler->handle($request->withAttribute('user', $user));
+        return $handler->handle(
+            $request
+                ->withAttribute('user', $maquina ?? $this->sessao->usuarioAtual())
+                ->withAttribute('por_token', $maquina !== null)
+        );
     }
 
     /**

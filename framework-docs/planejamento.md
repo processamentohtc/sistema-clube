@@ -10,8 +10,8 @@
 | **E1** | Independência de máquina e travas automáticas | ✅ concluída em 08/12/2026 |
 | **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
 | **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
-| **E4** | Vários meios de autenticação | ⏳ próxima |
-| **E5** | Interface em Bootstrap 5 local | planejada |
+| **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
+| **E5** | Interface em Bootstrap 5 local | ⏳ próxima |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
 | **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
 
@@ -117,6 +117,8 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - Recuperação de senha depende de envio de e-mail (Notificações).
 - Contrato `ConfirmacaoDeIdentidade` (ADR 0012), com senha como primeiro adaptador. Sem reconhecimento facial nesta fase.
 - **Pronto quando:** um meio fictício de teste entra sem alterar nenhum arquivo do núcleo. Chave de acesso, PIN e facial entram depois, como adaptadores.
+- **Entregue:** contratos `MeioDeAutenticacao` e `ConfirmacaoDeIdentidade`; senha como primeiro adaptador; tabela `credenciais`, com as senhas existentes migradas; entrada em etapas e segundo fator por papel; tela **Minha conta** com troca de senha, que encerra as sessões dos outros aparelhos. Dois meios fictícios, um deles em duas etapas, entraram só pela configuração. Ver [módulo Identidade](modulos/identidade.md).
+- **Ficou para depois:** telas de administração de usuários (criar conta, papéis, redefinir senha), necessárias **antes do uso real**; "esqueci minha senha", que depende de e-mail; um segundo meio real.
 
 ### E5 — Interface em Bootstrap 5
 - Arquivos locais com versão e integridade registradas; tema do clube (cores, fonte, contraste AA).
@@ -130,6 +132,7 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - **Pronto quando:** o portal mostra a situação vinda do simulado; com ele "fora do ar", mostra a última conhecida e se atualiza sozinho na volta.
 
 ### E7 — Pronto para publicar
+- Administração de usuários e papéis pela tela (hoje só o seed cria contas).
 - `APP_URL`, HTTPS obrigatório em produção e área interna limitável por rede.
 - Comando que confere o ambiente e recusa configuração insegura; seed de demonstração proibido em produção.
 - Guias de instalação nos dois cenários (servidor no clube e hospedagem externa), com backup e restauração **testada**.

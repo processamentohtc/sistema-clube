@@ -10,8 +10,10 @@ use Clube\Kernel\Console\DbRecriarCommand;
 use Clube\Kernel\Database\Carimbo;
 use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Database\Esquema;
+use Clube\Kernel\Database\Migrator;
 use Clube\Kernel\Database\Tabela;
 use Clube\Kernel\Database\Transacao;
+use Clube\Modules\Identidade\Infrastructure\SqlCredenciais;
 use Clube\Tests\BancoDeTeste;
 use Doctrine\DBAL\Connection as DbalConnection;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
@@ -58,6 +60,34 @@ final class BancoTest extends TestCase
         BancoDeTeste::migrar($conexao);
 
         self::assertSame(1, (int) $conexao->db()->fetchOne("SELECT COUNT(*) FROM migrations WHERE arquivo = '0001_base.php'"));
+    }
+
+    /**
+     * Quem já usava o sistema antes da E4 continua entrando com a mesma senha.
+     */
+    public function testSenhasExistentesViramCredenciais(): void
+    {
+        $conexao = new Connection(new Config(['database' => BancoDeTeste::vazio()], ''));
+        $origem = dirname(__DIR__, 2) . '/database/migrations';
+        $antes = sys_get_temp_dir() . '/clube-migrations-' . bin2hex(random_bytes(4));
+        mkdir($antes);
+        try {
+            copy($origem . '/0001_base.php', $antes . '/0001_base.php');
+            (new Migrator($conexao, $antes))->run();
+        } finally {
+            unlink($antes . '/0001_base.php');
+            rmdir($antes);
+        }
+        $db = $conexao->db();
+        $db->insert('usuarios', ['nome' => 'Ana', 'email' => 'ana@clube.test', 'senha_hash' => 'hash antigo', 'criado_em' => '2026-12-08 12:00:00']);
+        $db->insert('papeis', ['nome' => 'Diretoria']);
+        $db->insert('papel_usuario', ['papel_id' => 1, 'usuario_id' => 1]);
+
+        BancoDeTeste::migrar($conexao);
+
+        self::assertSame('hash antigo', (new SqlCredenciais($conexao))->segredo(1, 'senha'));
+        self::assertArrayNotHasKey('senha_hash', (array) $db->fetchAssociative('SELECT * FROM usuarios'));
+        self::assertSame(1, (int) $db->fetchOne('SELECT COUNT(*) FROM papel_usuario'), 'Os papéis continuam ligados.');
     }
 
     public function testAlterarTabelaPreservaOsDadosEOQueDependeDela(): void

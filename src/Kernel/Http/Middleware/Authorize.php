@@ -18,9 +18,10 @@ use Psr\Http\Server\RequestHandlerInterface;
  *  1. rota 'public' => passa;
  *  2. sem usuário => 401;
  *  3. área 'portal' => exige usuário de portal (vinculado a um associado);
- *  4. área 'interno' (padrão) ou 'api' => exige ACESSO OPERACIONAL e, se
+ *  4. área 'conta' => qualquer pessoa que entrou (não vale token de máquina);
+ *  5. área 'interno' (padrão) ou 'api' => exige ACESSO OPERACIONAL e, se
  *     declarada, a permissão específica no motor central (RBAC);
- *  5. na dúvida, nega.
+ *  6. na dúvida, nega.
  *
  * Na área 'api' as respostas de negação saem em JSON (cliente de máquina).
  */
@@ -58,6 +59,13 @@ final class Authorize implements MiddlewareInterface
             }
 
             return $handler->handle($request);
+        }
+
+        // A própria conta: qualquer pessoa que entrou, mas nunca uma máquina com token.
+        if ($area === 'conta') {
+            return $request->getAttribute('por_token') === true
+                ? $this->deny(403, 'Área exclusiva para pessoas.', false)
+                : $handler->handle($request);
         }
 
         // Área interna/api: exige acesso operacional (barra usuários de portal).

@@ -7,20 +7,110 @@ namespace Clube\Kernel\Auth;
 use Clube\Kernel\Database\Connection;
 
 /**
- * Autenticação por sessão (web). Guarda apenas o id do usuário na sessão e
- * recarrega os dados do banco a cada requisição (fonte da verdade no banco).
+ * A sessão de quem já provou quem é (web). Não sabe COMO a pessoa provou: isso é dos
+ * meios de autenticação (ADR 0008). Guarda só o id e recarrega os dados do banco a
+ * cada requisição, que é a fonte da verdade.
  */
 final class SessionAuth
 {
-    /**
-     * Hash de uma senha aleatória descartada. Conferir contra ele quando a conta
-     * não existe iguala o tempo de resposta, que assim não revela quem tem conta.
-     */
-    private const string HASH_DE_NINGUEM
-        = '$argon2id$v=19$m=65536,t=4,p=1$REtGd1ZNRW5TNGoxaTBMNA$so9UrK1TnKjlgfpruNHFNxfWv0k4Cx4+bOZMXVhJ79c';
+    private const string USUARIO = 'user_id';
+    private const string VERSAO = 'versao';
+    private const string PENDENTE = 'acesso_pendente';
 
     public function __construct(private readonly Connection $connection)
     {
+    }
+
+    /**
+     * @return array{id:int, nome:string, email:string, is_admin:bool, operacional:bool, associado_id:?int}|null
+     */
+    public function usuarioAtual(): ?array
+    {
+        $this->retomarSessao();
+        $id = $_SESSION[self::USUARIO] ?? null;
+        if (!is_int($id)) {
+            return null;
+        }
+
+        $row = $this->connection->db()->fetchAssociative(
+            'SELECT id, nome, email, is_admin, operacional, associado_id, versao_sessao
+               FROM usuarios WHERE id = ? AND ativo = TRUE',
+            [$id],
+        );
+        // Versão diferente: todas as sessões da pessoa foram encerradas (ex.: trocou a senha).
+        if ($row === false || (int) $row['versao_sessao'] !== ($_SESSION[self::VERSAO] ?? null)) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $row['id'],
+            'nome' => (string) $row['nome'],
+            'email' => (string) $row['email'],
+            'is_admin' => (bool) $row['is_admin'],
+            'operacional' => (bool) $row['operacional'],
+            'associado_id' => $row['associado_id'] !== null ? (int) $row['associado_id'] : null,
+        ];
+    }
+
+    /**
+     * Abre a sessão da pessoa já autenticada, com um identificador novo.
+     */
+    public function abrir(int $usuarioId): void
+    {
+        $this->iniciarSessao();
+        $_SESSION = [
+            self::USUARIO => $usuarioId,
+            self::VERSAO => (int) $this->connection->db()
+                ->fetchOne('SELECT versao_sessao FROM usuarios WHERE id = ?', [$usuarioId]),
+        ];
+        $this->trocarIdentificador();
+    }
+
+    /**
+     * Encerra as sessões da pessoa em todos os aparelhos.
+     */
+    public function encerrarTodas(int $usuarioId): void
+    {
+        $this->connection->db()
+            ->executeStatement('UPDATE usuarios SET versao_sessao = versao_sessao + 1 WHERE id = ?', [$usuarioId]);
+    }
+
+    public function sair(): void
+    {
+        $this->retomarSessao();
+        $_SESSION = [];
+        if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+    }
+
+    /**
+     * Guarda o meio do caminho de uma entrada em etapas. Não dá acesso a nada.
+     *
+     * @param array<string,mixed> $pendente
+     */
+    public function guardarPendente(array $pendente): void
+    {
+        $this->iniciarSessao();
+        $_SESSION = [self::PENDENTE => $pendente];
+        $this->trocarIdentificador();
+    }
+
+    /**
+     * @return array<string,mixed>|null
+     */
+    public function pendente(): ?array
+    {
+        $this->retomarSessao();
+        $pendente = $_SESSION[self::PENDENTE] ?? null;
+
+        return is_array($pendente) ? $pendente : null;
+    }
+
+    public function esquecerPendente(): void
+    {
+        $this->retomarSessao();
+        unset($_SESSION[self::PENDENTE]);
     }
 
     /**
@@ -48,6 +138,16 @@ final class SessionAuth
     }
 
     /**
+     * Identificador novo a cada mudança de nível: quem conhecia o anterior fica de fora.
+     */
+    private function trocarIdentificador(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+    }
+
+    /**
      * HTTPS direto ou terminado num proxy. Confiar no cabeçalho aqui é inofensivo:
      * ele só pode tornar o cookie MAIS restrito.
      */
@@ -56,77 +156,5 @@ final class SessionAuth
         $https = $_SERVER['HTTPS'] ?? '';
 
         return ($https !== '' && $https !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-    }
-
-    /**
-     * @return array{id:int, nome:string, email:string, is_admin:bool, operacional:bool, associado_id:?int}|null
-     */
-    public function usuarioAtual(): ?array
-    {
-        $this->retomarSessao();
-        $id = $_SESSION['user_id'] ?? null;
-        if (!is_int($id)) {
-            return null;
-        }
-
-        $row = $this->connection->db()->fetchAssociative(
-            'SELECT id, nome, email, is_admin, operacional, associado_id FROM usuarios WHERE id = ? AND ativo = TRUE',
-            [$id],
-        );
-        if ($row === false) {
-            return null;
-        }
-
-        return [
-            'id' => (int) $row['id'],
-            'nome' => (string) $row['nome'],
-            'email' => (string) $row['email'],
-            'is_admin' => (bool) $row['is_admin'],
-            'operacional' => (bool) $row['operacional'],
-            'associado_id' => $row['associado_id'] !== null ? (int) $row['associado_id'] : null,
-        ];
-    }
-
-    /**
-     * Valida e-mail e senha; em sucesso, grava o id na sessão.
-     */
-    public function entrar(string $email, string $senha): bool
-    {
-        $row = $this->connection->db()->fetchAssociative(
-            'SELECT id, senha_hash FROM usuarios WHERE email = ? AND ativo = TRUE',
-            [$email],
-        );
-
-        $confere = password_verify($senha, $row === false ? self::HASH_DE_NINGUEM : (string) $row['senha_hash']);
-        if ($row === false || !$confere) {
-            return false;
-        }
-
-        $this->iniciarSessao();
-        $_SESSION['user_id'] = (int) $row['id'];
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            session_regenerate_id(true);
-        }
-
-        return true;
-    }
-
-    /**
-     * Nome do dono da conta, para a auditoria; null se não houver conta ativa.
-     */
-    public function nomeDaConta(string $email): ?string
-    {
-        $nome = $this->connection->db()->fetchOne('SELECT nome FROM usuarios WHERE email = ? AND ativo = TRUE', [$email]);
-
-        return $nome === false ? null : (string) $nome;
-    }
-
-    public function sair(): void
-    {
-        $this->retomarSessao();
-        $_SESSION = [];
-        if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_ACTIVE) {
-            session_destroy();
-        }
     }
 }

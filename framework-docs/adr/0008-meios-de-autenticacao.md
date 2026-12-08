@@ -1,7 +1,7 @@
 # ADR 0008 — Vários meios de autenticação
 
 - **Data:** 2026-12-08
-- **Status:** aceito; implementação na fase E4 do [planejamento](../planejamento.md)
+- **Status:** aceito e implementado (fase E4 do [planejamento](../planejamento.md)). Como usar: [módulo Identidade](../modulos/identidade.md)
 
 ## Contexto
 Hoje se entra com e-mail e senha. Virão outros meios, inclusive facial. `SessionAuth` junta três assuntos: conferir a senha, manter a sessão e carregar o usuário.
