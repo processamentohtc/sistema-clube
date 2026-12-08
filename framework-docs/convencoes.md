@@ -54,7 +54,17 @@ Celular primeiro ([ADR 0014](adr/0014-celular-primeiro.md)), com Bootstrap local
 - **Nunca** escreva `style=`, `<script>`, `onclick=`, `<input>`, `<select>` ou `<textarea>` na tela. Um teste recusa.
 - **Item no menu:** no `register()` do módulo, `$menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu(rótulo, endereço, ícone, ordem, permissão))`. No portal cabem 4.
 - O essencial funciona sem JavaScript. A pergunta de confirmação é conforto: quem impede uma ação indevida é o servidor.
-- **Tela nova** entra em `tests/celular/telas.spec.js`.
+- **Datas:** `{{ evento.inicioEm|quando }}` ("quinta, 7 de janeiro, às 9h") e `|dia`. Em colunas e dados técnicos, `|date`.
+- **Link para tela de outro módulo:** só se ela existir: `{% if tela_existe('/portal/eventos') %}`.
+- **Início do portal:** registre uma fonte em `DestaquesDoPortal`, no `register()`. Modelo: `AgendaDoAssociado`.
+- **Uma decisão por tela.** Lista leva ao detalhe; o detalhe tem endereço próprio e a ação. Depois de gravar, responda com redirecionamento 303.
+- **Tela nova** entra em `tests/celular/telas.spec.js`; fluxo com vários passos, em `fluxos.spec.js`.
+
+### Quando não dá para mostrar a tela
+- Registro inexistente ou de outra pessoa: `throw new NaoEncontrado('Não encontramos esta inscrição na sua conta.')`. A tela 404 sai pronta, ou JSON em `/api/`.
+- Middleware: `PaginaDeErro::responder($request, $status, $mensagem)`.
+- Regra de negócio não atendida: `\DomainException`, mostrada na própria tela com `t.aviso('erro', ...)`.
+- Destino recebido de fora (`?para=`): sempre por `CaminhoInterno`, que só aceita telas deste sistema.
 
 **Ver as telas no celular:** depois do push, a verificação do GitHub guarda fotos de cada tela em 4 aparelhos (`gh run download -n telas`). Para rodar na sua máquina, com Node instalado e o banco preparado:
 ```bash
@@ -73,6 +83,7 @@ Ficam em `tests/Arquitetura` e rodam com `composer test`. Se uma falhar, **corri
 | SQL que serve a todos os bancos suportados | `RegrasDeCodigoTest` e a bateria inteira nos três bancos |
 | Sem `\|raw`, sem arquivos de terceiros nas telas, sem caminho de uma máquina | `RegrasDeCodigoTest` |
 | Aparência, campos e botões só do [design system](design-system.md); arquivos de terceiros intactos; ícones existem | `TelasTest` |
+| Recusa (4xx, 5xx) sai sempre da página de erro padrão | `RegrasDeCodigoTest` |
 | Menu só mostra o que a pessoa pode abrir e o que está ligado | `MenuTest` |
 | Nada rola para o lado; alvos, letras e olho na senha; campos iguais entre si | `tests/celular`, no GitHub |
 | Rota interna exige permissão cadastrada no `Seeder` | `RotasTest` |

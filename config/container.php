@@ -7,7 +7,10 @@ use Clube\Kernel\Auth\ConfirmacaoDeIdentidade;
 use Clube\Kernel\Auth\LimiteDeTentativas;
 use Clube\Kernel\Auth\SqlLimiteDeTentativas;
 use Clube\Kernel\Config\Config;
+use Clube\Kernel\Http\RouteCollector;
+use Clube\Kernel\Http\Router;
 use Clube\Kernel\Support\AvisosInternos;
+use Clube\Kernel\Support\DataPorExtenso;
 use Clube\Kernel\Support\Navegacao;
 use Clube\Kernel\Support\Recursos;
 use Clube\Kernel\Support\Relogio;
@@ -43,6 +46,7 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
@@ -81,6 +85,8 @@ return [
         AvisosInternos $avisos,
         Navegacao $navegacao,
         Recursos $recursos,
+        DataPorExtenso $datas,
+        RouteCollector $rotas,
     ): Environment {
         $loader = new FilesystemLoader($config->basePath . '/resources/views');
         $twig = new Environment($loader, [
@@ -97,6 +103,13 @@ return [
         $twig->addGlobal('navegacao', $navegacao);
         // recurso('clube.css'): endereço de um arquivo de public/assets.
         $twig->addFunction(new TwigFunction('recurso', $recursos->endereco(...)));
+        // tela_existe('/eventos'): só oferece o link se o módulo dono da tela estiver ligado.
+        $twig->addFunction(new TwigFunction(
+            'tela_existe',
+            static fn (string $caminho): bool => (new Router($rotas))->match('GET', $caminho)[0] === Router::FOUND,
+        ));
+        $twig->addFilter(new TwigFilter('quando', $datas->quando(...)));
+        $twig->addFilter(new TwigFilter('dia', $datas->dia(...)));
 
         return $twig;
     },

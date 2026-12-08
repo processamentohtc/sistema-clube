@@ -5,43 +5,29 @@
 
 {% block topo %}{% include "_nav_portal.html.twig" with {tela: 'Minhas inscrições'} %}{% endblock %}
 
-{% block conteudo %}
-    <div class="cartao">
-        {{ t.aviso('erro', erro) }}
+{% macro linha(linha) %}
+    {% import "componentes/tela.html.twig" as t %}
+    {{ t.cartao_link(
+        '/portal/inscricoes/' ~ linha.inscricao.id,
+        linha.evento ? linha.evento.titulo : 'Evento removido',
+        linha.evento ? linha.evento.inicioEm|quando : null,
+        linha.inscricao.situacao.rotulo,
+        {confirmada: 'certo', pendente: 'atencao', lista_espera: 'info', cancelada: 'neutro'}[linha.inscricao.situacao.value],
+    ) }}
+{% endmacro %}
 
-        {% for linha in linhas %}
-            <article class="item">
-                <h2>
-                    {{ linha.evento ? linha.evento.titulo : 'Evento removido' }}
-                </h2>
-                <p class="suave">
-                    {% if linha.evento %}{{ linha.evento.inicioEm|date('d/m/Y H:i') }} · {% endif %}
-                    Taxa: {{ linha.inscricao.valor.formatado }}
-                    · Situação: <strong>{{ linha.inscricao.situacao.rotulo }}</strong>
-                </p>
-                {% if linha.inscricao.situacao.value == 'pendente' %}
-                    {% if pagamentos and pagamentos.online %}
-                        {% if pagamentos.naoAprovado(linha.inscricao.id) %}
-                            {{ t.aviso('erro', 'O último pagamento não foi aprovado. Sua inscrição continua guardada; você pode tentar novamente.') }}
-                        {% endif %}
-                        <form method="post" action="/portal/inscricoes/{{ linha.inscricao.id }}/pagar" class="mb-3">
-                            <button type="submit" class="btn btn-primary acao-principal">Pagar {{ linha.inscricao.valor.formatado }}</button>
-                        </form>
-                    {% else %}
-                        <p>Para confirmar, procure a secretaria e pague a taxa.</p>
-                    {% endif %}
-                {% endif %}
-                {% if linha.inscricao.situacao.estaAtiva %}
-                    <form method="post" action="/portal/inscricoes/{{ linha.inscricao.id }}/cancelar"
-                          data-confirmar="Cancelar esta inscrição?" data-confirmar-acao="Cancelar inscrição">
-                        <button type="submit" class="btn btn-outline-danger acao-principal">Cancelar inscrição</button>
-                    </form>
-                {% endif %}
-            </article>
-        {% else %}
-            <p class="item suave">
-                Você ainda não tem inscrições. <a href="/portal/eventos">Veja os próximos eventos.</a>
-            </p>
-        {% endfor %}
-    </div>
+{% block conteudo %}
+    {% for linha in atuais %}
+        {{ _self.linha(linha) }}
+    {% else %}
+        <div class="cartao">
+            <p>Você não tem inscrições em eventos que ainda vão acontecer.</p>
+            <a class="btn btn-primary w-100" href="/portal/eventos">Ver os próximos eventos</a>
+        </div>
+    {% endfor %}
+
+    {% if anteriores %}
+        <h2 class="mt-4">Anteriores e canceladas</h2>
+        {% for linha in anteriores %}{{ _self.linha(linha) }}{% endfor %}
+    {% endif %}
 {% endblock %}

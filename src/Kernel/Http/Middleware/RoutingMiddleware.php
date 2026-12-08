@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Http\Middleware;
 
+use Clube\Kernel\Http\PaginaDeErro;
 use Clube\Kernel\Http\Router;
-use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -19,7 +19,7 @@ final class RoutingMiddleware implements MiddlewareInterface
 {
     public function __construct(
         private readonly Router $router,
-        private readonly Psr17Factory $psr17,
+        private readonly PaginaDeErro $erros,
     ) {
     }
 
@@ -27,17 +27,17 @@ final class RoutingMiddleware implements MiddlewareInterface
     {
         $caminho = $request->getUri()->getPath();
         if (preg_match('/^[^\p{Cc}]*$/u', rawurldecode($caminho)) !== 1) {
-            return $this->plain(404, 'Página não encontrada.'); // não é texto válido
+            return $this->naoEncontrada($request); // não é texto válido
         }
 
         [$status, $route, $vars] = $this->router->match($request->getMethod(), $caminho);
 
         if ($status === Router::NOT_FOUND) {
-            return $this->plain(404, 'Página não encontrada.');
+            return $this->naoEncontrada($request);
         }
 
         if ($status === Router::METHOD_NOT_ALLOWED) {
-            return $this->plain(405, 'Método não permitido.');
+            return $this->erros->responder($request, 405, 'Este endereço não abre diretamente. Volte ao início e tente por lá.');
         }
 
         $request = $request
@@ -47,12 +47,8 @@ final class RoutingMiddleware implements MiddlewareInterface
         return $handler->handle($request);
     }
 
-    private function plain(int $status, string $message): ResponseInterface
+    private function naoEncontrada(ServerRequestInterface $request): ResponseInterface
     {
-        $response = $this->psr17->createResponse($status)
-            ->withHeader('Content-Type', 'text/html; charset=utf-8');
-        $response->getBody()->write($message);
-
-        return $response;
+        return $this->erros->responder($request, 404, 'O endereço pode ter mudado ou sido digitado errado.');
     }
 }

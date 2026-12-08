@@ -33,6 +33,7 @@ final class PortalModule implements ModuleInterface
         $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Início', '/portal', 'inicio', 10));
 
         $routes->get('/portal', [PortalController::class, 'painel'], ['area' => 'portal']);
+        $routes->get('/portal/meus-dados', [PortalController::class, 'meusDados'], ['area' => 'portal']);
         $routes->get('/portal/meus-dados.json', [PortalController::class, 'exportar'], ['area' => 'portal']);
     }
 }

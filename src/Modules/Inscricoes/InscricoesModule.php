@@ -8,8 +8,10 @@ use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
 use Clube\Kernel\Support\AvisosInternos;
+use Clube\Kernel\Support\DestaquesDoPortal;
 use Clube\Kernel\Support\ItemDeMenu;
 use Clube\Kernel\Support\Navegacao;
+use Clube\Modules\Inscricoes\Presentation\AgendaDoAssociado;
 use Clube\Modules\Inscricoes\Presentation\AvisoDeInscricoesBarradas;
 use Clube\Modules\Inscricoes\Presentation\ConviteController;
 use Clube\Modules\Inscricoes\Presentation\InscricaoGestaoController;
@@ -39,14 +41,20 @@ final class InscricoesModule implements ModuleInterface
             static fn (): array => $container->get(AvisoDeInscricoesBarradas::class)->avisos()
         );
 
+        $container->get(DestaquesDoPortal::class)->registrar(
+            static fn (int $associadoId): array => $container->get(AgendaDoAssociado::class)->destaques($associadoId)
+        );
+
         $menu = $container->get(Navegacao::class);
         $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Eventos', '/portal/eventos', 'eventos', 20));
         $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Inscrições', '/portal/inscricoes', 'inscricoes', 30));
 
         // Portal do associado (área externa, escopo por dono).
         $routes->get('/portal/eventos', [PortalInscricaoController::class, 'eventos'], ['area' => 'portal']);
+        $routes->get('/portal/eventos/{id:\d+}', [PortalInscricaoController::class, 'evento'], ['area' => 'portal']);
         $routes->post('/portal/eventos/{id:\d+}/inscrever', [PortalInscricaoController::class, 'inscrever'], ['area' => 'portal']);
         $routes->get('/portal/inscricoes', [PortalInscricaoController::class, 'minhas'], ['area' => 'portal']);
+        $routes->get('/portal/inscricoes/{id:\d+}', [PortalInscricaoController::class, 'inscricao'], ['area' => 'portal']);
         $routes->post('/portal/inscricoes/{id:\d+}/cancelar', [PortalInscricaoController::class, 'cancelarInscricao'], ['area' => 'portal']);
 
         // Gestão interna: inscritos de um evento + gerar link de convite.

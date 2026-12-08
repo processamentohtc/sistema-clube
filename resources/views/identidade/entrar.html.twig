@@ -17,6 +17,7 @@
             {% endif %}
             <form method="post" action="{{ acao }}">
                 <input type="hidden" name="meio" value="{{ nome }}">
+                {% if para %}<input type="hidden" name="para" value="{{ para }}">{% endif %}
                 {% if etapa.meios|length > 1 or etapa.identificado %}
                     <h2>{{ meio.rotulo }}</h2>
                 {% endif %}

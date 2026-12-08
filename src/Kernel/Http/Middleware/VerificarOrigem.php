@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Http\Middleware;
 
-use Nyholm\Psr7\Factory\Psr17Factory;
+use Clube\Kernel\Http\PaginaDeErro;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -27,7 +27,7 @@ final class VerificarOrigem implements MiddlewareInterface
 {
     private const array METODOS_DE_LEITURA = ['GET', 'HEAD', 'OPTIONS'];
 
-    public function __construct(private readonly Psr17Factory $psr17)
+    public function __construct(private readonly PaginaDeErro $erros)
     {
     }
 
@@ -37,13 +37,11 @@ final class VerificarOrigem implements MiddlewareInterface
             return $handler->handle($request);
         }
 
-        $resposta = $this->psr17->createResponse(403)
-            ->withHeader('Content-Type', 'text/html; charset=utf-8');
-        $resposta->getBody()->write(
-            'Por segurança, esta ação não foi concluída. Volte à página do clube, recarregue-a e tente novamente.'
+        return $this->erros->responder(
+            $request,
+            403,
+            'Por segurança, esta ação não foi concluída. Volte à página do clube, recarregue-a e tente novamente.',
         );
-
-        return $resposta;
     }
 
     private function dispensada(ServerRequestInterface $request): bool

@@ -36,8 +36,12 @@ Nada é copiado do Adianti: aproveitamos o conceito, com código próprio.
 ## No celular
 Lista → mensagem → voltar, cada uma com endereço próprio. Na área da equipe, o item entra no menu. No portal, a barra inferior já tem os 4 destinos que cabem: as mensagens ficam em "Início", com aviso do que há de novo.
 
+## Setores
+O clube tem hoje **Secretaria, Portaria, Limpeza, Cozinha, Bar, Manutenção e Quadras**, e precisa poder **criar outros** pela tela. Por isso setor é um cadastro, nunca uma lista fixa no código. Os responsáveis serão definidos depois.
+
 ## A confirmar com o clube
-1. **Setores:** quais são e quem responde por cada um? Pode haver mais de um responsável e um substituto?
-2. **Pedido de compra** foi só um exemplo ou o sistema terá um módulo de **Compras**? Hoje ele não está no plano.
-3. **Anexos** nas mensagens? Aumentam a utilidade como registro, mas pedem cuidado com arquivos (ADR 0006) e espaço.
-4. **Prazo de guarda** das mensagens, junto com o da auditoria (ADR 0015).
+1. **Responsáveis** por setor: pode haver mais de um, e um substituto?
+2. **Anexos** nas mensagens? Aumentam a utilidade como registro, mas pedem cuidado com arquivos (ADR 0006) e espaço.
+3. **Prazo de guarda** das mensagens. Sugestão: os mesmos 5 anos da auditoria.
+
+**Respondido em 08/12/2026:** um módulo de **Compras** é possível, mas fica para depois, como outros que ainda serão pedidos.

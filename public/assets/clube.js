@@ -142,5 +142,32 @@
         document.querySelectorAll('form[data-confirmado]').forEach((f) => delete f.dataset.confirmado);
     });
 
+    /* ---------------------------------------------------------- Enviar um link
+       <button data-compartilhar="/endereco" data-titulo="..." hidden>. Sem endereço, é o da tela.
+       Abre o "Compartilhar" do aparelho ou, no computador, copia. */
+    const prepararCompartilhar = (botao) => {
+        const podeCopiar = navigator.clipboard && navigator.clipboard.writeText;
+        if (!navigator.share && !podeCopiar) {
+            return;
+        }
+        botao.hidden = false;
+        botao.addEventListener('click', async () => {
+            const url = new URL(botao.dataset.compartilhar || location.href, location.href).href;
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: botao.dataset.titulo, url });
+                } else {
+                    await navigator.clipboard.writeText(url);
+                    const rotulo = botao.textContent;
+                    botao.textContent = 'Link copiado';
+                    setTimeout(() => { botao.textContent = rotulo; }, 3000);
+                }
+            } catch {
+                // A pessoa desistiu de enviar: nada a fazer.
+            }
+        });
+    };
+
+    document.querySelectorAll('[data-compartilhar]').forEach(prepararCompartilhar);
     document.querySelectorAll('input[type="password"]').forEach(prepararSenha);
 })();

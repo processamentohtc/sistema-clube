@@ -10,6 +10,27 @@
     {% if endereco %}</a>{% else %}</span>{% endif %}
 {% endmacro %}
 
+{# Situação em poucas palavras, com ícone. tipo: erro | certo | atencao | info | neutro. #}
+{% macro situacao(tipo, texto) %}<span class="situacao situacao-{{ tipo }}">{{ _self.icone({erro: 'atencao', certo: 'certo', atencao: 'atencao', info: 'informacao', neutro: 'fechar'}[tipo]) }}<span>{{ texto }}</span></span>{% endmacro %}
+
+{# Cartão inteiro tocável, que leva a outra tela. #}
+{% macro cartao_link(endereco, titulo, texto = null, situacao = null, tipo = 'info') %}
+    <a class="cartao cartao-link" href="{{ endereco }}">
+        <span>
+            <strong class="titulo">{{ titulo }}</strong>
+            {% if texto %}<span class="suave">{{ texto }}</span>{% endif %}
+            {% if situacao %}{{ _self.situacao(tipo, situacao) }}{% endif %}
+        </span>
+        {{ _self.icone('voltar') }}
+    </a>
+{% endmacro %}
+
+{# Valor a pagar: "Gratuito" em vez de "R$ 0,00". #}
+{% macro valor(dinheiro) %}{{ dinheiro.ehZero ? 'Gratuito' : dinheiro.formatado }}{% endmacro %}
+
+{# Enviar o link da tela, ou de outra, por mensagem. Só aparece se o aparelho permitir. #}
+{% macro compartilhar(rotulo, titulo, endereco = '') %}<button type="button" class="btn btn-outline-primary acao-principal" data-compartilhar="{{ endereco }}" data-titulo="{{ titulo }}" hidden>{{ rotulo }}</button>{% endmacro %}
+
 {# Link para a tela anterior, no fim da página. #}
 {% macro voltar(endereco, texto) %}<a class="voltar" href="{{ endereco }}">{{ _self.icone('voltar') }}{{ texto }}</a>{% endmacro %}
 

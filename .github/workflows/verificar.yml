@@ -130,11 +130,18 @@ jobs:
           composer install --no-interaction --no-progress --prefer-dist
           composer preparar
 
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: navegadores-${{ hashFiles('tests/celular/package-lock.json') }}
+
+      # O download às vezes fica parado: desiste em 4 minutos e tenta de novo.
       - name: Instalar os navegadores
         working-directory: tests/celular
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps chromium webkit
+          instalar() { timeout 240 npx playwright install --with-deps chromium webkit; }
+          instalar || instalar || instalar
 
       - name: Conferir as telas
         working-directory: tests/celular

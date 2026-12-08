@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Tests\Kernel;
 
+use Clube\Kernel\Config\Config;
+use Clube\Kernel\Container\ContainerFactory;
 use Clube\Kernel\Http\Middleware\VerificarOrigem;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\ServerRequest;
@@ -58,7 +60,8 @@ final class VerificarOrigemTest extends TestCase
             }
         };
 
-        return (new VerificarOrigem($psr17))->process($request, $ok)->getStatusCode();
+        return ContainerFactory::create(new Config(['app' => ['name' => 'Clube']], dirname(__DIR__, 2)))
+            ->get(VerificarOrigem::class)->process($request, $ok)->getStatusCode();
     }
 
     /**

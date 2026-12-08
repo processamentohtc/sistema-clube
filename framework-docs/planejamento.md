@@ -11,9 +11,10 @@
 | **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
 | **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
-| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 concluída, com design system e identidade do clube; próxima, E5.2 |
+| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 e E5.2 concluídas; próxima, E5.3 |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
 | **E7** | Pronto para publicar, no clube ou fora | planejada; obrigatória antes do uso real |
+| **E8** | Módulos completos em si mesmos | **proposta**, para antes da Fase 3 |
 
 Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube. A E7 pode esperar até perto da publicação.
 
@@ -121,14 +122,14 @@ A ordem evita retrabalho: travas primeiro, porque protegem o resto; banco antes 
 - **Ficou para depois:** telas de administração de usuários (criar conta, papéis, redefinir senha), necessárias **antes do uso real**; "esqueci minha senha", que depende de e-mail; um segundo meio real.
 
 ### E5 — Interface em Bootstrap 5, celular primeiro
-> Direção visual **aprovada** pelo clube: [alinhamento visual](alinhamento-visual.md) e [ADR 0014](adr/0014-celular-primeiro.md). A E5.4 ainda depende da aprovação do [ADR 0015](adr/0015-auditoria-detalhada.md) (prazo de guarda do antes e depois).
+> Direção visual **aprovada** pelo clube: [alinhamento visual](alinhamento-visual.md) e [ADR 0014](adr/0014-celular-primeiro.md). A auditoria detalhada também ([ADR 0015](adr/0015-auditoria-detalhada.md), guarda de 5 anos).
 
 Cada etapa é publicada sozinha, com as telas conferidas em tamanho de iPhone no motor do Safari. O teste em um aparelho de verdade foi adiado: o clube não tem um agora.
 
 | Etapa | Entrega | Quem percebe |
 |---|---|---|
 | **E5.1** Base | Bootstrap local, tema do clube, estrutura da página, navegação, componentes (cartão/tabela, campo com **olho na senha**, botão, aviso, confirmação) e testes de celular. Design system, identidade do Harmonia e **todas** as telas no padrão. **Concluída** | todos |
-| **E5.2** Associado e convidado | desenho dos fluxos de eventos, inscrição, pagamento, comprovante, meus dados; telas de "sessão encerrada", "não encontrado" e erro; ícone para a Tela de Início | quem mais usa celular |
+| **E5.2** Associado e convidado | desenho dos fluxos de eventos, inscrição, pagamento, comprovante, meus dados; telas de "sessão encerrada", "não encontrado" e erro; ícone para a Tela de Início. **Concluída** | quem mais usa celular |
 | **E5.3** Equipe | desenho dos fluxos de associados, eventos, inscritos e pagamentos; busca e páginas nas listas | secretaria e diretoria |
 | **E5.4** Auditoria | registro afetado, antes e depois, ações sensíveis, período, histórico do registro, exportação, menos ruído (ADR 0015) e a tela nova | diretoria |
 | **E5.5** Fechamento | revisão de teclado, contraste medido e leitor de tela; o VoiceOver depende de um iPhone | todos |
@@ -142,7 +143,17 @@ Cada etapa é publicada sozinha, com as telas conferidas em tamanho de iPhone no
 - **Design system** ([guia](design-system.md), [ADR 0016](adr/0016-identidade-e-design-system.md)), a pedido do clube: cantos, cores e medidas em um lugar só, campos apenas como componentes e testes que medem cada tela. Corrige os campos de dependente sem canto arredondado. O navegador agora recusa qualquer estilo ou script fora dos arquivos do sistema.
 - **Identidade do Harmonia Tênis Clube:** logotipo, ícone, nome e cores do site.
 
-**Encontrado para a E5.2:** quem abre uma tela sem ter entrado, ou depois que a sessão acaba, vê só uma frase em letra miúda, sem botão para entrar.
+**Entregue na E5.2**
+- **Uma decisão por tela**, cada uma com endereço próprio: eventos → evento → inscrição → pagamento. Depois de pagar, a pessoa volta à própria inscrição.
+- **Início do portal** mostra o que importa agora: o que falta pagar, as inscrições e os eventos abertos. Qualquer módulo pode pôr cartões ali (`DestaquesDoPortal`).
+- **Convidado:** comprovante com o próximo passo e botão para guardar o link. A equipe envia o convite pelo "Compartilhar" do celular.
+- **Recusas com saída:** sessão encerrada, acesso negado, página inexistente e falha usam a mesma tela (`PaginaDeErro`), com um botão. Quem precisa entrar volta para a tela que queria.
+- **Datas como se fala:** "quinta, 7 de janeiro, às 9h".
+- **Tela de Início:** ícone, nome e manifesto, com a explicação no início do portal.
+- **Testes** percorrem inscrição, pagamento recusado, pagamento aprovado e cancelamento no motor do Safari.
+- **Corrigido no caminho:** a página inicial pública era um texto técnico de exemplo; eventos já realizados continuavam em "Próximos eventos"; dava para cancelar inscrição de evento que já aconteceu.
+
+**Ainda não existe:** aviso por e-mail de que a inscrição foi confirmada (depende de Notificações) e "continuar conectado". No ícone da Tela de Início, a pessoa pode precisar entrar de novo.
 
 - **Pronto quando:** o sistema funciona sem internet externa; nenhuma tela rola para o lado em 320 px; o associado se inscreve e paga em um iPhone usando uma mão; teclado e zoom de 200% funcionam.
 
@@ -166,6 +177,24 @@ O que o teste automático não alcança. Quinze minutos bastam:
 - Guias de instalação nos dois cenários (servidor no clube e hospedagem externa), com backup e restauração **testada**.
 - **Pronto quando:** uma instalação de ensaio em cada cenário passa pela conferência e é acessada de fora da rede.
 
+### E8 — Módulos completos em si mesmos
+> **Proposta.** O clube avisou que virão muitos módulos ainda não previstos e pediu uma fundação sólida, padronizada e bem documentada.
+
+Hoje um módulo novo obriga a mexer em arquivos comuns a todos. Com muitos módulos, isso vira atrito e erro:
+
+| O que o módulo precisa | Onde está hoje | Deveria ficar |
+|---|---|---|
+| Permissões | lista única no `Seeder` | declaradas pelo módulo |
+| Contrato → implementação | `config/container.php` | no módulo |
+| Frases da auditoria | lista única no `AuditStore` | na rota (já previsto na E5.4) |
+| Tabelas | `database/migrations`, com numeração única | com o módulo, sem disputar número |
+| Telas | `resources/views` | com o módulo |
+
+- Comando que **cria o esqueleto** de um módulo (`modulo:criar Compras`): camadas, rotas, permissões, lista, formulário e testes, já no design system.
+- **Roteiro único** "do pedido ao módulo pronto", escrito para quem nunca viu o projeto.
+- Cadastro de **setores**, primeiro a ser feito com o gerador: é pequeno, real e necessário para as mensagens (ADR 0017).
+- **Pronto quando:** um módulo novo nasce sem alterar nenhum arquivo fora da própria pasta, a não ser a linha que o liga em `config/app.php`.
+
 ## Respostas do clube (08/12/2026)
 
 | Pergunta | Resposta | Efeito no plano |
@@ -178,14 +207,16 @@ O que o teste automático não alcança. Quinze minutos bastam:
 | Identidade visual? | Logotipos enviados; **seguir o site** harmoniatenisclube.com.br | [design system](design-system.md) e ADR 0016 |
 | Quem testa no iPhone? | **Ninguém por enquanto**; testar só no tamanho de iPhone | teste no aparelho adiado (ADR 0014) |
 | Mensagens entre quem? | **E-mails internos, não chat:** sistema → usuários, entre usuários e, pouco, secretaria ↔ associado | ADR 0017, na Fase 3 |
+| Auditoria: antes e depois, por quanto tempo? | **5 anos** (o usual no clube é 1) | ADR 0015 aceito; E5.4 liberada |
+| Setores? | Secretaria, Portaria, Limpeza, Cozinha, Bar, Manutenção e Quadras, **podendo criar outros**. Responsáveis depois | cadastro de setores (ADR 0017, E8) |
+| Módulo de Compras? | **Talvez, mais tarde.** Virão muitos módulos: a fundação precisa ser sólida, padronizada e bem documentada | fase E8 proposta |
 
 ### Perguntas em aberto
-Só a 4 bloqueia uma etapa. Responder quando o assunto começar:
+Nenhuma bloqueia as etapas planejadas. Responder quando o assunto começar:
 
 1. **Delphi:** qual a versão do Firebird? Há código-fonte e quem compile? Que dados, além das mensalidades, e com que frequência?
 2. **Facial:** a confirmação será no celular da pessoa ou em um equipamento do clube (totem, tablet)? No celular, a chave de acesso resolve sem o clube guardar biometria.
-3. **Mensagens:** setores e responsáveis; haverá módulo de Compras? ([lista completa](adr/0017-mensagens-e-avisos-internos.md#a-confirmar-com-o-clube))
-4. **Auditoria:** aprovar o antes e depois e o prazo de guarda (ADR 0015). Trava a E5.4.
+3. **Mensagens:** responsáveis por setor e anexos ([lista](adr/0017-mensagens-e-avisos-internos.md#a-confirmar-com-o-clube)).
 
 ## Riscos
 

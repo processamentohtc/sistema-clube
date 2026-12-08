@@ -1,47 +1,31 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/tela.html.twig" as t %}
+{% import "inscricoes/componentes.html.twig" as i %}
 
 {% block titulo %}Sua inscrição · {{ app_nome }}{% endblock %}
 
 {% block conteudo %}
     {% set situacao = inscricao.situacao.value %}
     <div class="cartao">
-        <h1>
-            {% if situacao == 'confirmada' %}Inscrição confirmada
-            {% elseif situacao == 'cancelada' %}Inscrição cancelada
-            {% else %}Inscrição recebida{% endif %}
-        </h1>
+        <h1>{{ {confirmada: 'Inscrição confirmada', cancelada: 'Inscrição cancelada'}[situacao]|default('Inscrição recebida') }}</h1>
+        <p>{{ i.situacao(inscricao) }}</p>
 
-        <dl class="dados">
+        {{ i.proximo_passo(inscricao, '/inscricao/' ~ inscricao.codigo ~ '/pagar', pagamentos) }}
+
+        <dl class="dados mt-3">
             <dt>Evento</dt><dd>{{ evento ? evento.titulo : 'Evento removido' }}</dd>
-            <dt>Convidado</dt><dd>{{ inscricao.nomeConvidado|default('—') }}</dd>
             {% if evento %}
-                <dt>Quando</dt><dd>{{ evento.inicioEm|date('d/m/Y H:i') }}</dd>
+                <dt>Quando</dt><dd>{{ evento.inicioEm|quando }}</dd>
+                {% if evento.local %}<dt>Onde</dt><dd>{{ evento.local }}</dd>{% endif %}
             {% endif %}
-            <dt>Valor</dt><dd>{{ inscricao.valor.formatado }}</dd>
-            <dt>Situação</dt><dd>{{ inscricao.situacao.rotulo }}</dd>
+            <dt>Convidado</dt><dd>{{ inscricao.nomeConvidado|default('—') }}</dd>
+            <dt>Taxa</dt><dd>{{ t.valor(inscricao.valor) }}</dd>
         </dl>
+    </div>
 
-        {% if situacao == 'pendente' %}
-            {% if pagamentos and pagamentos.online %}
-                {% if pagamentos.naoAprovado(inscricao.id) %}
-                    {{ t.aviso('erro', 'O último pagamento não foi aprovado. Sua inscrição continua guardada; você pode tentar novamente.') }}
-                {% endif %}
-                <p>
-                    Falta o pagamento da taxa para confirmar sua inscrição. Se você já pagou,
-                    a confirmação aparece aqui em instantes.
-                </p>
-                <form method="post" action="/inscricao/{{ inscricao.codigo }}/pagar" class="mb-3">
-                    <button type="submit" class="btn btn-primary acao-principal">Pagar {{ inscricao.valor.formatado }}</button>
-                </form>
-            {% else %}
-                {{ t.aviso('info', 'Falta o pagamento da taxa para confirmar sua inscrição. Procure a secretaria do clube.') }}
-            {% endif %}
-        {% elseif situacao == 'lista_espera' %}
-            {% set espera %}As vagas se esgotaram — você entrou na <strong>lista de espera</strong>. Nenhum valor é devido por enquanto.{% endset %}
-            {{ t.aviso('atencao', espera) }}
-        {% endif %}
-
-        <p class="suave">Guarde o endereço desta página: ele é o seu comprovante. Não o compartilhe.</p>
+    <div class="cartao">
+        <h2>Guarde este comprovante</h2>
+        <p>Esta página é o seu comprovante, e só quem tem o link consegue abri-la. Envie o link para você mesmo, para achá-lo depois.</p>
+        {{ t.compartilhar('Guardar o link', 'Minha inscrição' ~ (evento ? ' em ' ~ evento.titulo)) }}
     </div>
 {% endblock %}

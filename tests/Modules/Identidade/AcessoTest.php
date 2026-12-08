@@ -145,7 +145,7 @@ final class AcessoTest extends TestCase
 
     public function testEntraComSenhaERegistraNaTrilha(): void
     {
-        self::assertSame('/associados', $this->entrarComSenha('certa')['destino']);
+        self::assertSame('/conta', $this->entrarComSenha('certa')['destino']);
         self::assertSame(self::ANA, $this->quemEntrou());
         self::assertSame(['Ana Souza entrou no sistema (E-mail e senha).'], $this->trilha);
     }
@@ -294,7 +294,7 @@ final class AcessoTest extends TestCase
 
         // Quem não tem o papel entra direto.
         $_SESSION = [];
-        self::assertSame('/associados', $this->entrarComSenha('certa', 'beto@clube.test')['destino']);
+        self::assertSame('/conta', $this->entrarComSenha('certa', 'beto@clube.test')['destino']);
     }
 
     public function testTrocarDeRedeNaoRendeMaisTentativasNoSegundoFator(): void

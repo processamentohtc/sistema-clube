@@ -47,6 +47,18 @@ final class Navegacao
     }
 
     /**
+     * Para onde a pessoa vai ao entrar: o primeiro item do menu dela.
+     *
+     * @param array<string,mixed> $usuario
+     */
+    public function inicioDe(array $usuario): string
+    {
+        $this->usuario = $usuario;
+
+        return $this->itens(($usuario['operacional'] ?? false) === true ? self::EQUIPE : self::PORTAL)[0]['endereco'] ?? '/conta';
+    }
+
+    /**
      * @param self::EQUIPE|self::PORTAL $menu
      * @return list<array{rotulo:string, endereco:string, icone:string, atual:bool}>
      */

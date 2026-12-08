@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Pagamentos\Presentation;
 
+use Clube\Kernel\Http\NaoEncontrado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Eventos\Domain\SituacaoEvento;
@@ -12,8 +13,6 @@ use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
 use Clube\Modules\Pagamentos\Domain\PagamentoRepository;
 use Clube\Modules\Pagamentos\Domain\SituacaoPagamento;
 use Clube\Shared\Dinheiro;
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Twig\Environment;
 
@@ -30,22 +29,17 @@ final class PagamentoGestaoController
         private readonly InscricaoRepository $inscricoes,
         private readonly AssociadoRepository $associados,
         private readonly Environment $twig,
-        private readonly Psr17Factory $psr17,
     ) {
     }
 
     /**
      * @param array<string,string> $vars
      */
-    public function doEvento(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    public function doEvento(ServerRequestInterface $request, array $vars): string
     {
         $evento = $this->eventos->porId((int) $vars['id']);
         if ($evento === null) {
-            $resposta = $this->psr17->createResponse(404)
-                ->withHeader('Content-Type', 'text/html; charset=utf-8');
-            $resposta->getBody()->write('Evento não encontrado.');
-
-            return $resposta;
+            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
         }
 
         $eventoCancelado = $evento->situacao() === SituacaoEvento::Cancelado;

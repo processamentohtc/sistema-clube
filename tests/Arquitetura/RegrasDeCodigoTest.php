@@ -47,6 +47,20 @@ final class RegrasDeCodigoTest extends TestCase
         );
     }
 
+    public function testRecusaSaiSempreDaPaginaDeErro(): void
+    {
+        self::assertSame(
+            [
+                'src/Kernel/Http/Middleware/ErrorHandler.php', // detalhes do erro, só com APP_DEBUG
+                'src/Modules/Identidade/Presentation/AcessoController.php', // 429 na própria tela de entrar
+                'src/Modules/Inscricoes/Presentation/ConviteController.php', // 429 no formulário; convite inválido
+                'src/Modules/Pagamentos/Presentation/PagamentoController.php', // 409 com a volta à inscrição
+            ],
+            CodigoFonte::queContem('#createResponse\((4|5)\d\d\)#', CodigoFonte::arquivos('src', '.php')),
+            'Em um controller, lance NaoEncontrado; em um middleware, use PaginaDeErro. A tela sai pronta.',
+        );
+    }
+
     public function testTelasNaoDesligamOEscape(): void
     {
         self::assertSame(

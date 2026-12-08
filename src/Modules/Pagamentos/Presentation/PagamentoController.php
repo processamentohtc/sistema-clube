@@ -41,7 +41,7 @@ final class PagamentoController
             fn (): string => is_int($associadoId)
                 ? $this->iniciar->doAssociado((int) $vars['id'], $associadoId)
                 : throw new \DomainException('Sua conta não está vinculada a um associado.'),
-            '/portal/inscricoes',
+            '/portal/inscricoes/' . $vars['id'],
         );
     }
 

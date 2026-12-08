@@ -9,8 +9,8 @@ repositório) a continuar o projeto **no mesmo padrão**, sem depender de memór
 > e `docs/18-ordem-de-construcao.md`.
 >
 > **Onde paramos e o que fazer agora:** `framework-docs/planejamento.md` (tabela de fases).
-> **Telas:** celular primeiro, com iPhone como referência (ADR `0014`, aprovado). **Antes de mexer em qualquer tela, leia `framework-docs/design-system.md`.** A etapa E5.4 (auditoria) ainda
-> depende de o clube aprovar o ADR `0015`.
+> **Telas:** celular primeiro, com iPhone como referência (ADR `0014`, aprovado). **Antes de mexer em qualquer tela, leia `framework-docs/design-system.md`.**
+> **Virão muitos módulos novos:** prefira resolver na base comum a resolver em um módulo só.
 
 ---
 
@@ -135,10 +135,12 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**269 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**298 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
+
+> **Recusas:** em um controller, `throw new NaoEncontrado('...')`; a tela sai pronta. Nunca monte uma resposta 4xx à mão.
 
 > Padrão de controller: o dispatcher passa o array de *vars* da rota como **2º argumento** da ação —
 > métodos de rota recebem `array $vars = []`, não um outro tipo nessa posição.
@@ -155,7 +157,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** etapa **E5.2** em diante, de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
+**Próximo trabalho:** etapa **E5.3** em diante, de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
 Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

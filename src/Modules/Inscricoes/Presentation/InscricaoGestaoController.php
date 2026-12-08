@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Inscricoes\Presentation;
 
+use Clube\Kernel\Http\NaoEncontrado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Inscricoes\Application\GerarTokenConvite;
@@ -40,7 +41,7 @@ final class InscricaoGestaoController
         try {
             $this->gerarToken->executar($id);
         } catch (\DomainException) {
-            return $this->psr17->createResponse(404)->withHeader('Location', '/gestao/eventos');
+            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
         }
 
         return $this->psr17->createResponse(302)->withHeader('Location', '/gestao/eventos/' . $id);
@@ -49,15 +50,11 @@ final class InscricaoGestaoController
     /**
      * @param array<string,string> $vars
      */
-    public function doEvento(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    public function doEvento(ServerRequestInterface $request, array $vars): string
     {
         $evento = $this->eventos->porId((int) $vars['id']);
         if ($evento === null) {
-            $resposta = $this->psr17->createResponse(404)
-                ->withHeader('Content-Type', 'text/html; charset=utf-8');
-            $resposta->getBody()->write('Evento não encontrado.');
-
-            return $resposta;
+            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
         }
 
         $linhas = [];

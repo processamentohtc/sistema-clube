@@ -7,6 +7,7 @@ namespace Clube\Tests\Modules\Inscricoes;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
 use Clube\Kernel\Events\EventDispatcher;
+use Clube\Kernel\Support\Relogio;
 use Clube\Modules\Associados\Domain\Associado;
 use Clube\Modules\Associados\Infrastructure\SqlAssociadoRepository;
 use Clube\Modules\Eventos\Domain\Evento;
@@ -48,7 +49,7 @@ final class InscricaoTest extends TestCase
         $this->inscricoes = new SqlInscricaoRepository($conexao);
         $this->events = new EventDispatcher();
         $this->inscrever = new InscreverAssociado($this->inscricoes, $this->eventos, $this->events);
-        $this->cancelar = new CancelarInscricao($this->inscricoes, $this->eventos, $this->events);
+        $this->cancelar = new CancelarInscricao($this->inscricoes, $this->eventos, $this->events, new Relogio());
     }
 
     private function criarEvento(

@@ -12,6 +12,9 @@
     <title>{% block titulo %}{{ app_nome }}{% endblock %}</title>
     <link rel="icon" type="image/png" href="{{ recurso('identidade/icone-48.png') }}">
     <link rel="apple-touch-icon" href="{{ recurso('identidade/icone-180.png') }}">
+    {# "Adicionar à Tela de Início". O nome curto é o que aparece embaixo do ícone. #}
+    <link rel="manifest" href="{{ recurso('identidade/manifesto.json') }}">
+    <meta name="apple-mobile-web-app-title" content="Harmonia">
     <link rel="stylesheet" href="{{ recurso(bootstrap ~ '/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ recurso('clube.css') }}">
     <script defer src="{{ recurso(bootstrap ~ '/bootstrap.bundle.min.js') }}"></script>

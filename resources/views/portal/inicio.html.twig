@@ -1,0 +1,24 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Início · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <h1 class="mb-3">Olá, {{ primeiro_nome }}</h1>
+
+    {% for d in destaques %}
+        {{ t.cartao_link(d.endereco, d.titulo, d.texto, d.situacao, d.tipo) }}
+    {% else %}
+        <p class="suave">Nada pendente por aqui. Quando houver novidades, elas aparecem nesta tela.</p>
+    {% endfor %}
+
+    {{ t.cartao_link('/portal/meus-dados', 'Meus dados', 'Cadastro, dependentes e privacidade') }}
+
+    <details class="cartao so-no-navegador">
+        <summary>Deixe o clube a um toque</summary>
+        <p><strong>No iPhone, pelo Safari:</strong> toque em Compartilhar (o quadrado com a seta para cima) e depois em “Adicionar à Tela de Início”.</p>
+        <p><strong>No Android, pelo Chrome:</strong> toque nos três pontinhos e depois em “Adicionar à tela inicial”.</p>
+    </details>
+{% endblock %}

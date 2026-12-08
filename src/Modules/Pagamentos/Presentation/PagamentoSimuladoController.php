@@ -7,6 +7,7 @@ namespace Clube\Modules\Pagamentos\Presentation;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\EntradaInvalida;
 use Clube\Kernel\Entrada\Leitor;
+use Clube\Kernel\Http\NaoEncontrado;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Pagamentos\Application\ProcessarAviso;
 use Clube\Modules\Pagamentos\Domain\GatewayPagamento;
@@ -37,11 +38,11 @@ final class PagamentoSimuladoController
     /**
      * @param array<string,string> $vars
      */
-    public function abrir(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    public function abrir(ServerRequestInterface $request, array $vars): string
     {
         $pagamento = $this->pagamentos->porReferencia($vars['referencia']);
         if ($pagamento === null) {
-            return $this->psr17->createResponse(404);
+            throw new NaoEncontrado('Não encontramos este pagamento.');
         }
 
         return $this->twig->render('pagamentos/simulado.html.twig', [
@@ -57,13 +58,13 @@ final class PagamentoSimuladoController
     {
         $pagamento = $this->pagamentos->porReferencia($vars['referencia']);
         if ($pagamento === null || !$this->gateway instanceof GatewaySimulado) {
-            return $this->psr17->createResponse(404);
+            throw new NaoEncontrado('Não encontramos este pagamento.');
         }
 
         try {
             $resultado = Entrada::doFormulario($request)->ler(static fn (Leitor $l): string => $l->texto('resultado', 'Resultado', 20));
         } catch (EntradaInvalida) {
-            return $this->psr17->createResponse(400);
+            throw new NaoEncontrado('Escolha um dos dois resultados na página do pagamento.');
         }
         $aviso = $this->gateway->montarAviso(
             $pagamento->referencia,
@@ -80,6 +81,6 @@ final class PagamentoSimuladoController
     {
         $codigo = $this->inscricoes->porId($pagamento->inscricaoId)?->codigo();
 
-        return $codigo !== null ? '/inscricao/' . $codigo : '/portal/inscricoes';
+        return $codigo !== null ? '/inscricao/' . $codigo : '/portal/inscricoes/' . $pagamento->inscricaoId;
     }
 }

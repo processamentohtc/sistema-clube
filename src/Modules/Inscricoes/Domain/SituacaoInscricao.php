@@ -19,7 +19,7 @@ enum SituacaoInscricao: string
     public function rotulo(): string
     {
         return match ($this) {
-            self::Pendente => 'Pendente',
+            self::Pendente => 'Aguardando pagamento',
             self::Confirmada => 'Confirmada',
             self::Cancelada => 'Cancelada',
             self::ListaEspera => 'Lista de espera',

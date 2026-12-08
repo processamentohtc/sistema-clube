@@ -1,0 +1,44 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Meus dados · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" with {tela: 'Meus dados'} %}{% endblock %}
+
+{% block conteudo %}
+    <section class="cartao">
+        <h2>{{ a.nome }}</h2>
+        <dl class="dados">
+            <dt>CPF</dt><dd>{{ a.cpf.formatado }}</dd>
+            <dt>E-mail</dt><dd>{{ a.email|default('Não informado') }}</dd>
+            <dt>Telefone</dt><dd>{{ a.telefone|default('Não informado') }}</dd>
+            <dt>Categoria</dt><dd>{{ categoria|default('Não informada') }}</dd>
+            <dt>Situação</dt><dd>{{ a.situacao.rotulo }}</dd>
+        </dl>
+        <p class="suave">Algo mudou? Avise a secretaria para atualizar.</p>
+    </section>
+
+    <section class="cartao">
+        <h2>Dependentes</h2>
+        {% if a.dependentes is empty %}
+            <p class="suave">Você não tem dependentes cadastrados.</p>
+        {% else %}
+            <ul>
+                {% for d in a.dependentes %}
+                    <li>{{ d.nome }}{% if d.parentesco %} — {{ d.parentesco }}{% endif %}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    <section class="cartao">
+        <h2>Privacidade</h2>
+        <p>
+            {% if a.consentimentoEm %}Você autorizou o uso dos seus dados em {{ a.consentimentoEm|date('d/m/Y') }}.{% endif %}
+            Pode baixar uma cópia deles quando quiser (LGPD).
+        </p>
+        <a href="/portal/meus-dados.json" class="btn btn-outline-primary acao-principal">Baixar meus dados</a>
+    </section>
+
+    {{ t.voltar('/portal', 'Voltar ao início') }}
+{% endblock %}

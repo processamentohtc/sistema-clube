@@ -42,6 +42,7 @@
         {% if e.tokenConvite %}
             <p class="suave">Compartilhe este link para convidados (sem conta) se inscreverem:</p>
             <p class="endereco"><a href="/convite/{{ e.tokenConvite }}">/convite/{{ e.tokenConvite }}</a></p>
+            <p>{{ t.compartilhar('Enviar o link', 'Convite: ' ~ e.titulo, '/convite/' ~ e.tokenConvite) }}</p>
             <form method="post" action="/gestao/eventos/{{ e.id }}/convite" class="mb-3"
                   data-confirmar="Gerar um novo link? O link atual deixará de funcionar." data-confirmar-acao="Gerar novo link">
                 <button type="submit" class="btn btn-outline-primary">Gerar novo link</button>

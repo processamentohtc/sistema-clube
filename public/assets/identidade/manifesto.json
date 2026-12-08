@@ -1,0 +1,15 @@
+{
+    "name": "Harmonia Tênis Clube",
+    "short_name": "Harmonia",
+    "lang": "pt-BR",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#faf7f2",
+    "theme_color": "#ffffff",
+    "icons": [
+        { "src": "/assets/identidade/icone-180.png", "sizes": "180x180", "type": "image/png" },
+        { "src": "/assets/identidade/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/assets/identidade/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

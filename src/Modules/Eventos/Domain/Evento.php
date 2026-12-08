@@ -101,6 +101,14 @@ final class Evento
     }
 
     /**
+     * O dia do evento já terminou? Enquanto ele acontece, continua na agenda.
+     */
+    public function jaPassou(\DateTimeImmutable $agora): bool
+    {
+        return $this->inicioEm < $agora->setTimezone($this->inicioEm->getTimezone())->setTime(0, 0);
+    }
+
+    /**
      * Inscrições estão abertas? (publicado e dentro do prazo). Base para o
      * próximo incremento (módulo Inscrições).
      */

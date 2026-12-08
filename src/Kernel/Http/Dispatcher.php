@@ -13,13 +13,15 @@ use Psr\Http\Server\RequestHandlerInterface;
 /**
  * Handler final do pipeline: resolve o controller da rota casada (pelo
  * container) e o invoca. Controllers retornam uma Response PSR-7 ou uma
- * string (HTML), que é então embrulhada numa resposta 200.
+ * string (HTML), que é então embrulhada numa resposta 200. Se lançam NaoEncontrado,
+ * sai a tela padrão de 404.
  */
 final class Dispatcher implements RequestHandlerInterface
 {
     public function __construct(
         private readonly ContainerInterface $container,
         private readonly Psr17Factory $psr17,
+        private readonly PaginaDeErro $erros,
     ) {
     }
 
@@ -28,7 +30,7 @@ final class Dispatcher implements RequestHandlerInterface
         /** @var array<string,mixed>|null $route */
         $route = $request->getAttribute('route');
         if (!is_array($route)) {
-            return $this->html(404, 'Página não encontrada.');
+            return $this->erros->responder($request, 404, 'O endereço pode ter mudado ou sido digitado errado.');
         }
 
         /** @var array<string,string> $vars */
@@ -42,21 +44,19 @@ final class Dispatcher implements RequestHandlerInterface
             $callable = $handler;
         }
 
-        /** @var mixed $result */
-        $result = $callable($request, $vars);
+        try {
+            /** @var mixed $result */
+            $result = $callable($request, $vars);
+        } catch (NaoEncontrado $e) {
+            return $this->erros->responder($request, 404, $e->getMessage());
+        }
 
         if ($result instanceof ResponseInterface) {
             return $result;
         }
 
-        return $this->html(200, (string) $result);
-    }
-
-    private function html(int $status, string $body): ResponseInterface
-    {
-        $response = $this->psr17->createResponse($status)
-            ->withHeader('Content-Type', 'text/html; charset=utf-8');
-        $response->getBody()->write($body);
+        $response = $this->psr17->createResponse()->withHeader('Content-Type', 'text/html; charset=utf-8');
+        $response->getBody()->write((string) $result);
 
         return $response;
     }

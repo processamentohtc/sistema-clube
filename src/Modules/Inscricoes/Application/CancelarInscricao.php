@@ -9,6 +9,7 @@ use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Inscricoes\Domain\InscricaoCancelada;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
+use Psr\Clock\ClockInterface;
 
 /**
  * Caso de uso: o associado cancela a PRÓPRIA inscrição.
@@ -22,6 +23,7 @@ final class CancelarInscricao
         private readonly InscricaoRepository $inscricoes,
         private readonly EventoRepository $eventos,
         private readonly EventDispatcher $events,
+        private readonly ClockInterface $relogio,
     ) {
     }
 
@@ -40,9 +42,13 @@ final class CancelarInscricao
             throw new \DomainException('Esta inscrição já está cancelada.');
         }
 
+        $evento = $this->eventos->porId($inscricao->eventoId());
+        if ($evento !== null && $evento->jaPassou($this->relogio->now())) {
+            throw new \DomainException('Este evento já aconteceu. Se precisar, fale com a secretaria.');
+        }
+
         $this->inscricoes->cancelar($inscricaoId);
 
-        $evento = $this->eventos->porId($inscricao->eventoId());
         $titulo = $evento?->titulo() ?? 'evento removido';
 
         $this->events->dispatch(new InscricaoCancelada($inscricaoId, $inscricao->eventoId(), $titulo));

@@ -6,20 +6,21 @@
 
 {% block conteudo %}
     <div class="cartao">
-        <h1>Inscrição — {{ evento.titulo }}</h1>
-        <p class="suave">
-            {{ evento.inicioEm|date('d/m/Y') }} às {{ evento.inicioEm|date('H:i') }}
-            {% if evento.local %} · {{ evento.local }}{% endif %}
-            · Taxa: {{ evento.taxaConvidado.formatado }}
-        </p>
+        <h1>{{ evento.titulo }}</h1>
+        <dl class="dados">
+            <dt>Quando</dt><dd>{{ evento.inicioEm|quando }}</dd>
+            {% if evento.local %}<dt>Onde</dt><dd>{{ evento.local }}</dd>{% endif %}
+            <dt>Taxa</dt><dd>{{ t.valor(evento.taxaConvidado) }}</dd>
+        </dl>
+    </div>
 
+    <div class="cartao">
         {% if not aberto %}
             {% set encerradas %}<strong>Inscrições encerradas.</strong> O prazo de inscrição deste evento não está aberto.{% endset %}
             {{ t.aviso('atencao', encerradas) }}
         {% else %}
+            <h2>Sua inscrição como convidado</h2>
             {{ t.aviso('erro', erro) }}
-
-            <p>Preencha seus dados para se inscrever como convidado.</p>
             <form method="post" action="/convite/{{ token }}">
                 {{ f.campo('nome', 'Nome completo *', valores, erros, {required: true, maxlength: 120, autocomplete: 'name'}) }}
                 {{ f.campo('email', 'E-mail', valores, erros, {type: 'email', maxlength: 254, autocomplete: 'email'}) }}
@@ -28,7 +29,7 @@
                     <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
                     e autorizo o tratamento dos meus dados para esta inscrição (LGPD). *{% endset %}
                 {{ f.marcar('consentimento', consentimento, valores.consentimento|default('') != '', {required: true}) }}
-                <button type="submit" class="btn btn-primary acao-principal">Confirmar inscrição</button>
+                <button type="submit" class="btn btn-primary w-100">Confirmar inscrição</button>
             </form>
         {% endif %}
     </div>

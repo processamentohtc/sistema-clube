@@ -536,3 +536,38 @@ summary { min-height: var(--clube-alvo-minimo); padding-block: 0.6rem; color: va
 }
 
 .endereco { overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- Cartão que leva a outra tela */
+.cartao-link { display: flex; align-items: center; gap: 0.75rem; color: inherit; text-decoration: none; }
+.cartao-link:hover { border-color: var(--clube-primaria); }
+.cartao-link > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cartao-link > span > * { display: block; }
+.cartao-link .titulo { font-family: var(--clube-fonte-titulo); font-size: 1.2rem; font-weight: 600; line-height: 1.3; }
+.cartao-link > .icone { color: var(--clube-suave); transform: scaleX(-1); }
+.cartao-link .situacao { display: inline-flex; margin-top: 0.5rem; }
+
+/* Situação em poucas palavras. O texto diz tudo; a cor só reforça. */
+.situacao {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid;
+    border-radius: var(--clube-raio);
+    padding: 0.2rem 0.65rem;
+    font-weight: 600;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.situacao > span { min-width: 0; }
+
+.situacao-erro { color: var(--clube-erro-texto); background: var(--clube-erro-fundo); border-color: var(--clube-erro-linha); }
+.situacao-certo { color: var(--clube-certo-texto); background: var(--clube-certo-fundo); border-color: var(--clube-certo-linha); }
+.situacao-atencao { color: var(--clube-atencao-texto); background: var(--clube-atencao-fundo); border-color: var(--clube-atencao-linha); }
+.situacao-info { color: var(--clube-info-texto); background: var(--clube-info-fundo); border-color: var(--clube-info-linha); }
+.situacao-neutro { color: var(--clube-suave); background: var(--clube-fundo); border-color: var(--clube-linha); }
+
+/* Aberto pelo ícone da Tela de Início, não precisa ensinar a criá-lo. */
+@media (display-mode: standalone) {
+    .so-no-navegador { display: none; }
+}

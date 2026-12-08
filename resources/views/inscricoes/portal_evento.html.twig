@@ -1,0 +1,42 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "inscricoes/componentes.html.twig" as i %}
+{% set e = item.evento %}
+
+{% block titulo %}{{ e.titulo }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ e.titulo }}</h1>
+        {{ t.aviso('erro', erro) }}
+
+        <dl class="dados">
+            <dt>Quando</dt><dd>{{ e.inicioEm|quando }}</dd>
+            {% if e.local %}<dt>Onde</dt><dd>{{ e.local }}</dd>{% endif %}
+            <dt>Taxa</dt><dd>{{ t.valor(e.taxaAssociado) }}</dd>
+            {% if item.aberto and e.inscricoesAte %}<dt>Inscrições até</dt><dd>{{ e.inscricoesAte|dia }}</dd>{% endif %}
+        </dl>
+
+        {% if e.descricao %}<p>{{ e.descricao|nl2br }}</p>{% endif %}
+
+        {% if item.inscricao %}
+            <p>{{ t.situacao('certo', 'Você está inscrito') }}</p>
+            <a class="btn btn-primary w-100" href="/portal/inscricoes/{{ item.inscricao.id }}">Ver minha inscrição</a>
+        {% elseif item.aberto %}
+            {% set vagas = i.vagas(item.restantes)|trim %}
+            {% if vagas %}<p>{{ t.situacao('atencao', vagas) }}</p>{% endif %}
+            <form method="post" action="/portal/eventos/{{ e.id }}/inscrever">
+                <button type="submit" class="btn btn-primary w-100">{{ item.restantes is same as(0) ? 'Entrar na lista de espera' : 'Inscrever-se' }}</button>
+            </form>
+            {% if not e.taxaAssociado.ehZero and item.restantes is not same as(0) %}
+                <p class="suave mt-2">O pagamento vem depois, na próxima tela.</p>
+            {% endif %}
+        {% else %}
+            <p>{{ t.situacao('neutro', 'Inscrições encerradas') }}</p>
+        {% endif %}
+    </div>
+
+    {{ t.voltar('/portal/eventos', 'Todos os eventos') }}
+{% endblock %}

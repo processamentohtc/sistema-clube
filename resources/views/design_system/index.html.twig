@@ -98,4 +98,19 @@
         </details>
         {{ t.voltar('#conteudo', 'Voltar') }}
     </section>
+
+    <h2>Cartão que leva a outra tela</h2>
+    {{ t.cartao_link('#conteudo', 'Torneio de exemplo', 'quinta, 7 de janeiro, às 9h · R$ 50,00', 'Aguardando pagamento', 'atencao') }}
+
+    <section class="cartao">
+        <h2>Situação</h2>
+        <div class="acoes">
+            {{ t.situacao('certo', 'Confirmada') }}
+            {{ t.situacao('atencao', 'Aguardando pagamento') }}
+            {{ t.situacao('info', 'Lista de espera') }}
+            {{ t.situacao('neutro', 'Cancelada') }}
+            {{ t.situacao('erro', 'Não aprovado') }}
+        </div>
+        <p>{{ t.compartilhar('Enviar o link', 'Design system') }}</p>
+    </section>
 {% endblock %}

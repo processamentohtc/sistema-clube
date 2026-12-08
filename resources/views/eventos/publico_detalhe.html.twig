@@ -8,25 +8,24 @@
         <h1>{{ e.titulo }}</h1>
 
         <dl class="dados">
-            <dt>Quando</dt><dd>{{ e.inicioEm|date('d/m/Y') }} às {{ e.inicioEm|date('H:i') }}</dd>
+            <dt>Quando</dt><dd>{{ e.inicioEm|quando }}</dd>
             {% if e.local %}<dt>Onde</dt><dd>{{ e.local }}</dd>{% endif %}
-            <dt>Taxa</dt><dd>Associado: {{ e.taxaAssociado.formatado }} · Convidado: {{ e.taxaConvidado.formatado }}</dd>
+            <dt>Taxa para associado</dt><dd>{{ t.valor(e.taxaAssociado) }}</dd>
+            <dt>Taxa para convidado</dt><dd>{{ t.valor(e.taxaConvidado) }}</dd>
+            {% if inscricoes_abertas and e.inscricoesAte %}<dt>Inscrições até</dt><dd>{{ e.inscricoesAte|dia }}</dd>{% endif %}
         </dl>
 
-        {% if e.descricao %}
-            <p>{{ e.descricao|nl2br }}</p>
-        {% endif %}
+        {% if e.descricao %}<p>{{ e.descricao|nl2br }}</p>{% endif %}
 
-        {% if inscricoes_abertas %}
-            {% set abertas %}<strong>Inscrições abertas.</strong>
-                Associado: <a href="/entrar">entre no portal</a> para se inscrever.
-                Convidado: use o link de convite enviado pelo clube.{% endset %}
-            {{ t.aviso('info', abertas) }}
+        {% if not inscricoes_abertas %}
+            <p>{{ t.situacao('neutro', 'Inscrições encerradas') }}</p>
+        {% elseif tela_existe('/portal/eventos/' ~ e.id) %}
+            <a class="btn btn-primary w-100 mb-3" href="/portal/eventos/{{ e.id }}">Sou associado: quero me inscrever</a>
+            <p class="suave">É convidado? Use o link de convite enviado pelo clube.</p>
         {% else %}
-            {% set encerradas %}<strong>Inscrições encerradas.</strong> O prazo de inscrição deste evento não está aberto.{% endset %}
-            {{ t.aviso('atencao', encerradas) }}
+            <p>Para se inscrever, procure a secretaria do clube.</p>
         {% endif %}
-
-        {{ t.voltar('/eventos', 'Todos os eventos') }}
     </div>
+
+    {{ t.voltar('/eventos', 'Todos os eventos') }}
 {% endblock %}

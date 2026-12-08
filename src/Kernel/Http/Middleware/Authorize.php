@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Http\Middleware;
 
+use Clube\Kernel\Http\PaginaDeErro;
 use Clube\Kernel\Rbac\AccessControl;
-use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -23,13 +23,13 @@ use Psr\Http\Server\RequestHandlerInterface;
  *     declarada, a permissão específica no motor central (RBAC);
  *  6. na dúvida, nega.
  *
- * Na área 'api' as respostas de negação saem em JSON (cliente de máquina).
+ * A recusa é a tela padrão ou, em /api/, a mesma mensagem em JSON.
  */
 final class Authorize implements MiddlewareInterface
 {
     public function __construct(
         private readonly AccessControl $rbac,
-        private readonly Psr17Factory $psr17,
+        private readonly PaginaDeErro $erros,
     ) {
     }
 
@@ -45,17 +45,18 @@ final class Authorize implements MiddlewareInterface
         }
 
         $area = $opts['area'] ?? 'interno';
-        $api = $area === 'api';
 
         /** @var array<string,mixed>|null $user */
         $user = $request->getAttribute('user');
         if ($user === null) {
-            return $this->deny(401, 'É necessário autenticar para acessar este recurso.', $api);
+            return $this->erros->responder($request, 401, $request->getMethod() === 'GET'
+                ? 'Esta parte é só para quem tem acesso. Se você já tinha entrado, sua sessão terminou por segurança.'
+                : 'Sua sessão terminou por segurança, e nada foi alterado. Entre e tente novamente.');
         }
 
         if ($area === 'portal') {
             if (($user['associado_id'] ?? null) === null) {
-                return $this->deny(403, 'Área exclusiva de associados.', false);
+                return $this->erros->responder($request, 403, 'Esta área é exclusiva dos associados.');
             }
 
             return $handler->handle($request);
@@ -64,37 +65,20 @@ final class Authorize implements MiddlewareInterface
         // A própria conta: qualquer pessoa que entrou, mas nunca uma máquina com token.
         if ($area === 'conta') {
             return $request->getAttribute('por_token') === true
-                ? $this->deny(403, 'Área exclusiva para pessoas.', false)
+                ? $this->erros->responder($request, 403, 'Área exclusiva para pessoas.')
                 : $handler->handle($request);
         }
 
         // Área interna/api: exige acesso operacional (barra usuários de portal).
         if (($user['operacional'] ?? false) !== true) {
-            return $this->deny(403, 'Você não tem acesso à área interna.', $api);
+            return $this->erros->responder($request, 403, 'Esta área é exclusiva da equipe do clube.');
         }
 
         $permission = $opts['permission'] ?? null;
         if (is_string($permission) && !$this->rbac->allows($user, $permission)) {
-            return $this->deny(403, 'Você não tem permissão para esta ação.', $api);
+            return $this->erros->responder($request, 403, 'Seu perfil não permite esta ação. Se precisar dela, fale com a administração.');
         }
 
         return $handler->handle($request);
-    }
-
-    private function deny(int $status, string $message, bool $json): ResponseInterface
-    {
-        $response = $this->psr17->createResponse($status);
-
-        if ($json) {
-            $response = $response->withHeader('Content-Type', 'application/json; charset=utf-8');
-            $response->getBody()->write((string) json_encode(['erro' => $message], JSON_UNESCAPED_UNICODE));
-
-            return $response;
-        }
-
-        $response = $response->withHeader('Content-Type', 'text/html; charset=utf-8');
-        $response->getBody()->write($message);
-
-        return $response;
     }
 }

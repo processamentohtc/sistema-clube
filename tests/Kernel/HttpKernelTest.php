@@ -24,7 +24,7 @@ final class HttpKernelTest extends TestCase
         $resposta = $this->kernel->handle(new ServerRequest('GET', '/'));
 
         self::assertSame(200, $resposta->getStatusCode());
-        self::assertStringContainsString('Olá', (string) $resposta->getBody());
+        self::assertStringContainsString('Bem-vindo', (string) $resposta->getBody());
     }
 
     public function testRotaComParametroDeCaminho(): void

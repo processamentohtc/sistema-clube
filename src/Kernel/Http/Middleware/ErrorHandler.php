@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clube\Kernel\Http\Middleware;
 
 use Clube\Kernel\Config\Config;
+use Clube\Kernel\Http\PaginaDeErro;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -22,6 +23,7 @@ final class ErrorHandler implements MiddlewareInterface
         private readonly LoggerInterface $logger,
         private readonly Psr17Factory $psr17,
         private readonly Config $config,
+        private readonly PaginaDeErro $erros,
     ) {
     }
 
@@ -32,15 +34,16 @@ final class ErrorHandler implements MiddlewareInterface
         } catch (\Throwable $e) {
             $this->logger->error($e->getMessage(), ['exception' => $e]);
 
-            $response = $this->psr17->createResponse(500)
-                ->withHeader('Content-Type', 'text/html; charset=utf-8');
+            if (!(bool) $this->config->get('app.debug', false)) {
+                return $this->erros->responder(
+                    $request,
+                    500,
+                    'Não foi possível concluir agora. O problema foi registrado. Tente novamente em alguns minutos.',
+                );
+            }
 
-            $debug = (bool) $this->config->get('app.debug', false);
-            $response->getBody()->write(
-                $debug
-                    ? '<h1>Erro</h1><pre>' . htmlspecialchars((string) $e, ENT_QUOTES) . '</pre>'
-                    : 'Não foi possível concluir agora. Já estamos verificando.'
-            );
+            $response = $this->psr17->createResponse(500)->withHeader('Content-Type', 'text/html; charset=utf-8');
+            $response->getBody()->write('<h1>Erro</h1><pre>' . htmlspecialchars((string) $e, ENT_QUOTES) . '</pre>');
 
             return $response;
         }

@@ -7,6 +7,7 @@ namespace Clube\Modules\Associados\Presentation;
 use Clube\Kernel\Entrada\Aceito;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
+use Clube\Kernel\Http\NaoEncontrado;
 use Clube\Modules\Associados\Application\AtualizacaoAssociado;
 use Clube\Modules\Associados\Application\CadastrarAssociado;
 use Clube\Modules\Associados\Application\EditarAssociado;
@@ -70,11 +71,11 @@ final class AssociadoController
     /**
      * @param array<string,string> $vars
      */
-    public function ver(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    public function ver(ServerRequestInterface $request, array $vars): string
     {
         $associado = $this->associados->porId((int) $vars['id']);
         if ($associado === null) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este associado. Ele pode ter sido excluído.');
         }
 
         $categoria = $associado->categoriaId() !== null
@@ -90,12 +91,12 @@ final class AssociadoController
     /**
      * @param array<string,string> $vars
      */
-    public function editar(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    public function editar(ServerRequestInterface $request, array $vars): string
     {
         $id = (int) $vars['id'];
         $associado = $this->associados->porId($id);
         if ($associado === null) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este associado. Ele pode ter sido excluído.');
         }
 
         return $this->formulario($id, $this->valoresDe($associado));
@@ -108,7 +109,7 @@ final class AssociadoController
     {
         $id = (int) $vars['id'];
         if ($this->associados->porId($id) === null) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este associado. Ele pode ter sido excluído.');
         }
         $entrada = Entrada::doFormulario($request);
 
@@ -138,7 +139,7 @@ final class AssociadoController
     {
         $associado = $this->associados->porId((int) $vars['id']);
         if ($associado === null) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este associado. Ele pode ter sido excluído.');
         }
 
         $categoria = $associado->categoriaId() !== null
@@ -181,7 +182,7 @@ final class AssociadoController
         try {
             $this->excluir->executar((int) $vars['id']);
         } catch (\DomainException $e) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este associado. Ele pode ter sido excluído.');
         }
 
         return $this->redirecionar('/associados');
@@ -237,15 +238,6 @@ final class AssociadoController
     private function redirecionar(string $destino): ResponseInterface
     {
         return $this->psr17->createResponse(302)->withHeader('Location', $destino);
-    }
-
-    private function naoEncontrado(): ResponseInterface
-    {
-        $resposta = $this->psr17->createResponse(404)
-            ->withHeader('Content-Type', 'text/html; charset=utf-8');
-        $resposta->getBody()->write('Associado não encontrado.');
-
-        return $resposta;
     }
 
     /**

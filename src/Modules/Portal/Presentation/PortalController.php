@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Portal\Presentation;
 
+use Clube\Kernel\Http\NaoEncontrado;
+use Clube\Kernel\Support\DestaquesDoPortal;
 use Clube\Modules\Associados\Domain\Associado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\CategoriaRepository;
@@ -13,7 +15,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Twig\Environment;
 
 /**
- * Painel do associado. Escopo por dono: usa SEMPRE o associado vinculado ao
+ * Início e cadastro do associado. Escopo por dono: usa SEMPRE o associado vinculado ao
  * usuário logado — nunca um id vindo da URL. Jamais acessa a área interna.
  */
 final class PortalController
@@ -22,6 +24,7 @@ final class PortalController
         private readonly Environment $twig,
         private readonly AssociadoRepository $associados,
         private readonly CategoriaRepository $categorias,
+        private readonly DestaquesDoPortal $destaques,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -30,17 +33,29 @@ final class PortalController
     {
         $associado = $this->meuCadastro($request);
         if (!$associado instanceof Associado) {
-            return $associado; // Response (redirect/404)
+            return $associado;
+        }
+
+        return $this->twig->render('portal/inicio.html.twig', [
+            'primeiro_nome' => explode(' ', $associado->nome())[0],
+            'destaques' => $this->destaques->para((int) $associado->id()),
+        ]);
+    }
+
+    public function meusDados(ServerRequestInterface $request): string|ResponseInterface
+    {
+        $associado = $this->meuCadastro($request);
+        if (!$associado instanceof Associado) {
+            return $associado;
         }
 
         $categoria = $associado->categoriaId() !== null
             ? $this->categorias->porId($associado->categoriaId())
             : null;
 
-        return $this->twig->render('portal/painel.html.twig', [
+        return $this->twig->render('portal/meus_dados.html.twig', [
             'a' => $associado,
             'categoria' => $categoria?->nome,
-            'usuario' => $request->getAttribute('user'),
         ]);
     }
 
@@ -80,8 +95,7 @@ final class PortalController
     }
 
     /**
-     * @return Associado|ResponseInterface associado do usuário, ou uma resposta
-     *   (redirecionamento/404) quando não há cadastro acessível.
+     * @return Associado|ResponseInterface associado do usuário, ou o redirecionamento para entrar
      */
     private function meuCadastro(ServerRequestInterface $request): Associado|ResponseInterface
     {
@@ -95,11 +109,7 @@ final class PortalController
 
         $associado = $this->associados->porId($associadoId);
         if ($associado === null) {
-            $resposta = $this->psr17->createResponse(404)
-                ->withHeader('Content-Type', 'text/html; charset=utf-8');
-            $resposta->getBody()->write('Cadastro não encontrado.');
-
-            return $resposta;
+            throw new NaoEncontrado('Não encontramos o seu cadastro. Procure a secretaria do clube.');
         }
 
         return $associado;

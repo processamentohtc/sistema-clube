@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { ADMIN, ASSOCIADO } from './playwright.config.js';
+import { ADMIN, ASSOCIADO, CONVITE } from './playwright.config.js';
 
 // As contas de demonstração ficam em um lugar só: o Seeder.
 const seeder = readFileSync(new URL('../../src/Kernel/Database/Seeder.php', import.meta.url), 'utf8');
@@ -14,5 +14,11 @@ for (const [conta, arquivo] of [['ADMIN', ADMIN], ['PORTAL', ASSOCIADO]]) {
         await page.getByRole('button', { name: 'Entrar', exact: true }).click();
         await expect(page).not.toHaveURL(/entrar/);
         await page.context().storageState({ path: arquivo });
+
+        if (arquivo === ADMIN) {
+            await page.goto('/gestao/eventos/1');
+            await page.getByRole('button', { name: 'Gerar link de convidados' }).click();
+            writeFileSync(CONVITE, await page.locator('.endereco a').getAttribute('href'));
+        }
     });
 }

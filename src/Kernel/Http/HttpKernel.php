@@ -40,12 +40,13 @@ final class HttpKernel
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        $final = new Dispatcher($this->container, $this->psr17);
+        $erros = $this->container->get(PaginaDeErro::class);
+        $final = new Dispatcher($this->container, $this->psr17, $erros);
 
         $queue = [
             $this->container->get(CabecalhosDeSeguranca::class),
             $this->container->get(ErrorHandler::class),
-            new RoutingMiddleware(new Router($this->routes), $this->psr17),
+            new RoutingMiddleware(new Router($this->routes), $erros),
             $this->container->get(Authenticate::class),
             $this->container->get(AuditAccess::class),
             $this->container->get(LimitarTamanho::class),

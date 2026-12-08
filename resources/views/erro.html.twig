@@ -1,0 +1,18 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}{{ titulo }} · {{ app_nome }}{% endblock %}
+
+{% block classe_da_pagina %}pagina-estreita{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ titulo }}</h1>
+        <p>{{ mensagem }}</p>
+        {% if entrar %}
+            <a class="btn btn-primary w-100" href="/entrar{{ para ? '?para=' ~ para|url_encode }}">Entrar</a>
+        {% else %}
+            <a class="btn btn-primary w-100" href="/">{{ t.icone('inicio') }}Ir para o início</a>
+        {% endif %}
+    </div>
+{% endblock %}

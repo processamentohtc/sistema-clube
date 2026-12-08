@@ -45,7 +45,7 @@ final class IniciarPagamento
             throw new \DomainException('Inscrição não encontrada.');
         }
 
-        return $this->iniciar($inscricao, '/portal/inscricoes');
+        return $this->iniciar($inscricao, '/portal/inscricoes/' . $inscricaoId);
     }
 
     /**

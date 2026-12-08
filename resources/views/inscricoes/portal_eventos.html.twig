@@ -1,38 +1,21 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/tela.html.twig" as t %}
+{% import "inscricoes/componentes.html.twig" as i %}
 
 {% block titulo %}Eventos · {{ app_nome }}{% endblock %}
 
 {% block topo %}{% include "_nav_portal.html.twig" with {tela: 'Eventos'} %}{% endblock %}
 
 {% block conteudo %}
-    <div class="cartao">
-        <p class="suave">Inscreva-se nos próximos eventos do clube.</p>
-
-        {{ t.aviso('erro', erro) }}
-
-        {% for item in itens %}
-            <article class="item">
-                <h2>{{ item.evento.titulo }}</h2>
-                <p class="suave">
-                    {{ item.evento.inicioEm|date('d/m/Y H:i') }}
-                    {% if item.evento.local %} · {{ item.evento.local }}{% endif %}
-                    · Taxa: {{ item.evento.taxaAssociado.formatado }}
-                </p>
-                {% if item.inscrito %}
-                    <p class="fw-semibold">{{ t.icone('certo') }} Você já está inscrito</p>
-                {% elseif item.aberto %}
-                    <form method="post" action="/portal/eventos/{{ item.evento.id }}/inscrever">
-                        <button type="submit" class="btn btn-primary acao-principal">Inscrever-se</button>
-                    </form>
-                {% else %}
-                    <p class="suave">Inscrições encerradas</p>
-                {% endif %}
-            </article>
-        {% else %}
-            <p class="item suave">
-                Não há eventos abertos no momento. Volte em breve.
-            </p>
-        {% endfor %}
-    </div>
+    {% for item in itens %}
+        {{ t.cartao_link(
+            item.inscricao ? '/portal/inscricoes/' ~ item.inscricao.id : '/portal/eventos/' ~ item.evento.id,
+            item.evento.titulo,
+            item.evento.inicioEm|quando ~ ' · ' ~ t.valor(item.evento.taxaAssociado),
+            item.inscricao ? 'Você está inscrito' : (not item.aberto ? 'Inscrições encerradas' : i.vagas(item.restantes)|trim),
+            item.inscricao ? 'certo' : (item.aberto ? 'atencao' : 'neutro'),
+        ) }}
+    {% else %}
+        <div class="cartao"><p>Não há eventos abertos no momento. Volte em breve.</p></div>
+    {% endfor %}
 {% endblock %}

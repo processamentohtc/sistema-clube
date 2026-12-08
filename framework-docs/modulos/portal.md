@@ -9,7 +9,8 @@
 - **Reaproveita o domínio de Associados.** O Portal não tem domínio próprio: lê pelas interfaces `AssociadoRepository` / `CategoriaRepository` já existentes. É só uma camada de apresentação com escopo restrito.
 
 ## Camadas (`src/Modules/Portal/`)
-- **Presentation**: `PortalController::painel` + tela Twig `portal/painel.html.twig`.
+- **Presentation**: `PortalController` (`painel`, `meusDados`, `exportar`) e as telas `portal/inicio` e `portal/meus_dados`.
+- O **início** mostra cartões que os outros módulos registram em `DestaquesDoPortal`, por ordem de urgência. O Portal não sabe de onde vêm; sem nenhum, diz que não há nada pendente.
 - **PortalModule**: registra a rota declarando `['area' => 'portal']`.
 
 Sem `Domain`/`Application`/`Infrastructure` próprios — de propósito: a fonte da verdade continua no módulo Associados.
@@ -18,6 +19,8 @@ Sem `Domain`/`Application`/`Infrastructure` próprios — de propósito: a fonte
 | Método | Caminho | Área | Quem entra |
 |--------|---------|------|-----------|
 | GET | `/portal` | `portal` | usuário logado **vinculado a um associado** |
+| GET | `/portal/meus-dados` | `portal` | idem; cadastro, dependentes e privacidade |
+| GET | `/portal/meus-dados.json` | `portal` | idem; cópia dos dados (LGPD) |
 
 A rota **não** declara permissão RBAC: pertencer ao portal (ter `associado_id`) já é a autorização. O RBAC central governa a **área interna**; o portal é governado pelo vínculo com o associado.
 
@@ -26,20 +29,20 @@ A rota **não** declara permissão RBAC: pertencer ao portal (ter `associado_id`
 ```
 público            → passa
 sem usuário        → 401
-área 'portal'      → exige associado_id (senão 403 "Área exclusiva de associados.")
-área 'interno'     → exige operacional = 1 (senão 403 "Você não tem acesso à área interna.")
+área 'portal'      → exige associado_id (senão 403 "Esta área é exclusiva dos associados.")
+área 'interno'     → exige operacional = 1 (senão 403 "Esta área é exclusiva da equipe do clube.")
                      + permissão RBAC, se a rota declarar uma
 ```
 
-O login (`IdentidadeModule`) redireciona por tipo de usuário: operacional → `/associados`; associado de portal → `/portal`.
+Ao entrar, a pessoa vai para a tela que tinha pedido ou, sem isso, para o primeiro item do menu dela (`Navegacao::inicioDe`): a equipe, em geral, em `/associados`; o associado, em `/portal`.
 
 ## Verificado de ponta a ponta
 - `carlos@clube.test` (portal) entra e vê o próprio cadastro + dependentes, com a navegação do **Portal** (sem links internos).
-- O mesmo usuário em `/associados` recebe **403** ("Você não tem acesso à área interna").
-- `admin@clube.test` (interno) em `/portal` recebe **403** ("Área exclusiva de associados").
+- O mesmo usuário em `/associados` recebe **403**.
+- `admin@clube.test` (interno) em `/portal` recebe **403**.
 - Testes `AuthorizeTest` (5 casos de área) e `HttpKernelTest` (`/portal` sem sessão → 401) cobrem a regra.
 
 > Credenciais de **desenvolvimento** do usuário de portal: ver `src/Kernel/Database/Seeder.php` (criadas pelo `db:seed`, junto de um associado de demonstração). Troque em produção.
 
 ## Próximos passos
-Expor, quando a Fase 2 chegar, inscrições em eventos e reservas **do próprio associado** no painel; e a situação de mensalidade **via integração** com o sistema financeiro atual (fora do MVP).
+Reservas do próprio associado no início, quando o módulo existir; e a situação de mensalidade **via integração** com o sistema financeiro atual (fora do MVP).

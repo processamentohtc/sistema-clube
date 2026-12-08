@@ -28,7 +28,6 @@ final class HelloModule implements ModuleInterface
         ContainerInterface $container,
     ): void {
         // Páginas públicas abertas (sem login) — ver doc 10 §0.
-        $routes->get('/', [HelloController::class, 'index'], ['public' => true]);
         $routes->get('/hello/{nome}', [HelloController::class, 'index'], ['public' => true]);
     }
 }

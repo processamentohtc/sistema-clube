@@ -1,26 +1,16 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
 
-{% block titulo %}Eventos · {{ app_nome }}{% endblock %}
+{% block titulo %}Próximos eventos · {{ app_nome }}{% endblock %}
 
 {% block conteudo %}
-    <div class="cartao">
-        <h1>Próximos eventos</h1>
-        <p class="suave">Confira a agenda do clube. Toque em um evento para ver os detalhes.</p>
+    <h1 class="mb-3">Próximos eventos</h1>
 
-        {% for e in eventos %}
-            <article class="item">
-                <h2>
-                    <a href="/eventos/{{ e.id }}">{{ e.titulo }}</a>
-                </h2>
-                <p class="suave">
-                    {{ e.inicioEm|date('d/m/Y') }} às {{ e.inicioEm|date('H:i') }}
-                    {% if e.local %} · {{ e.local }}{% endif %}
-                </p>
-            </article>
-        {% else %}
-            <p class="item suave">
-                Não há eventos abertos no momento. Volte em breve.
-            </p>
-        {% endfor %}
-    </div>
+    {% for e in eventos %}
+        {{ t.cartao_link('/eventos/' ~ e.id, e.titulo, e.inicioEm|quando ~ (e.local ? ' · ' ~ e.local)) }}
+    {% else %}
+        <div class="cartao"><p>Não há eventos abertos no momento. Volte em breve.</p></div>
+    {% endfor %}
+
+    {{ t.voltar('/', 'Ir para o início') }}
 {% endblock %}

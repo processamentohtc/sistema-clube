@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Eventos\Presentation;
 
+use Clube\Kernel\Http\NaoEncontrado;
+use Clube\Modules\Eventos\Domain\Evento;
 use Clube\Modules\Eventos\Domain\EventoRepository;
-use Nyholm\Psr7\Factory\Psr17Factory;
-use Psr\Http\Message\ResponseInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Twig\Environment;
 
@@ -19,40 +20,36 @@ final class EventoPublicoController
     public function __construct(
         private readonly Environment $twig,
         private readonly EventoRepository $eventos,
-        private readonly Psr17Factory $psr17,
+        private readonly ClockInterface $relogio,
     ) {
     }
 
     public function index(ServerRequestInterface $request): string
     {
+        $agora = $this->relogio->now();
+
         return $this->twig->render('eventos/publico_lista.html.twig', [
-            'eventos' => $this->eventos->publicados(),
+            'eventos' => array_filter(
+                $this->eventos->publicados(),
+                static fn (Evento $evento): bool => !$evento->jaPassou($agora),
+            ),
         ]);
     }
 
     /**
      * @param array<string,string> $vars
      */
-    public function ver(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    public function ver(ServerRequestInterface $request, array $vars): string
     {
         $evento = $this->eventos->porId((int) $vars['id']);
         // Só o que está publicado é visível publicamente (nunca rascunho/cancelado).
         if ($evento === null || !$evento->situacao()->ehPublico()) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Este evento não existe ou não está mais disponível.');
         }
 
         return $this->twig->render('eventos/publico_detalhe.html.twig', [
             'e' => $evento,
-            'inscricoes_abertas' => $evento->inscricoesAbertas(new \DateTimeImmutable('now')),
+            'inscricoes_abertas' => $evento->inscricoesAbertas($this->relogio->now()),
         ]);
-    }
-
-    private function naoEncontrado(): ResponseInterface
-    {
-        $resposta = $this->psr17->createResponse(404)
-            ->withHeader('Content-Type', 'text/html; charset=utf-8');
-        $resposta->getBody()->write('Evento não encontrado ou não disponível.');
-
-        return $resposta;
     }
 }

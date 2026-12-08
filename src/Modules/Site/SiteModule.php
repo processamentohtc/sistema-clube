@@ -12,7 +12,7 @@ use Psr\Container\ContainerInterface;
 
 /**
  * Páginas públicas institucionais (sem login) — ver doc 10 §0.
- * Hoje: a Política de Privacidade (exigência de LGPD, doc 15 §7).
+ * Hoje: a página inicial e a Política de Privacidade (exigência de LGPD, doc 15 §7).
  */
 final class SiteModule implements ModuleInterface
 {
@@ -26,6 +26,7 @@ final class SiteModule implements ModuleInterface
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        $routes->get('/', [SiteController::class, 'inicio'], ['public' => true]);
         $routes->get('/privacidade', [SiteController::class, 'privacidade'], ['public' => true]);
     }
 }

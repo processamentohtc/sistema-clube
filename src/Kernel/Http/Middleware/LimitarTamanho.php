@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Clube\Kernel\Http\Middleware;
 
 use Clube\Kernel\Config\Config;
-use Nyholm\Psr7\Factory\Psr17Factory;
+use Clube\Kernel\Http\PaginaDeErro;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -18,7 +18,7 @@ final class LimitarTamanho implements MiddlewareInterface
 {
     public function __construct(
         private readonly Config $config,
-        private readonly Psr17Factory $psr17,
+        private readonly PaginaDeErro $erros,
     ) {
     }
 
@@ -32,10 +32,6 @@ final class LimitarTamanho implements MiddlewareInterface
             return $handler->handle($request);
         }
 
-        $resposta = $this->psr17->createResponse(413)
-            ->withHeader('Content-Type', 'text/html; charset=utf-8');
-        $resposta->getBody()->write('O conteúdo enviado é grande demais. Reduza o texto e tente novamente.');
-
-        return $resposta;
+        return $this->erros->responder($request, 413, 'O conteúdo enviado é grande demais. Reduza o texto e tente novamente.');
     }
 }

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Inscricoes\Presentation;
 
+use Clube\Kernel\Http\NaoEncontrado;
 use Clube\Modules\Eventos\Domain\EventoRepository;
 use Clube\Modules\Inscricoes\Application\CancelarInscricao;
 use Clube\Modules\Inscricoes\Application\InscreverAssociado;
+use Clube\Modules\Inscricoes\Domain\Inscricao;
 use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Twig\Environment;
@@ -16,6 +19,9 @@ use Twig\Environment;
 /**
  * Inscrições no PORTAL do associado (área externa). Escopo por dono: usa sempre
  * o associado do usuário logado, nunca um id da URL para identificar a pessoa.
+ *
+ * O caminho tem uma decisão por tela: eventos -> evento (inscrever) -> inscrição
+ * (pagar, cancelar). Cada uma tem endereço próprio.
  */
 final class PortalInscricaoController
 {
@@ -25,6 +31,8 @@ final class PortalInscricaoController
         private readonly InscricaoRepository $inscricoes,
         private readonly InscreverAssociado $inscrever,
         private readonly CancelarInscricao $cancelar,
+        private readonly AgendaDoAssociado $agenda,
+        private readonly ClockInterface $relogio,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -34,31 +42,17 @@ final class PortalInscricaoController
      */
     public function eventos(ServerRequestInterface $request, array $vars = []): string
     {
-        return $this->renderEventos($request, null);
+        return $this->twig->render('inscricoes/portal_eventos.html.twig', [
+            'itens' => $this->agenda->proximosEventos($this->meuAssociadoId($request)),
+        ]);
     }
 
-    private function renderEventos(ServerRequestInterface $request, ?string $erro): string
+    /**
+     * @param array<string,string> $vars
+     */
+    public function evento(ServerRequestInterface $request, array $vars): string
     {
-        $associadoId = $this->meuAssociadoId($request);
-        $agora = new \DateTimeImmutable('now');
-
-        $lista = [];
-        foreach ($this->eventos->publicados() as $evento) {
-            $id = $evento->id();
-            if ($id === null) {
-                continue;
-            }
-            $lista[] = [
-                'evento' => $evento,
-                'aberto' => $evento->inscricoesAbertas($agora),
-                'inscrito' => $this->inscricoes->existeAtivaDoAssociado($id, $associadoId),
-            ];
-        }
-
-        return $this->twig->render('inscricoes/portal_eventos.html.twig', [
-            'itens' => $lista,
-            'erro' => $erro,
-        ]);
+        return $this->telaDoEvento((int) $vars['id'], $this->meuAssociadoId($request), null);
     }
 
     /**
@@ -69,12 +63,12 @@ final class PortalInscricaoController
         $associadoId = $this->meuAssociadoId($request);
 
         try {
-            $this->inscrever->executar((int) $vars['id'], $associadoId);
+            $id = $this->inscrever->executar((int) $vars['id'], $associadoId);
         } catch (\DomainException $e) {
-            return $this->renderEventos($request, $e->getMessage());
+            return $this->telaDoEvento((int) $vars['id'], $associadoId, $e->getMessage());
         }
 
-        return $this->redirecionar('/portal/inscricoes');
+        return $this->redirecionar('/portal/inscricoes/' . $id);
     }
 
     /**
@@ -82,25 +76,18 @@ final class PortalInscricaoController
      */
     public function minhas(ServerRequestInterface $request, array $vars = []): string
     {
-        return $this->renderMinhas($request, null);
+        return $this->twig->render(
+            'inscricoes/portal_minhas.html.twig',
+            $this->agenda->inscricoes($this->meuAssociadoId($request)),
+        );
     }
 
-    private function renderMinhas(ServerRequestInterface $request, ?string $erro): string
+    /**
+     * @param array<string,string> $vars
+     */
+    public function inscricao(ServerRequestInterface $request, array $vars): string
     {
-        $associadoId = $this->meuAssociadoId($request);
-
-        $linhas = [];
-        foreach ($this->inscricoes->doAssociado($associadoId) as $inscricao) {
-            $linhas[] = [
-                'inscricao' => $inscricao,
-                'evento' => $this->eventos->porId($inscricao->eventoId()),
-            ];
-        }
-
-        return $this->twig->render('inscricoes/portal_minhas.html.twig', [
-            'linhas' => $linhas,
-            'erro' => $erro,
-        ]);
+        return $this->telaDaInscricao($this->minhaInscricao($request, $vars), null);
     }
 
     /**
@@ -108,15 +95,56 @@ final class PortalInscricaoController
      */
     public function cancelarInscricao(ServerRequestInterface $request, array $vars): string|ResponseInterface
     {
-        $associadoId = $this->meuAssociadoId($request);
+        $inscricao = $this->minhaInscricao($request, $vars);
 
         try {
-            $this->cancelar->executar((int) $vars['id'], $associadoId);
+            $this->cancelar->executar((int) $vars['id'], $this->meuAssociadoId($request));
         } catch (\DomainException $e) {
-            return $this->renderMinhas($request, $e->getMessage());
+            return $this->telaDaInscricao($inscricao, $e->getMessage());
         }
 
-        return $this->redirecionar('/portal/inscricoes');
+        return $this->redirecionar('/portal/inscricoes/' . $vars['id']);
+    }
+
+    private function telaDoEvento(int $id, int $associadoId, ?string $erro): string
+    {
+        $evento = $this->eventos->porId($id);
+        if ($evento === null || !$evento->situacao()->ehPublico()) {
+            throw new NaoEncontrado('Este evento não existe ou não está mais disponível.');
+        }
+
+        return $this->twig->render('inscricoes/portal_evento.html.twig', [
+            'item' => $this->agenda->item($evento, $associadoId),
+            'erro' => $erro,
+        ]);
+    }
+
+    private function telaDaInscricao(Inscricao $inscricao, ?string $erro): string
+    {
+        $evento = $this->eventos->porId($inscricao->eventoId());
+
+        return $this->twig->render('inscricoes/portal_inscricao.html.twig', [
+            'inscricao' => $inscricao,
+            'evento' => $evento,
+            'pode_cancelar' => $inscricao->situacao()->estaAtiva()
+                && ($evento === null || !$evento->jaPassou($this->relogio->now())),
+            'erro' => $erro,
+        ]);
+    }
+
+    /**
+     * A de outra pessoa é tratada como inexistente: não confirma que ela existe.
+     *
+     * @param array<string,string> $vars
+     */
+    private function minhaInscricao(ServerRequestInterface $request, array $vars): Inscricao
+    {
+        $inscricao = $this->inscricoes->porId((int) $vars['id']);
+        if ($inscricao === null || !$inscricao->pertenceA($this->meuAssociadoId($request))) {
+            throw new NaoEncontrado('Não encontramos esta inscrição na sua conta.');
+        }
+
+        return $inscricao;
     }
 
     private function meuAssociadoId(ServerRequestInterface $request): int
@@ -135,6 +163,6 @@ final class PortalInscricaoController
 
     private function redirecionar(string $destino): ResponseInterface
     {
-        return $this->psr17->createResponse(302)->withHeader('Location', $destino);
+        return $this->psr17->createResponse(303)->withHeader('Location', $destino);
     }
 }

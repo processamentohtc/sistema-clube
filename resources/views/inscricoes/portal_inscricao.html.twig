@@ -1,0 +1,35 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "inscricoes/componentes.html.twig" as i %}
+
+{% block titulo %}Minha inscrição · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ evento ? evento.titulo : 'Evento removido' }}</h1>
+        <p>{{ i.situacao(inscricao) }}</p>
+        {{ t.aviso('erro', erro) }}
+
+        {{ i.proximo_passo(inscricao, '/portal/inscricoes/' ~ inscricao.id ~ '/pagar', pagamentos) }}
+
+        <dl class="dados mt-3">
+            {% if evento %}
+                <dt>Quando</dt><dd>{{ evento.inicioEm|quando }}</dd>
+                {% if evento.local %}<dt>Onde</dt><dd>{{ evento.local }}</dd>{% endif %}
+            {% endif %}
+            <dt>Taxa</dt><dd>{{ t.valor(inscricao.valor) }}</dd>
+        </dl>
+    </div>
+
+    {% if pode_cancelar %}
+        {% set paga = inscricao.situacao.value == 'confirmada' and not inscricao.valor.ehZero %}
+        <form method="post" action="/portal/inscricoes/{{ inscricao.id }}/cancelar" class="mb-3"
+              data-confirmar="Cancelar sua inscrição{{ evento ? ' em ' ~ evento.titulo }}?{{ paga ? ' Sobre a devolução da taxa, fale com a secretaria.' }}" data-confirmar-acao="Cancelar inscrição">
+            <button type="submit" class="btn btn-outline-danger acao-principal">Cancelar inscrição</button>
+        </form>
+    {% endif %}
+
+    {{ t.voltar('/portal/inscricoes', 'Minhas inscrições') }}
+{% endblock %}

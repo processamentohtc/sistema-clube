@@ -5,7 +5,7 @@ Pagamento online da **taxa de evento**. Ao ser pago, a inscrição **pendente** 
 > **Estado:** funciona de ponta a ponta com o **provedor simulado** (só desenvolvimento). **Ainda não recebe dinheiro de verdade**: falta escolher o provedor e escrever o adaptador.
 
 ## Fluxo
-1. A pessoa clica em **Pagar** — o associado em `/portal/inscricoes`; o convidado no comprovante `/inscricao/{codigo}`.
+1. A pessoa clica em **Pagar** — o associado na própria inscrição, `/portal/inscricoes/{id}`; o convidado no comprovante `/inscricao/{codigo}`.
 2. `IniciarPagamento` confere a posse e a situação, abre (ou reaproveita) a cobrança e leva à página do provedor.
 3. O provedor chama `POST /pagamentos/aviso`. `ProcessarAviso` confere autenticidade, referência e valor.
 4. Aprovado → pagamento **pago** e inscrição **confirmada**, juntos. Não aprovado → a inscrição segue pendente, a pessoa é informada e pode tentar de novo.

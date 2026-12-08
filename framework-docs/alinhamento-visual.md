@@ -1,6 +1,6 @@
 # Alinhamento visual: referências do clube × projeto
 
-> **Estado: direção visual APROVADA pelo clube** em 08/12/2026, com um acréscimo: botão de mostrar a senha em todos os campos de senha ([ADR 0014](adr/0014-celular-primeiro.md)). O clube depois enviou o logotipo, definiu as mensagens e adiou o teste em iPhone real. Segue em aberto só a [auditoria](#decisões-que-dependem-do-clube), necessária para a E5.4. **O padrão em vigor está no [design system](design-system.md)**; este documento guarda a análise que levou a ele.
+> **Estado: direção visual APROVADA pelo clube** em 08/12/2026, com um acréscimo: botão de mostrar a senha em todos os campos de senha ([ADR 0014](adr/0014-celular-primeiro.md)). O clube depois enviou o logotipo, definiu as mensagens e adiou o teste em iPhone real. **O padrão em vigor está no [design system](design-system.md)**; este documento guarda a análise que levou a ele.
 
 O clube enviou três arquivos: uma especificação de auditoria para ERP, o protótipo em HTML dela e uma lista de 14 referências (4 de auditoria, 10 de chat e e-mail). Pediu telas **pensadas primeiro para o celular, com atenção ao iPhone**. Este documento diz o que aproveitar, o que adaptar e o que muda no plano.
 
@@ -61,7 +61,7 @@ Não existe esse módulo no projeto, e ele **não faz parte da E5**. As referên
 
 ## O que muda no plano
 1. **ADR 0014 (novo, aceito):** celular primeiro, iPhone como referência de teste.
-2. **ADR 0015 (novo, proposto):** auditoria com registro afetado, antes e depois, relevância e justificativa.
+2. **ADR 0015 (novo, aceito):** auditoria com registro afetado, antes e depois, relevância e justificativa.
 3. **Fase E5 dividida em etapas**, começando pelo que o associado usa no celular ([planejamento](planejamento.md)).
 4. **Mensagens e avisos internos** na Fase 3 (ADR 0017).
 
@@ -71,7 +71,5 @@ Não existe esse módulo no projeto, e ele **não faz parte da E5**. As referên
 - **Nome técnico na tela:** a operação aparece como `InscricaoRealizada`, `PagamentoADevolver`.
 - **Sem paginação nem período:** a tela mostra só os 200 últimos registros.
 
-## Decisões que dependem do clube
-1. **Auditoria (ADR 0015):** aprovar o antes e depois. Ele guarda dados pessoais antigos na trilha, então precisa de um **prazo de guarda**. Sugestão: 5 anos, a confirmar com o jurídico.
-
-**Já respondidas em 08/12/2026:** identidade visual (logotipo enviado; seguir o site), mensagens (ADR 0017) e teste em iPhone (adiado; só o tamanho, no motor do Safari).
+## Decisões do clube (08/12/2026)
+Identidade visual (logotipo enviado; seguir o site), mensagens (ADR 0017), teste em iPhone (adiado; só o tamanho, no motor do Safari) e auditoria com antes e depois, guardada por 5 anos (ADR 0015).

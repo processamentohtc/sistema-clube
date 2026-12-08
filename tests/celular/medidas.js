@@ -50,6 +50,24 @@ export function medir() {
     return [...new Set(problemas)];
 }
 
+/** Com a letra no dobro do tamanho, a página continua sem rolar para o lado. */
+export function medirLetraDobrada() {
+    document.documentElement.style.fontSize = '200%';
+    const largura = document.documentElement.clientWidth;
+    const sobram = [];
+    if (document.documentElement.scrollWidth > largura) {
+        for (const e of document.querySelectorAll('body *')) {
+            if (e.getBoundingClientRect().right > largura + 1 && getComputedStyle(e).position !== 'absolute') {
+                sobram.push(`<${e.localName} class="${e.getAttribute('class') || ''}"> vai até ${Math.round(e.getBoundingClientRect().right)} px`);
+            }
+        }
+        sobram.unshift(`a página rola para o lado: ${document.documentElement.scrollWidth} px em uma tela de ${largura}`);
+    }
+    document.documentElement.style.fontSize = '';
+
+    return sobram.slice(0, 12);
+}
+
 /** Campos, botões e cartões iguais entre si e aos valores do design system, em qualquer tela. */
 export function medirPadrao() {
     const problemas = [];

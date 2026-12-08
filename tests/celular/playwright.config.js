@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const PORTA = 8099;
 export const ADMIN = 'entradas/admin.json';
 export const ASSOCIADO = 'entradas/associado.json';
+export const CONVITE = 'entradas/convite.txt';
 
 /**
  * Abre o sistema em navegadores de verdade, com o tamanho de cada aparelho (ADR 0014).

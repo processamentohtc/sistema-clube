@@ -14,7 +14,7 @@ Quem é a pessoa e como ela prova. Decisões em [ADR 0008](../adr/0008-meios-de-
 | **O que pode?** | RBAC central | não |
 
 ## Entrar
-1. `/entrar` mostra os meios ligados que identificam a pessoa sozinhos.
+1. `/entrar` mostra os meios ligados que identificam a pessoa sozinhos. Com `?para=/portal/eventos/3`, a pessoa vai para essa tela depois de entrar; só telas deste sistema são aceitas.
 2. O meio responde: **identificada**, **recusada** ou **continuar** (falta uma etapa dele, como responder a um desafio).
 3. Se a função da pessoa exige segundo fator, ela escolhe outro meio em `/entrar/continuar`. Repetir o mesmo não vale.
 4. Só então a sessão é aberta. Uma entrada pela metade não dá acesso a nada e vence em 5 minutos.

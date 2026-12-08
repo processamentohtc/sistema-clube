@@ -31,6 +31,8 @@ O saibro e o vermelho são próximos. Por isso excluir é sempre **contorno** na
 
 > O arquivo do logotipo tem 320 px de largura e fica um pouco suave em telas muito nítidas. Com uma versão em vetor (SVG, PDF ou AI), basta trocar o arquivo.
 
+**Tela de Início:** `manifesto.json` tem o nome, o nome curto ("Harmonia") e os ícones usados quando a pessoa adiciona o sistema ao celular.
+
 **Letra:** a do próprio aparelho. Títulos usam a serifada do aparelho, no espírito do site (no iPhone, New York). Nada é baixado.
 
 ## Medidas
@@ -66,6 +68,10 @@ Nas telas: `{% import "componentes/tela.html.twig" as t %}` e `{% import "compon
 | Mensagem | `t.aviso('erro' \| 'certo' \| 'atencao' \| 'info', texto)` |
 | Perguntar antes de agir | `<form data-confirmar="Excluir {{ nome }}?" data-confirmar-acao="Excluir">` |
 | Lista de registros | `<table class="lista">` com `data-rotulo` em cada `<td>` e `class="principal"` no título. Vira cartões no celular |
+| Cartão que leva a outra tela | `t.cartao_link(endereço, título, texto, situação, tipo)` |
+| Situação em poucas palavras | `t.situacao('certo' \| 'atencao' \| 'info' \| 'neutro' \| 'erro', texto)`. O texto diz tudo; a cor só reforça |
+| Valor em dinheiro | `t.valor(dinheiro)`, que escreve "Gratuito" em vez de "R$ 0,00" |
+| Enviar um link | `t.compartilhar(rótulo, título, endereço)` |
 | Dados de um registro | `<dl class="dados">` |
 | Itens separados por linha | `class="item"` |
 | Texto menos importante | `class="suave"` |

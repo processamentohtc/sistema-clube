@@ -7,6 +7,7 @@ namespace Clube\Modules\Eventos\Presentation;
 use Clube\Kernel\Entrada\Aceito;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
+use Clube\Kernel\Http\NaoEncontrado;
 use Clube\Modules\Eventos\Application\AtualizacaoEvento;
 use Clube\Modules\Eventos\Application\CadastrarEvento;
 use Clube\Modules\Eventos\Application\EditarEvento;
@@ -67,11 +68,11 @@ final class EventoController
     /**
      * @param array<string,string> $vars
      */
-    public function ver(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    public function ver(ServerRequestInterface $request, array $vars): string
     {
         $evento = $this->eventos->porId((int) $vars['id']);
         if ($evento === null) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
         }
 
         return $this->twig->render('eventos/ficha.html.twig', ['e' => $evento]);
@@ -80,12 +81,12 @@ final class EventoController
     /**
      * @param array<string,string> $vars
      */
-    public function editar(ServerRequestInterface $request, array $vars): string|ResponseInterface
+    public function editar(ServerRequestInterface $request, array $vars): string
     {
         $id = (int) $vars['id'];
         $evento = $this->eventos->porId($id);
         if ($evento === null) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
         }
 
         return $this->formulario($id, $this->valoresDe($evento));
@@ -98,7 +99,7 @@ final class EventoController
     {
         $id = (int) $vars['id'];
         if ($this->eventos->porId($id) === null) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
         }
         $entrada = Entrada::doFormulario($request);
 
@@ -121,7 +122,7 @@ final class EventoController
         try {
             $this->excluir->executar((int) $vars['id']);
         } catch (\DomainException) {
-            return $this->naoEncontrado();
+            throw new NaoEncontrado('Não encontramos este evento. Ele pode ter sido excluído.');
         }
 
         return $this->redirecionar('/gestao/eventos');
@@ -204,14 +205,5 @@ final class EventoController
     private function redirecionar(string $destino): ResponseInterface
     {
         return $this->psr17->createResponse(302)->withHeader('Location', $destino);
-    }
-
-    private function naoEncontrado(): ResponseInterface
-    {
-        $resposta = $this->psr17->createResponse(404)
-            ->withHeader('Content-Type', 'text/html; charset=utf-8');
-        $resposta->getBody()->write('Evento não encontrado.');
-
-        return $resposta;
     }
 }

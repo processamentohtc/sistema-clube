@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Clube\Tests\Kernel;
 
 use Clube\Kernel\Config\Config;
-use Clube\Kernel\Database\Connection;
+use Clube\Kernel\Container\ContainerFactory;
 use Clube\Kernel\Http\Middleware\Authorize;
-use Clube\Kernel\Rbac\AccessControl;
 use Clube\Tests\BancoDeTeste;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\ServerRequest;
@@ -24,8 +23,10 @@ final class AuthorizeTest extends TestCase
     protected function setUp(): void
     {
         $psr17 = new Psr17Factory();
-        $rbac = new AccessControl(new Connection(new Config(['database' => BancoDeTeste::vazio()], __DIR__)));
-        $this->authorize = new Authorize($rbac, $psr17);
+        $this->authorize = ContainerFactory::create(new Config([
+            'app' => ['name' => 'Clube'],
+            'database' => BancoDeTeste::vazio(),
+        ], dirname(__DIR__, 2)))->get(Authorize::class);
 
         $this->ok = new class ($psr17) implements RequestHandlerInterface {
             public function __construct(private Psr17Factory $psr17)
