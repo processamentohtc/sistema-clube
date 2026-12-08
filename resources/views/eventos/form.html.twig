@@ -20,8 +20,7 @@
             {{ f.campo('titulo', 'Título *', valores, erros, {required: true, maxlength: 150}) }}
             <p>
                 <label for="descricao">Descrição</label><br>
-                <textarea id="descricao" name="descricao" rows="3" maxlength="5000" {{ f.atributos_de_erro('descricao', erros) }}
-                          style="width:100%; padding:.6rem; font-size:1rem;">{{ valores.descricao|default('') }}</textarea>
+                <textarea id="descricao" name="descricao" rows="3" maxlength="5000" {{ f.atributos_de_erro('descricao', erros) }} class="form-control">{{ valores.descricao|default('') }}</textarea>
                 {{ f.erro('descricao', erros) }}
             </p>
             {{ f.campo('local', 'Local', valores, erros, {maxlength: 150}) }}
@@ -36,7 +35,7 @@
             </div>
             <p>
                 <label for="situacao">Situação</label><br>
-                <select id="situacao" name="situacao" style="width:100%; padding:.6rem; font-size:1rem;">
+                <select id="situacao" name="situacao" class="form-select">
                     {% for s in situacoes %}
                         <option value="{{ s.value }}" {{ valores.situacao|default('rascunho') == s.value ? 'selected' : '' }}>{{ s.rotulo }}</option>
                     {% endfor %}
@@ -47,8 +46,7 @@
             </p>
 
             <p style="margin-top:1.25rem;">
-                <button type="submit"
-                        style="padding:.7rem 1.4rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+                <button type="submit" class="btn btn-primary">
                     {{ edicao ? 'Salvar alterações' : 'Criar evento' }}
                 </button>
                 <a href="{{ edicao ? acao : '/gestao/eventos' }}" style="margin-left:1rem;">Cancelar</a>

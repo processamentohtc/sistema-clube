@@ -5,3 +5,5 @@
 *.ico binary
 *.woff2 binary
 *.pdf binary
+# Arquivos de terceiros ficam byte a byte como na origem (o hash é conferido).
+public/assets/vendor/** -text

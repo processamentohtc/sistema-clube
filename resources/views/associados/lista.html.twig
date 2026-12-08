@@ -1,42 +1,34 @@
 {% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% block titulo %}Associados · {{ app_nome }}{% endblock %}
 
-{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Associados'} %}{% endblock %}
 
 {% block conteudo %}
-    <div class="cartao">
-        <div style="display:flex; align-items:center; gap:1rem;">
-            <h1 style="margin:0; margin-right:auto;">Associados</h1>
-            <a href="/associados/novo"
-               style="padding:.6rem 1.1rem; background:#0b5cab; color:#fff; border-radius:8px; text-decoration:none;">
-                + Novo associado
-            </a>
-        </div>
+    <a href="/associados/novo" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Novo associado</a>
 
-        <table style="width:100%; border-collapse:collapse; margin-top:1.25rem;">
-            <thead>
-                <tr style="text-align:left; border-bottom:2px solid #e2e5ea;">
-                    <th style="padding:.5rem;">Nome</th>
-                    <th style="padding:.5rem;">CPF</th>
-                    <th style="padding:.5rem;">Categoria</th>
-                    <th style="padding:.5rem;">Situação</th>
+    <div class="cartao">
+        {# A mesma tabela: cartões no celular, colunas no computador (ADR 0014). Os role mantêm a leitura por voz. #}
+        <table class="lista" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader" scope="col">Nome</th>
+                    <th role="columnheader" scope="col">CPF</th>
+                    <th role="columnheader" scope="col">Categoria</th>
+                    <th role="columnheader" scope="col">Situação</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 {% for a in associados %}
-                    <tr style="border-bottom:1px solid #eef0f3;">
-                        <td style="padding:.5rem;"><a href="/associados/{{ a.id }}">{{ a.nome }}</a></td>
-                        <td style="padding:.5rem;">{{ a.cpf.formatado }}</td>
-                        <td style="padding:.5rem;">{{ categorias[a.categoriaId]|default('—') }}</td>
-                        <td style="padding:.5rem;">{{ a.situacao.rotulo }}</td>
+                    <tr role="row">
+                        <td role="cell" class="principal"><a href="/associados/{{ a.id }}">{{ a.nome }}</a></td>
+                        <td role="cell" data-rotulo="CPF">{{ a.cpf.formatado }}</td>
+                        <td role="cell" data-rotulo="Categoria">{{ categorias[a.categoriaId]|default('—') }}</td>
+                        <td role="cell" data-rotulo="Situação">{{ a.situacao.rotulo }}</td>
                     </tr>
                 {% else %}
-                    <tr>
-                        <td colspan="4" style="padding:1rem; color:#5a5f6a;">
-                            Nenhum associado cadastrado ainda. Comece cadastrando o primeiro.
-                        </td>
-                    </tr>
+                    <tr role="row"><td role="cell" colspan="4" class="suave">Nenhum associado cadastrado ainda. Comece cadastrando o primeiro.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

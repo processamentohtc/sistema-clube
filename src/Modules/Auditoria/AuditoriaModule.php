@@ -7,6 +7,8 @@ namespace Clube\Modules\Auditoria;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
+use Clube\Kernel\Support\ItemDeMenu;
+use Clube\Kernel\Support\Navegacao;
 use Clube\Modules\Auditoria\Presentation\AuditoriaController;
 use Psr\Container\ContainerInterface;
 
@@ -27,6 +29,9 @@ final class AuditoriaModule implements ModuleInterface
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        $menu = $container->get(Navegacao::class);
+        $menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu('Auditoria', '/auditoria', 'auditoria', 80, 'auditoria.ver'));
+
         $routes->get('/auditoria', [AuditoriaController::class, 'index'], ['permission' => 'auditoria.ver']);
     }
 }

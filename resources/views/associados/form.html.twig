@@ -23,7 +23,7 @@
             {{ f.campo('telefone', 'Telefone', valores, erros, {type: 'tel', maxlength: 30, placeholder: '(00) 00000-0000'}) }}
             <p>
                 <label for="categoria_id">Categoria</label><br>
-                <select id="categoria_id" name="categoria_id" style="width:100%; padding:.6rem; font-size:1rem;"
+                <select id="categoria_id" name="categoria_id" class="form-select"
                         {{ f.atributos_de_erro('categoria_id', erros) }}>
                     <option value="">— selecione —</option>
                     {% for c in categorias %}
@@ -36,7 +36,7 @@
             {% if edicao %}
                 <p>
                     <label for="situacao">Situação</label><br>
-                    <select id="situacao" name="situacao" style="width:100%; padding:.6rem; font-size:1rem;">
+                    <select id="situacao" name="situacao" class="form-select">
                         {% for s in situacoes %}
                             <option value="{{ s.value }}" {{ valores.situacao|default('ativo') == s.value ? 'selected' : '' }}>{{ s.rotulo }}</option>
                         {% endfor %}
@@ -48,7 +48,7 @@
                 <legend>Dependentes (opcional)</legend>
                 {{ f.erro('dependentes', erros) }}
                 {% for d in valores.dependentes|default([]) %}
-                    <div style="display:flex; gap:.75rem; margin-bottom:.5rem;">
+                    <div style="display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:.5rem;">
                         <input name="dep_nome[]" maxlength="120" aria-label="Nome do dependente" value="{{ d.nome }}" placeholder="Nome do dependente"
                                style="flex:2; padding:.5rem;">
                         <input name="dep_parentesco[]" maxlength="120" aria-label="Parentesco" value="{{ d.parentesco|default('') }}" placeholder="Parentesco"
@@ -56,7 +56,7 @@
                     </div>
                 {% endfor %}
                 {% for i in 1..3 %}
-                    <div style="display:flex; gap:.75rem; margin-bottom:.5rem;">
+                    <div style="display:flex; flex-wrap:wrap; gap:.75rem; margin-bottom:.5rem;">
                         <input name="dep_nome[]" maxlength="120" aria-label="Nome do dependente" placeholder="Nome do dependente"
                                style="flex:2; padding:.5rem;">
                         <input name="dep_parentesco[]" maxlength="120" aria-label="Parentesco" placeholder="Parentesco"
@@ -82,8 +82,7 @@
             {% endif %}
 
             <p style="margin-top:1.25rem;">
-                <button type="submit"
-                        style="padding:.7rem 1.4rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+                <button type="submit" class="btn btn-primary">
                     {{ edicao ? 'Salvar alterações' : 'Cadastrar' }}
                 </button>
                 <a href="{{ edicao ? acao : '/associados' }}" style="margin-left:1rem;">Cancelar</a>

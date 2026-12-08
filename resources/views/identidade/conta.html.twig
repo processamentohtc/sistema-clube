@@ -1,40 +1,34 @@
 {% extends "layout.html.twig" %}
 {% import "componentes/formulario.html.twig" as f %}
+{% import "componentes/tela.html.twig" as t %}
 
 {% block titulo %}Minha conta · {{ app_nome }}{% endblock %}
 
-{% block topo %}{% include usuario.operacional ? "_nav.html.twig" : "_nav_portal.html.twig" %}{% endblock %}
+{% block topo %}{% include usuario.operacional ? "_nav.html.twig" : "_nav_portal.html.twig" with {tela: 'Minha conta'} %}{% endblock %}
 
 {% block conteudo %}
-    <div class="cartao">
-        <h1 style="margin-top:0;">Minha conta</h1>
-        <p>{{ usuario.nome }} · {{ usuario.email }}</p>
+    <section class="cartao">
+        <h2>{{ usuario.nome }}</h2>
+        <p class="suave">{{ usuario.email }}</p>
+    </section>
 
-        <h2 style="font-size:1.2rem;">Trocar a senha</h2>
-        {% if sucesso %}
-            <p role="status" style="color:#1a7f37; font-weight:600;">{{ sucesso }}</p>
-        {% endif %}
-        {% if erro %}
-            <p role="alert" style="color:#b00020; font-weight:600;">{{ erro }}</p>
-        {% endif %}
+    <section class="cartao">
+        <h2>Trocar a senha</h2>
+        {{ t.aviso('certo', sucesso) }}
+        {{ t.aviso('erro', erro) }}
 
         {% if meio %}
-            <p style="color:#5a5f6a;">
-                Use pelo menos 10 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.
-            </p>
-            <form method="post" action="/conta/senha" style="max-width:420px;">
+            <form method="post" action="/conta/senha">
                 {% include meio.tela with {identificado: true, dados: {}, erros: erros} only %}
-                {{ f.campo('senha_nova', 'Nova senha', {}, erros, {type: 'password', required: true, minlength: 10, maxlength: 1024, autocomplete: 'new-password'}) }}
+                {{ f.campo('senha_nova', 'Nova senha', {}, erros, {type: 'password', required: true, minlength: 10, maxlength: 1024, autocomplete: 'new-password'},
+                    'Use pelo menos 10 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.') }}
                 {{ f.campo('senha_repetida', 'Repita a nova senha', {}, erros, {type: 'password', required: true, maxlength: 1024, autocomplete: 'new-password'}) }}
-                <p>
-                    <button type="submit"
-                            style="min-height:48px; padding:.7rem 1.4rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
-                        Trocar a senha
-                    </button>
-                </p>
+                <button type="submit" class="btn btn-primary acao-principal">Trocar a senha</button>
             </form>
         {% else %}
             <p>Esta conta não tem senha cadastrada. Procure a administração do clube.</p>
         {% endif %}
-    </div>
+    </section>
+
+    <a class="btn btn-outline-primary acao-principal" href="/sair">{{ t.icone('sair') }}Sair</a>
 {% endblock %}

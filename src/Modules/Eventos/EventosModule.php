@@ -7,6 +7,8 @@ namespace Clube\Modules\Eventos;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
+use Clube\Kernel\Support\ItemDeMenu;
+use Clube\Kernel\Support\Navegacao;
 use Clube\Modules\Eventos\Presentation\EventoController;
 use Clube\Modules\Eventos\Presentation\EventoPublicoController;
 use Psr\Container\ContainerInterface;
@@ -32,6 +34,9 @@ final class EventosModule implements ModuleInterface
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        $menu = $container->get(Navegacao::class);
+        $menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu('Eventos', '/gestao/eventos', 'eventos', 20, 'eventos.ver'));
+
         // Divulgação pública (só leitura, sem dado pessoal).
         $routes->get('/eventos', [EventoPublicoController::class, 'index'], ['public' => true]);
         $routes->get('/eventos/{id:\d+}', [EventoPublicoController::class, 'ver'], ['public' => true]);

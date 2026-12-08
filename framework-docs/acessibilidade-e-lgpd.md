@@ -5,13 +5,13 @@ Dois requisitos transversais do sistema (especificação, docs 14 e 15 §7). Est
 ## Acessibilidade (baseline WCAG 2.1 AA)
 
 No layout base (`resources/views/layout.html.twig`), herdado por todas as telas:
-- `lang="pt-BR"`, `charset` e `viewport` corretos; fonte 18px, `line-height` 1.6 e bom contraste.
+- `lang="pt-BR"`, `charset` e `viewport` corretos, sem bloquear o zoom; letra de 17 px que, no iPhone, acompanha o tamanho escolhido nos Ajustes.
 - **Skip-link** "Pular para o conteúdo" (visível ao foco do teclado) que leva ao `<main id="conteudo" tabindex="-1">` (WCAG 2.4.1).
 - **Foco sempre visível** via `:focus-visible` em links, botões, campos e `summary` (WCAG 2.4.7).
 - **`prefers-reduced-motion`**: reduz animações/transições para quem configurou isso no S.O. (WCAG 2.3.3).
 - Rodapé com link para a **Política de Privacidade** em todas as páginas.
 
-Nas telas: rótulos (`<label>`) associados a cada campo, mensagens de erro com `role="alert"`, e `<details>` para "dados técnicos" na auditoria. A verificação completa de contraste/zoom/leitor de tela em cada tela segue como item de QA.
+Nas telas: rótulos (`<label>`) associados a cada campo, mensagens de erro com `role="alert"`, e `<details>` para "dados técnicos" na auditoria. A conversão das telas para o padrão do [ADR 0014](adr/0014-celular-primeiro.md) está em andamento (fase E5). Nas já convertidas, o GitHub confere tamanho de letra, alvos de toque e letra ampliada. Contraste medido e leitor de tela (VoiceOver) ficam para a E5.5.
 
 ## LGPD (mínimo do MVP)
 

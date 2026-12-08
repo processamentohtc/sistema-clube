@@ -7,6 +7,8 @@ namespace Clube\Modules\Associados;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
+use Clube\Kernel\Support\ItemDeMenu;
+use Clube\Kernel\Support\Navegacao;
 use Clube\Modules\Associados\Presentation\AssociadoController;
 use Psr\Container\ContainerInterface;
 
@@ -26,6 +28,9 @@ final class AssociadosModule implements ModuleInterface
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        $menu = $container->get(Navegacao::class);
+        $menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu('Associados', '/associados', 'associados', 10, 'associados.ver'));
+
         $routes->get('/associados', [AssociadoController::class, 'index'], ['permission' => 'associados.ver']);
         $routes->get('/associados/novo', [AssociadoController::class, 'novo'], ['permission' => 'associados.criar']);
         $routes->post('/associados', [AssociadoController::class, 'salvar'], ['permission' => 'associados.criar']);

@@ -1,73 +1,28 @@
+{% set bootstrap = constant('Clube\\Kernel\\Support\\Recursos::BOOTSTRAP') %}
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-bs-theme="light" data-icones="{{ recurso(constant('Clube\\Kernel\\Support\\Recursos::ICONES')) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {# viewport-fit=cover usa a tela toda do iPhone; o CSS respeita as margens seguras. Nunca bloquear o zoom. #}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {# Sem isto, o iPhone transforma CPF e valores em link de telefone. #}
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#ffffff">
     <title>{% block titulo %}{{ app_nome }}{% endblock %}</title>
-    <style>
-        /* Base acessível: fonte grande, bom contraste, foco visível (doc 14). */
-        :root { color-scheme: light; } /* tema claro único por enquanto (ADR 0010) */
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            font-size: 18px;
-            line-height: 1.6;
-            margin: 0;
-            padding: 2rem;
-            color: #1a1a1a;
-            background: #f6f7f9;
-        }
-        main { max-width: 720px; margin: 0 auto; }
-        h1 { font-size: 2rem; }
-        a { color: #0b5cab; }
-        /* Foco sempre visível para quem navega por teclado (WCAG 2.4.7). */
-        a:focus-visible, button:focus-visible, input:focus-visible,
-        select:focus-visible, textarea:focus-visible, summary:focus-visible,
-        [tabindex]:focus-visible {
-            outline: 3px solid #0b5cab;
-            outline-offset: 2px;
-        }
-        .cartao {
-            background: #fff;
-            border: 1px solid #e2e5ea;
-            border-radius: 12px;
-            padding: 1.5rem 1.75rem;
-        }
-        footer { max-width: 720px; margin: 2rem auto 0; color: #5a5f6a; font-size: 0.95rem; }
-        footer a { color: inherit; }
-        /* "Pular para o conteúdo": escondido até receber foco pelo teclado. */
-        .pular {
-            position: absolute;
-            left: -9999px;
-            top: 0;
-            background: #0b5cab;
-            color: #fff;
-            padding: .6rem 1rem;
-            border-radius: 0 0 8px 0;
-            z-index: 100;
-        }
-        .pular:focus { left: 0; }
-        main:focus { outline: none; }
-        /* Respeita quem pede menos animação (WCAG 2.3.3 / preferências do SO). */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: .001ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .001ms !important;
-                scroll-behavior: auto !important;
-            }
-        }
-    </style>
+    <link rel="icon" type="image/svg+xml" href="{{ recurso('icone.svg') }}">
+    <link rel="stylesheet" href="{{ recurso(bootstrap ~ '/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ recurso('clube.css') }}">
+    <script defer src="{{ recurso(bootstrap ~ '/bootstrap.bundle.min.js') }}"></script>
+    <script defer src="{{ recurso('clube.js') }}"></script>
 </head>
 <body>
     <a href="#conteudo" class="pular">Pular para o conteúdo</a>
     {% block topo %}{% endblock %}
-    <main id="conteudo" tabindex="-1">
+    <main id="conteudo" tabindex="-1" class="pagina {% block classe_da_pagina %}{% endblock %}">
         {% block conteudo %}{% endblock %}
     </main>
-    <footer>
-        {{ app_nome }} · sistema interno ·
-        <a href="/privacidade">Política de Privacidade</a>
+    <footer class="rodape">
+        {{ app_nome }} · <a href="/privacidade">Política de Privacidade</a>
     </footer>
 </body>
 </html>

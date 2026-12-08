@@ -7,6 +7,8 @@ namespace Clube\Modules\Portal;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
+use Clube\Kernel\Support\ItemDeMenu;
+use Clube\Kernel\Support\Navegacao;
 use Clube\Modules\Portal\Presentation\PortalController;
 use Psr\Container\ContainerInterface;
 
@@ -27,6 +29,9 @@ final class PortalModule implements ModuleInterface
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        $menu = $container->get(Navegacao::class);
+        $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Início', '/portal', 'inicio', 10));
+
         $routes->get('/portal', [PortalController::class, 'painel'], ['area' => 'portal']);
         $routes->get('/portal/meus-dados.json', [PortalController::class, 'exportar'], ['area' => 'portal']);
     }

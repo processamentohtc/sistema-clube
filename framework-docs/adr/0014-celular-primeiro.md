@@ -1,7 +1,7 @@
 # ADR 0014 — Celular primeiro, com o iPhone como referência
 
 - **Data:** 2026-12-08
-- **Status:** aceito pelo clube em 08/12/2026. Implementação na fase E5. Complementa o ADR 0010. Contexto em [alinhamento visual](../alinhamento-visual.md).
+- **Status:** aceito pelo clube em 08/12/2026. Em uso desde a E5.1; as telas são convertidas por etapas. Complementa o ADR 0010. Contexto em [alinhamento visual](../alinhamento-visual.md).
 
 ## Contexto
 O clube informou que as telas são usadas principalmente no celular e que boa parte das pessoas tem iPhone. O público inclui pessoas idosas e com baixa visão (especificação, doc 14). Hoje o sistema foi desenhado para computador: quatro telas estouram a largura do celular, e a maioria dos alvos de toque tem menos de 44 px.
@@ -22,7 +22,7 @@ O clube informou que as telas são usadas principalmente no celular e que boa pa
 
 ### Mostrar e ocultar a senha
 Pedido do clube. Vale para **todos** os campos de senha, atuais e futuros, sem a tela precisar pedir:
-- a senha começa oculta; o botão alterna e diz em que estado está, também para leitores de tela ("Mostrar senha", "Ocultar senha");
+- a senha começa oculta; o botão alterna e diz em que estado está, também para leitores de tela, com o nome do campo ("Mostrar: Nova senha", "Ocultar: Nova senha");
 - o alvo de toque tem 44 px ou mais, e tocar nele não fecha o teclado do iPhone;
 - ao enviar o formulário, o campo volta a ser de senha antes de sair da tela. Assim o navegador não a guarda como texto comum e o preenchimento automático (Face ID) continua funcionando;
 - cada campo tem o próprio botão: mostrar um não mostra os outros;
@@ -57,8 +57,9 @@ A do próprio aparelho. No iPhone é a San Francisco. Não baixa nada e respeita
 | Adaptar depois as telas de computador | é a situação atual |
 
 ## Trava
-- Teste automático que abre cada tela em largura de celular e falha se algo rolar para o lado, se um alvo tiver menos de 44 px ou se um campo tiver menos de 16 px. Ele precisa de um navegador na verificação do GitHub; **não** entra como dependência para rodar ou publicar o sistema.
-- Sempre que possível, também com o motor WebKit, o mais próximo do Safari.
+- `tests/celular` abre as telas em navegadores de verdade, com o tamanho de um iPhone, de um iPhone pequeno (320 px), de um Android e de um computador. Os dois iPhones usam o WebKit, o motor do Safari. Falha se a página rolar para o lado (também com a letra no dobro do tamanho), se um alvo tiver menos de 44 px, se um texto ou campo tiver menos de 16 px ou se faltar o olho em um campo de senha.
+- Tela ainda não convertida está marcada como pendente, com a etapa, e só precisa abrir sem erro.
+- Roda na verificação do GitHub. Node e navegadores de teste **não** são necessários para rodar ou publicar o sistema.
 - **Nenhuma etapa da E5 é concluída sem teste em um iPhone de verdade**, feito por uma pessoa.
 
 ## Consequências

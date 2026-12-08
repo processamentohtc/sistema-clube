@@ -7,3 +7,7 @@
 /.php-cs-fixer.cache
 /.phpunit.result.cache
 /.phpunit.cache/
+/tests/celular/node_modules/
+/tests/celular/resultados/
+/tests/celular/telas/
+/tests/celular/entradas/

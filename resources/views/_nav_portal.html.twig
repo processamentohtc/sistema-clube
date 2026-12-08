@@ -1,8 +1,11 @@
-<nav style="max-width:720px; margin:0 auto 1.5rem; display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap;">
-    <strong style="margin-right:auto;">{{ app_nome }} · Portal</strong>
-    <a href="/portal">Meu cadastro</a>
-    <a href="/portal/eventos">Eventos</a>
-    <a href="/portal/inscricoes">Minhas inscrições</a>
-    <a href="/conta">Minha conta</a>
-    <a href="/sair">Sair</a>
-</nav>
+{#
+  Topo do portal do associado. Celular: título em cima e destinos na barra inferior, ao alcance do polegar.
+  Computador: destinos no topo. Passe o título: {% include "_nav_portal.html.twig" with {tela: 'Eventos'} %}.
+#}
+{% import "componentes/tela.html.twig" as t %}
+{% set itens = navegacao.itens('portal') %}
+<header class="barra-topo">
+    {% if tela|default(null) %}<h1>{{ tela }}</h1>{% else %}<span class="marca">{{ app_nome }}</span>{% endif %}
+    <nav class="links-topo" aria-label="Principal">{{ t.destinos(itens) }}</nav>
+</header>
+<nav class="barra-inferior" aria-label="Principal">{{ t.destinos(itens) }}</nav>

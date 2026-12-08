@@ -1,0 +1,21 @@
+{# Peças comuns das telas. Uso: {% import "componentes/tela.html.twig" as t %} #}
+
+{# Ícone decorativo: sempre acompanhado de texto. Nomes em public/assets/vendor/versoes.json. #}
+{% macro icone(nome) %}<svg class="icone" aria-hidden="true"><use href="{{ recurso(constant('Clube\\Kernel\\Support\\Recursos::ICONES')) }}#{{ nome }}"></use></svg>{% endmacro %}
+
+{# Mensagem em destaque. tipo: erro | certo | atencao | info. Sem texto, não mostra nada. #}
+{% macro aviso(tipo, texto) %}
+    {% if texto %}
+        <div class="aviso aviso-{{ tipo }}" role="{{ tipo == 'erro' ? 'alert' : 'status' }}">
+            {{ _self.icone({erro: 'atencao', certo: 'certo', atencao: 'atencao', info: 'informacao'}[tipo]) }}
+            <div>{{ texto }}</div>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{# Links de um menu (Navegacao). #}
+{% macro destinos(itens) %}
+    {% for item in itens %}
+        <a class="destino" href="{{ item.endereco }}"{% if item.atual %} aria-current="page"{% endif %}>{{ _self.icone(item.icone) }}<span>{{ item.rotulo }}</span></a>
+    {% endfor %}
+{% endmacro %}

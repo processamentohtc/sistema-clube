@@ -6,6 +6,7 @@ namespace Clube\Kernel\Http\Middleware;
 
 use Clube\Kernel\Auth\SessionAuth;
 use Clube\Kernel\Auth\TokenAuth;
+use Clube\Kernel\Support\Navegacao;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -24,16 +25,19 @@ final class Authenticate implements MiddlewareInterface
     public function __construct(
         private readonly SessionAuth $sessao,
         private readonly TokenAuth $token,
+        private readonly Navegacao $navegacao,
     ) {
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $maquina = $this->porToken($request);
+        $usuario = $maquina ?? $this->sessao->usuarioAtual();
+        $this->navegacao->situar($usuario, $request->getUri()->getPath());
 
         return $handler->handle(
             $request
-                ->withAttribute('user', $maquina ?? $this->sessao->usuarioAtual())
+                ->withAttribute('user', $usuario)
                 ->withAttribute('por_token', $maquina !== null)
         );
     }

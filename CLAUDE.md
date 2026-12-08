@@ -9,7 +9,7 @@ repositório) a continuar o projeto **no mesmo padrão**, sem depender de memór
 > e `docs/18-ordem-de-construcao.md`.
 >
 > **Onde paramos e o que fazer agora:** `framework-docs/planejamento.md` (tabela de fases).
-> **Telas:** celular primeiro, com iPhone como referência (ADR `0014`, aprovado). A etapa E5.4 (auditoria) ainda
+> **Telas:** celular primeiro, com iPhone como referência (ADR `0014`, aprovado). Como fazer: seção "Telas" de `convencoes.md`. A etapa E5.4 (auditoria) ainda
 > depende de o clube aprovar o ADR `0015`.
 
 ---
@@ -37,7 +37,8 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
    facial, legado em Delphi 7/Firebird (**não integrar ainda**). O domínio nunca conhece o formato do outro sistema, e todo adaptador tem um simulado para desenvolver.
 9. **O banco pode mudar** (ADR `0007`) — SQLite, PostgreSQL e MariaDB, todos testados. SQL padrão e migrations
    com `Esquema`/`Tabela`; horário vem da aplicação (`Carimbo`).
-10. **Bootstrap 5 local, sem CDN** (ADR `0010`) — a partir da fase E5, telas só com os componentes Twig.
+10. **Bootstrap 5 local, sem CDN** (ADR `0010`) — telas novas só com os componentes Twig; nada de `style=`, `<script>` ou `onclick=`.
+    Todo campo de senha ganha o botão de mostrar sozinho.
 11. **Nada depende de uma máquina** (ADR `0011`) — sem caminhos absolutos; decisões e estado ficam no repositório;
     cada fase termina com push nos dois repositórios. Serve hospedado no clube ou fora (ADR `0013`).
 
@@ -61,12 +62,12 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 bin/            console (symfony/console) e smoke.php
 config/         app.php (lista de módulos), auditoria.php (banco separado), etc.
 database/       migrations (PHP, independentes de banco)
-public/         front controller
+public/         front controller; assets/ = tema (clube.css), comportamentos (clube.js) e terceiros (vendor/)
 resources/views twig (layout acessível, telas)
 src/Kernel/     núcleo: Http, Auth, Audit, Database, Console, Support
 src/Shared/     objetos de valor usados por mais de um módulo (Cpf, Dinheiro)
 src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Hello
-tests/          PHPUnit; tests/Arquitetura = regras do projeto na forma de teste
+tests/          PHPUnit; tests/Arquitetura = regras do projeto na forma de teste; tests/celular = telas em navegadores (só no GitHub)
 framework-docs/ guia, convenções, ADRs, docs por módulo
 ```
 
@@ -94,7 +95,7 @@ Comandos do console: `db:migrate`, `db:seed`, `api:token <email> "<rótulo>"`, `
 composer verificar   # estilo + PHPStan + PHPUnit + smoke: tudo precisa passar
 ```
 
-- O **GitHub repete isso a cada push**, em clone limpo, com PHP 8.3 e 8.5 e nos três bancos. Depois do push, confira com `gh run list`.
+- O **GitHub repete isso a cada push**, em clone limpo, com PHP 8.3 e 8.5, nos três bancos e com as telas em 4 aparelhos. Depois do push, confira com `gh run list`.
   A fase só está concluída com a verificação verde.
 - **Teste de `tests/Arquitetura` falhou?** Corrija o código, não o teste. As listas de pendências só diminuem.
 
@@ -133,7 +134,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**254 testes** + PHPStan limpo.
+**262 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -144,7 +145,8 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 **Lacunas conhecidas (antes de "uso real"):**
 - UX de eficiência/offline (doc 14 §5) ainda em baseline (render no servidor, sem PWA/otimismo/skeleton).
 - Acessibilidade: falta **QA tela a tela** de WCAG AA (contraste medido, zoom, leitor de tela, alvos ≥44px).
-- Responsividade mobile a refinar (portal é "celular em primeiro lugar").
+- Telas em conversão para celular: feitas Entrar, Minha conta e lista de associados; as demais nas etapas E5.2 a E5.4.
+- **A E5.1 ainda precisa do teste em um iPhone de verdade**, feito por uma pessoa (lista em `planejamento.md`).
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria síncrona (fila é refinamento).
 - **Não há telas para administrar usuários** (criar conta, papéis, redefinir senha): só o seed cria contas. Prevista na E7.
@@ -153,7 +155,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** fases **E5 a E7** de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
+**Próximo trabalho:** etapa **E5.2** em diante, de `framework-docs/planejamento.md`. Depois, Fase 3 do produto:
 Quadras/Reservas e Notificações (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

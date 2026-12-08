@@ -41,7 +41,7 @@ curl -H "Authorization: Bearer <token>" http://127.0.0.1:8080/api/v1/associados
 
 ## Verificar
 ```bash
-composer verificar             # tudo: estilo, análise, testes e smoke (o mesmo que o GitHub roda)
+composer verificar             # tudo: estilo, análise, testes e smoke (o GitHub roda o mesmo e ainda abre as telas em tamanho de celular)
 composer test                  # só os testes
 php bin/console app:sobre      # ambiente + módulos ativos
 ```

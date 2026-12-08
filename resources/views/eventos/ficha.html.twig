@@ -17,7 +17,7 @@
             {% endif %}
             <a href="/gestao/eventos/{{ e.id }}/editar">Editar</a>
             <form method="post" action="/gestao/eventos/{{ e.id }}/excluir" style="display:inline; margin:0;"
-                  onsubmit="return confirm('Excluir este evento? O registro é preservado para histórico e auditoria.');">
+                  data-confirmar="Excluir este evento? O registro é preservado para histórico e auditoria." data-confirmar-acao="Excluir">
                 <button type="submit"
                         style="background:none; border:none; color:#b00020; cursor:pointer; font-size:1rem; padding:0;">
                     Excluir
@@ -50,7 +50,7 @@
                 <a href="/convite/{{ e.tokenConvite }}">/convite/{{ e.tokenConvite }}</a>
             </p>
             <form method="post" action="/gestao/eventos/{{ e.id }}/convite" style="margin:0;"
-                  onsubmit="return confirm('Gerar um novo link? O link atual deixará de funcionar.');">
+                  data-confirmar="Gerar um novo link? O link atual deixará de funcionar." data-confirmar-acao="Gerar novo link">
                 <button type="submit"
                         style="background:none; border:1px solid #c7ccd4; border-radius:8px; padding:.4rem .9rem; cursor:pointer; font-size:.95rem;">
                     Gerar novo link
@@ -59,8 +59,7 @@
         {% else %}
             <p style="margin:.25rem 0; color:#5a5f6a;">Nenhum link de convite gerado ainda.</p>
             <form method="post" action="/gestao/eventos/{{ e.id }}/convite" style="margin:0;">
-                <button type="submit"
-                        style="background:#0b5cab; color:#fff; border:none; border-radius:8px; padding:.55rem 1.1rem; cursor:pointer; font-size:1rem;">
+                <button type="submit" class="btn btn-primary">
                     Gerar link de convidados
                 </button>
             </form>

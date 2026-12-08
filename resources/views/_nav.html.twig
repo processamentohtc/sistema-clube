@@ -1,15 +1,33 @@
-<nav style="max-width:720px; margin:0 auto 1.5rem; display:flex; gap:.5rem 1.25rem; align-items:center; flex-wrap:wrap;">
-    <strong style="margin-right:auto;">{{ app_nome }}</strong>
-    <a href="/associados">Associados</a>
-    <a href="/associados/novo">Novo associado</a>
-    <a href="/gestao/eventos">Eventos</a>
-    <a href="/auditoria">Auditoria</a>
-    <a href="/conta">Minha conta</a>
-    <a href="/sair">Sair</a>
-</nav>
-{% for aviso in avisos_internos.todos %}
-    <div role="status" style="max-width:720px; margin:0 auto 1.5rem; padding:1rem 1.25rem; background:#fff4e5; border:1px solid #c77700; border-radius:8px;">
-        <strong>Atenção.</strong> {{ aviso.texto }}
-        <a href="{{ aviso.endereco }}">{{ aviso.rotulo }}</a>
+{#
+  Topo da área da equipe. Celular: título e botão Menu. Computador: menu fixo à esquerda.
+  Passe o título da tela: {% include "_nav.html.twig" with {tela: 'Associados'} %}. Sem ele, mostra o nome do clube.
+#}
+{% import "componentes/tela.html.twig" as t %}
+<div class="offcanvas-lg offcanvas-start menu-lateral" id="menu" tabindex="-1" aria-label="Menu">
+    <div class="offcanvas-header">
+        <strong>{{ app_nome }}</strong>
+        <a href="#conteudo" class="btn botao-menu ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#menu" role="button">{{ t.icone('fechar') }}Fechar</a>
     </div>
-{% endfor %}
+    <div class="offcanvas-body">
+        <span class="marca d-none d-lg-flex">{{ app_nome }}</span>
+        <nav aria-label="Principal" class="w-100">
+            {{ t.destinos(navegacao.itens('equipe')) }}
+            <a class="destino" href="/sair">{{ t.icone('sair') }}<span>Sair</span></a>
+        </nav>
+    </div>
+</div>
+<header class="barra-topo">
+    {% if tela|default(null) %}<h1>{{ tela }}</h1>{% else %}<span class="marca">{{ app_nome }}</span>{% endif %}
+    <a href="#menu" class="btn botao-menu d-lg-none" data-bs-toggle="offcanvas" role="button" aria-controls="menu">{{ t.icone('menu') }}Menu</a>
+</header>
+{% set avisos = avisos_internos.todos %}
+{% if avisos %}
+    <div class="avisos-internos">
+        {% for aviso in avisos %}
+            <div class="aviso aviso-atencao" role="status">
+                {{ t.icone('atencao') }}
+                <div>{{ aviso.texto }} <a href="{{ aviso.endereco }}">{{ aviso.rotulo }}</a></div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}

@@ -8,6 +8,8 @@ use Clube\Kernel\Auth\LimiteDeTentativas;
 use Clube\Kernel\Auth\SqlLimiteDeTentativas;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Support\AvisosInternos;
+use Clube\Kernel\Support\Navegacao;
+use Clube\Kernel\Support\Recursos;
 use Clube\Kernel\Support\Relogio;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
 use Clube\Modules\Associados\Domain\CategoriaRepository;
@@ -41,6 +43,7 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFunction;
 
 /**
  * Definições de infraestrutura para o container (PSR-11).
@@ -73,7 +76,12 @@ return [
     },
 
     // Templates (Twig).
-    Environment::class => function (Config $config, AvisosInternos $avisos): Environment {
+    Environment::class => function (
+        Config $config,
+        AvisosInternos $avisos,
+        Navegacao $navegacao,
+        Recursos $recursos,
+    ): Environment {
         $loader = new FilesystemLoader($config->basePath . '/resources/views');
         $twig = new Environment($loader, [
             'debug' => (bool) $config->get('app.debug', false),
@@ -86,6 +94,9 @@ return [
         $twig->addGlobal('pagamentos', null);
         // Recados dos módulos para a equipe, mostrados no topo das telas internas.
         $twig->addGlobal('avisos_internos', $avisos);
+        $twig->addGlobal('navegacao', $navegacao);
+        // recurso('clube.css'): endereço de um arquivo de public/assets.
+        $twig->addFunction(new TwigFunction('recurso', $recursos->endereco(...)));
 
         return $twig;
     },

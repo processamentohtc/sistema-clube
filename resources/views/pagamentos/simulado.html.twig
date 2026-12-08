@@ -13,8 +13,7 @@
             <p>Escolha o resultado que o provedor deve informar ao clube:</p>
             <form method="post" action="/pagamento-simulado/{{ pagamento.referencia }}"
                   style="display:flex; gap:1rem; flex-wrap:wrap;">
-                <button type="submit" name="resultado" value="aprovado"
-                        style="min-height:48px; padding:.7rem 1.4rem; font-size:1rem; background:#0b5cab; color:#fff; border:none; border-radius:8px; cursor:pointer;">
+                <button type="submit" name="resultado" value="aprovado" class="btn btn-primary">
                     Aprovar pagamento
                 </button>
                 <button type="submit" name="resultado" value="recusado"

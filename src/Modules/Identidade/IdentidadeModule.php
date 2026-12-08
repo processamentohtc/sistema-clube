@@ -7,6 +7,8 @@ namespace Clube\Modules\Identidade;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\ModuleInterface;
+use Clube\Kernel\Support\ItemDeMenu;
+use Clube\Kernel\Support\Navegacao;
 use Clube\Modules\Identidade\Presentation\AcessoController;
 use Clube\Modules\Identidade\Presentation\ContaController;
 use Psr\Container\ContainerInterface;
@@ -28,6 +30,10 @@ final class IdentidadeModule implements ModuleInterface
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        $menu = $container->get(Navegacao::class);
+        $menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu('Minha conta', '/conta', 'conta', 90));
+        $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Conta', '/conta', 'conta', 90));
+
         $routes->get('/entrar', [AcessoController::class, 'mostrar'], ['public' => true]);
         $routes->post('/entrar', [AcessoController::class, 'entrar'], ['public' => true]);
         $routes->get('/entrar/continuar', [AcessoController::class, 'mostrarEtapa'], ['public' => true]);
