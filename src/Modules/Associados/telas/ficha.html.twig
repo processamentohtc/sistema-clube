@@ -25,6 +25,26 @@
         {% if pode('associados.editar') %}<a href="/associados/{{ a.id }}/editar" class="btn btn-primary acao-principal">Editar</a>{% endif %}
     </div>
 
+    {% set mensalidades = pode('mensalidades.ver') ? servico('mensalidades') : null %}
+    {% if mensalidades %}
+        {% set m = mensalidades.de(a.id) %}
+        <div class="cartao">
+            <h2>Mensalidades</h2>
+            {% if m %}
+                <p>{{ t.situacao({em_dia: 'certo', em_atraso: 'atencao', nao_encontrado: 'neutro'}[m.situacao.value], m.situacao.rotulo) }}</p>
+                <p class="suave">
+                    {% if m.emAbertoDesde %}Em aberto desde {{ m.emAbertoDesde|dia }}. {% endif %}
+                    Informação do sistema financeiro, de {{ m.conferidaEm|quando }}.{% if mensalidades.desatualizada(m) %} Ele não respondeu mais desde então.{% endif %}
+                </p>
+            {% else %}
+                <p class="suave">Ainda não conferidas.</p>
+            {% endif %}
+            <form method="post" action="/gestao/associados/{{ a.id }}/mensalidades">
+                <button type="submit" class="btn btn-outline-primary acao-principal">Conferir agora</button>
+            </form>
+        </div>
+    {% endif %}
+
     {% set inscricoes = pode('inscricoes.ver') ? servico('inscricoes') : null %}
     {% if inscricoes %}
         {% set atuais = inscricoes.doAssociado(a.id) %}

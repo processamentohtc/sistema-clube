@@ -106,7 +106,7 @@ final class ModulosTest extends SistemaCompletoTestCase
         self::assertCount(
             4,
             CodigoFonte::arquivos('database/migrations', '.php'),
-            'database/migrations guarda só a base antiga. Migration nova vai na pasta do módulo.',
+            'database/migrations guarda só a base antiga. Migration nova vai na pasta do módulo (ou, se for do núcleo, em src/Kernel/Database/migrations).',
         );
     }
 

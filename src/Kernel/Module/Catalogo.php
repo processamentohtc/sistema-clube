@@ -27,13 +27,17 @@ final class Catalogo
     }
 
     /**
-     * Pastas de migrations: a base do sistema e a de cada módulo.
+     * Pastas de migrations: a base antiga, a do núcleo e a de cada módulo.
      *
      * @return list<string>
      */
     public function migrations(): array
     {
-        return [$this->config->basePath . '/database/migrations', ...array_values($this->subpastas('migrations'))];
+        return [
+            $this->config->basePath . '/database/migrations',
+            dirname(__DIR__) . '/Database/migrations',
+            ...array_values($this->subpastas('migrations')),
+        ];
     }
 
     /**

@@ -15,6 +15,7 @@ use Clube\Kernel\Module\ModuleManager;
 use Clube\Tests\BancoDeTeste;
 use Nyholm\Psr7\ServerRequest;
 use PHPUnit\Framework\TestCase;
+use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -34,6 +35,7 @@ abstract class SistemaCompletoTestCase extends TestCase
     protected function tearDown(): void
     {
         $_SESSION = [];
+        @unlink(self::arquivoDoSimulador());
     }
 
     /**
@@ -46,10 +48,15 @@ abstract class SistemaCompletoTestCase extends TestCase
 
     /**
      * @param list<class-string> $modulos
+     * @param ClockInterface|null $relogio no lugar do relógio de verdade
      */
-    protected function subir(array $modulos): ContainerInterface
+    protected function subir(array $modulos, ?ClockInterface $relogio = null): ContainerInterface
     {
+        @unlink(self::arquivoDoSimulador());
         $container = ContainerFactory::create(self::configuracao());
+        if ($relogio !== null && $container instanceof \DI\Container) {
+            $container->set(ClockInterface::class, $relogio);
+        }
         $conexao = $container->get(Connection::class);
         BancoDeTeste::migrar($conexao);
         $container->get(Seeder::class)->run();
@@ -122,6 +129,14 @@ abstract class SistemaCompletoTestCase extends TestCase
         );
     }
 
+    /**
+     * Um por processo de teste, e apagado a cada subida: ninguém herda o que outro simulou.
+     */
+    protected static function arquivoDoSimulador(): string
+    {
+        return sys_get_temp_dir() . '/clube-legado-' . getmypid() . '.json';
+    }
+
     private static function configuracao(): Config
     {
         return new Config([
@@ -129,6 +144,7 @@ abstract class SistemaCompletoTestCase extends TestCase
             'database' => BancoDeTeste::vazio(),
             'auditoria' => BancoDeTeste::vazio(),
             'pagamentos' => ['provedor' => 'simulado', 'segredo' => 'segredo-de-teste'],
+            'legado' => ['fonte' => 'simulada', 'arquivo_do_simulador' => self::arquivoDoSimulador()],
             'autenticacao' => ['tentativas' => ['por_conta' => 2, 'por_endereco' => 3]]
                 + require CodigoFonte::raiz() . '/config/autenticacao.php',
             'seguranca' => ['inscricoes_publicas' => ['limite' => 1000]],

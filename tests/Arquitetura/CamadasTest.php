@@ -99,6 +99,17 @@ final class CamadasTest extends TestCase
         self::assertSame([], $problemas, 'Entre módulos, use só as interfaces e os eventos do Domain do outro.');
     }
 
+    public function testNinguemUsaOLegado(): void
+    {
+        $outros = array_values(array_filter(
+            [...CodigoFonte::arquivos('src/Modules', '.php'), ...CodigoFonte::arquivos('src/Shared', '.php')],
+            static fn (string $arquivo): bool => !str_starts_with($arquivo, 'src/Modules/Legado/'),
+        ));
+
+        $this->semDependencia($outros, ['Clube\\Modules\\Legado'], 'O formato do sistema em Delphi não sai do módulo Legado (ADR 0009). '
+            . 'Crie uma porta no Domain do seu módulo e faça o Legado responder a ela.');
+    }
+
     public function testModulosNaoDependemUmDoOutroEmCirculo(): void
     {
         $grafo = [];

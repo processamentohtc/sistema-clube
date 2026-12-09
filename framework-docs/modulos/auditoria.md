@@ -54,12 +54,12 @@ Requisição ─► AuditAccess (middleware)
 ## Corrente contra adulteração
 Cada registro leva o resumo (SHA-256) do próprio conteúdo com o do anterior. Alterar, apagar ou incluir um direto no banco aparece na conferência, com o número dele. Detecta; não impede. Limites no [ADR 0015](../adr/0015-auditoria-detalhada.md#o-que-a-corrente-não-resolve).
 
-| Comando | Para quê | Agendar |
+| Comando | Para quê | Roda sozinho |
 |---|---|---|
 | `php bin/console auditoria:conferir` | refaz a corrente. Se algo não confere, termina com erro e a tela de auditoria passa a mostrar o alerta | todo dia |
 | `php bin/console auditoria:descartar` | apaga o que passou do prazo (`AUDITORIA_GUARDA_ANOS`, 5 anos) | todo mês |
 
-A linha que `auditoria:conferir` mostra deve ser guardada **fora do servidor**. Os agendamentos entram no guia de instalação (E7); até lá, são manuais.
+A linha que `auditoria:conferir` mostra deve ser guardada **fora do servidor**. Os dois rodam sozinhos pelas [tarefas automáticas](tarefas.md), e o administrador é avisado se a trilha não conferir. Guardar a linha fora do servidor ainda é manual (E7).
 
 **Nunca mude `Corrente::COLUNAS`:** toda a trilha existente deixaria de conferir. Coluna nova que precise de proteção exige uma segunda versão do cálculo.
 

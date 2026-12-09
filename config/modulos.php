@@ -19,4 +19,7 @@ return [
     \Clube\Modules\Hello\HelloModule::class,
     \Clube\Modules\DesignSystem\DesignSystemModule::class,
     \Clube\Modules\Setores\SetoresModule::class,
+    \Clube\Modules\Mensalidades\MensalidadesModule::class,
+    \Clube\Modules\Legado\LegadoModule::class,
+    \Clube\Modules\Tarefas\TarefasModule::class,
 ];

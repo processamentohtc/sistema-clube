@@ -1,0 +1,27 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Mensalidades · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" with {tela: 'Mensalidades'} %}{% endblock %}
+
+{% block conteudo %}
+    <section class="cartao">
+        {% if m and m.situacao.value == 'em_dia' %}
+            <p>{{ t.situacao('certo', 'Em dia') }}</p>
+            <p>Suas mensalidades estão em dia. Obrigado!</p>
+        {% elseif m and m.situacao.value == 'em_atraso' %}
+            <p>{{ t.situacao('atencao', 'Em aberto') }}</p>
+            <p>Consta mensalidade em aberto{% if m.emAbertoDesde %} desde {{ m.emAbertoDesde|dia }}{% endif %}.</p>
+            <p>Se você já pagou, a confirmação do banco pode levar alguns dias. Em caso de dúvida, fale com a secretaria.</p>
+        {% else %}
+            <p>Ainda não temos a situação das suas mensalidades aqui. Se precisar, fale com a secretaria.</p>
+        {% endif %}
+
+        {% if m and m.situacao.value != 'nao_encontrado' %}
+            <p class="suave">Informação de {{ m.conferidaEm|quando }}.{% if consulta.desatualizada(m) %} Não conseguimos atualizá-la desde então.{% endif %}</p>
+        {% endif %}
+    </section>
+
+    {{ t.voltar('/portal', 'Voltar ao início') }}
+{% endblock %}

@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Clube\Kernel;
 
 use Clube\Kernel\Audit\AuditSubscriber;
+use Clube\Kernel\Audit\TarefaDeConferir;
+use Clube\Kernel\Audit\TarefaDeDescartar;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Container\ContainerFactory;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Module\ModuleManager;
+use Clube\Kernel\Tarefas\RegistroDeTarefas;
 use Dotenv\Dotenv;
 use Psr\Container\ContainerInterface;
 
@@ -43,6 +46,7 @@ final class Application
 
         $app = new self($basePath, $container);
         $app->registerCoreListeners();
+        $app->registerCoreTasks();
         $app->registerModules($config);
 
         return $app;
@@ -56,6 +60,13 @@ final class Application
     {
         $events = $this->container->get(EventDispatcher::class);
         $this->container->get(AuditSubscriber::class)->subscribe($events);
+    }
+
+    private function registerCoreTasks(): void
+    {
+        $tarefas = $this->container->get(RegistroDeTarefas::class);
+        $tarefas->registrar('auditoria.conferir', TarefaDeConferir::class, cadaMinutos: 24 * 60);
+        $tarefas->registrar('auditoria.descartar', TarefaDeDescartar::class, cadaMinutos: 30 * 24 * 60);
     }
 
     private function registerModules(Config $config): void

@@ -117,18 +117,23 @@ final class SessionAuth
 
     /**
      * Para {@see Recados}: um texto que só a tela deste endereço mostra. Sem sessão, não guarda.
+     *
+     * @param array{tipo:string, texto:string} $recado
      */
-    public function guardarRecado(string $endereco, string $texto): void
+    public function guardarRecado(string $endereco, array $recado): void
     {
         $this->retomarSessao();
         if (PHP_SAPI === 'cli' || session_status() === PHP_SESSION_ACTIVE) {
-            $_SESSION[self::RECADO] = [$endereco => $texto] + $this->recados();
+            $_SESSION[self::RECADO] = [$endereco => $recado] + $this->recados();
             // O de uma tela que nunca chegou a abrir não se acumula.
             $_SESSION[self::RECADO] = array_slice($_SESSION[self::RECADO], 0, self::MAXIMO_DE_RECADOS, true);
         }
     }
 
-    public function tirarRecado(string $endereco): ?string
+    /**
+     * @return array{tipo:string, texto:string}|null
+     */
+    public function tirarRecado(string $endereco): ?array
     {
         $this->retomarSessao();
         $recado = $this->recados()[$endereco] ?? null;
@@ -140,7 +145,7 @@ final class SessionAuth
     }
 
     /**
-     * @return array<string,string> endereço => texto
+     * @return array<string,array{tipo:string, texto:string}> por endereço
      */
     private function recados(): array
     {

@@ -35,7 +35,7 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
    Leia **só** com `Kernel\Entrada` (exemplo em `framework-docs/convencoes.md`); escape na saída conforme o destino.
    Nunca use `|raw` nem monte SQL com texto. Rota de escrita nova exige um exemplo em `tests/Modules/<Nome>/exemplos.php`.
 8. **O que vem de fora entra por porta e adaptador** (ADRs `0004`, `0008`, `0009`, `0012`) — provedor, meio de login, confirmação
-   facial, legado em Delphi 7/Firebird (**não integrar ainda**). O domínio nunca conhece o formato do outro sistema, e todo adaptador tem um simulado para desenvolver.
+   facial, legado em Delphi 7/Firebird (**não integrar ainda**; a base está pronta, com simulador: `framework-docs/ligar-o-legado.md`). O domínio nunca conhece o formato do outro sistema, e todo adaptador tem um simulado para desenvolver.
 9. **O banco pode mudar** (ADR `0007`) — SQLite, PostgreSQL e MariaDB, todos testados. SQL padrão e migrations
    com `Esquema`/`Tabela`; horário vem da aplicação (`Carimbo`).
 10. **Bootstrap 5 local, sem CDN** (ADR `0010`) — e **design system obrigatório** (ADR `0016`): a tela só monta componentes; cor, canto e medida
@@ -66,9 +66,9 @@ config/         modulos.php (módulos ligados), auditoria.php (banco separado), 
 database/       migrations da base antiga; as novas ficam na pasta de cada módulo
 public/         front controller; assets/ = tema (clube.css), comportamentos (clube.js) e terceiros (vendor/)
 resources/views twig comum (layout, menus, componentes); as telas ficam na pasta de cada módulo
-src/Kernel/     núcleo: Http, Auth, Audit, Database, Console, Support
+src/Kernel/     núcleo: Http, Auth, Audit, Database, Tarefas, Integracao, Console, Support
 src/Shared/     objetos de valor usados por mais de um módulo (Cpf, Dinheiro)
-src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Setores, Hello, DesignSystem (só em desenvolvimento)
+src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Setores, Mensalidades, Legado, Tarefas, Hello, DesignSystem (só em desenvolvimento)
 tests/          PHPUnit; tests/Arquitetura = regras do projeto na forma de teste; tests/celular = telas em navegadores (só no GitHub)
 framework-docs/ guia, convenções, ADRs, docs por módulo
 ```
@@ -85,7 +85,8 @@ composer serve                  # http://127.0.0.1:8080
 ```
 
 Comandos do console: `modulo:criar`, `db:migrate` (tabelas e permissões), `db:seed` (demonstração, só em desenvolvimento),
-`conta:administrador` (primeira conta), `auditoria:conferir` (adulteração), `auditoria:descartar` (mais de 5 anos), `api:token <email> "<rótulo>"`, `app:sobre`.
+`conta:administrador` (primeira conta), `tarefas:rodar` (tudo o que é automático; agendar a cada minuto), `legado:simular` (mensalidades, só em desenvolvimento),
+`auditoria:conferir` (adulteração), `auditoria:descartar` (mais de 5 anos), `api:token <email> "<rótulo>"`, `app:sobre`.
 
 > **Ambiente Windows / PHP 8.5 (observação desta base):** o CLI pode subir sem `openssl`/`curl`.
 > O **Composer** precisa das duas (`curl` é obrigatório no 8.5) e os **testes** precisam de `openssl`.
@@ -141,7 +142,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**458 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**510 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -150,6 +151,8 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 > contorne nem repita. Ao mexer nela, desligue cada regra de propósito e confirme que `AdministracaoDeContasTest` acusa.
 
 > **Resposta a cada ação:** `Recados::deixar('Alterações salvas.')` antes de redirecionar.
+
+> **Trabalho fora da tela** é uma tarefa automática (ADR `0020`, `framework-docs/modulos/tarefas.md`): repetir não pode duplicar nada. Nunca crie outro agendamento.
 
 > **Recusas:** em um controller, `throw new NaoEncontrado('...')`; a tela sai pronta. Nunca monte uma resposta 4xx à mão.
 
@@ -161,8 +164,9 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Acessibilidade: falta **QA tela a tela** de WCAG AA (contraste medido, zoom, leitor de tela, alvos ≥44px).
 - Teste em um iPhone de verdade **adiado pelo clube**, que não tem um agora (lista em `planejamento.md`). Teste só no tamanho de iPhone.
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
-- API só leitura, um recurso; auditoria síncrona (fila é refinamento).
-- `auditoria:conferir` e `auditoria:descartar` ainda não estão agendados (E7).
+- API só leitura, um recurso; auditoria gravada na hora, sem fila.
+- **Nada automático acontece sem `tarefas:rodar` agendado** no servidor; entra no guia de instalação (E7).
+- Mensalidades só com simulador; ninguém é restringido por atraso (o clube precisa decidir).
 - Ninguém é avisado de evento cancelado, inscrição cancelada ou vaga que surgiu: depende de Notificações.
 - Sem envio de e-mail: o link de senha é entregue por quem administra (WhatsApp), e ninguém é avisado de mudança na própria conta.
 - **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
@@ -170,7 +174,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E6, E7...). Depois, Fase 3 do produto:
+**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E7...). Depois, Fase 3 do produto:
 Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

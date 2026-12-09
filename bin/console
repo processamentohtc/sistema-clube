@@ -12,6 +12,7 @@ use Clube\Kernel\Console\DbMigrateCommand;
 use Clube\Kernel\Console\DbRecriarCommand;
 use Clube\Kernel\Console\DbSeedCommand;
 use Clube\Kernel\Console\ModuloCriarCommand;
+use Clube\Kernel\Console\TarefasRodarCommand;
 use Clube\Kernel\Module\Catalogo;
 use Symfony\Component\Console\Application as Console;
 
@@ -29,6 +30,7 @@ $console->add($app->get(ApiTokenCommand::class));
 $console->add($app->get(ModuloCriarCommand::class));
 $console->add($app->get(AuditoriaConferirCommand::class));
 $console->add($app->get(AuditoriaDescartarCommand::class));
+$console->add($app->get(TarefasRodarCommand::class));
 foreach ($app->get(Catalogo::class)->instalados() as $modulo) {
     foreach ($modulo->comandos() as $comando) {
         $console->add($app->get($comando));

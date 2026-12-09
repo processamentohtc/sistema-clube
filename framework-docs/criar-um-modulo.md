@@ -67,8 +67,10 @@ Nesta ordem, rodando `composer test` a cada passo:
 | Cartão no início do associado | `DestaquesDoPortal` | `AgendaDoAssociado` |
 | Pedir o motivo de algo grave | `justificar.html.twig` e `$l->justificativa()` | `EventoController` |
 | Baixar uma planilha | `Planilha` | `AuditoriaController` |
+| Fazer algo fora da tela, ou de tempos em tempos | uma `Tarefa`, em `RegistroDeTarefas` ([como](modulos/tarefas.md)) | `AtualizarMensalidades` |
+| Saber se as mensalidades estão em dia | `MensalidadesRepository`; na dúvida, não restrinja | ficha do associado |
 | Comando no terminal | `comandos()` | `CriarAdministradorCommand` |
-| Falar com um sistema de fora | interface no `Domain`, adaptador real e simulado na `Infrastructure` | `GatewayPagamento` |
+| Falar com um sistema de fora | interface no `Domain`, adaptador real e simulado na `Infrastructure` | `GatewayPagamento`, `FonteDeMensalidades` |
 | Escolher a implementação por configuração | função em `ligacoes()` | `PagamentosModule` |
 
 Nunca use a tabela, o repositório ou o controller de outro módulo. Nunca crie dependência em círculo: um dos lados vira evento.

@@ -21,9 +21,14 @@ Implementado no repositório (ver [módulo Api](modulos/api.md)):
 - Endpoints de leitura: `GET /api/v1/associados` e `GET /api/v1/associados/{id}`.
 - Toda chamada à API é **auditada** automaticamente (banco separado), atribuída ao usuário do token.
 
-Itens 1 (paginação/idempotência), 3 (webhooks/fila) e 4 (gateways) seguem como evolução.
+## O que já existe (consumir outro sistema)
+- **Porta e adaptador** para cada sistema, sempre com um simulado: [pagamentos](modulos/pagamentos.md) e [mensalidades](modulos/mensalidades.md).
+- **Fila com repetição segura** e rotinas ([tarefas automáticas](modulos/tarefas.md)).
+- **Vínculos** entre a chave de lá e a nossa (`Kernel\Integracao\Vinculos`).
+
+Para um sistema novo, siga o desenho do [módulo Legado](modulos/legado.md): uma porta no domínio de quem precisa, e um módulo que traduz.
+
+Paginação e escrita pela API, e webhooks para avisar outros sistemas, seguem como evolução.
 
 ## Caso concreto: sistema financeiro
-Mensalidades/financeiro **não são construídos** aqui; ficam no sistema atual da empresa + banco. A relação será por **integração de consulta**: o portal poderá exibir a *situação* do associado (adimplente/inadimplente) obtida do financeiro, via gateway + ACL, sem reconstruir cobrança.
-
-> Detalhe: ver doc 16 §13 (integração futura) e doc 17 (MVP) da especificação.
+Mensalidades **não são construídas** aqui; ficam no sistema em Delphi e no banco. O portal mostra a *situação* do associado, consultada por uma porta e traduzida pelo módulo Legado. Hoje, com um simulador. [Como ligar o real](ligar-o-legado.md).

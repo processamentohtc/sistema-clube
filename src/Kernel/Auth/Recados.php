@@ -17,21 +17,27 @@ final class Recados
 {
     private string $aqui = '';
 
-    private ?string $novo = null;
+    /** @var array{tipo:string, texto:string}|null */
+    private ?array $novo = null;
 
     public function __construct(private readonly SessionAuth $sessao)
     {
     }
 
-    public function deixar(string $texto): void
+    /**
+     * @param 'certo'|'atencao' $tipo atenção: foi até onde dava, e a pessoa precisa saber
+     */
+    public function deixar(string $texto, string $tipo = 'certo'): void
     {
-        $this->novo = $texto;
+        $this->novo = ['tipo' => $tipo, 'texto' => $texto];
     }
 
     /**
      * O recado desta tela, que é então esquecido.
+     *
+     * @return array{tipo:string, texto:string}|null
      */
-    public function tirar(): ?string
+    public function tirar(): ?array
     {
         return $this->sessao->tirarRecado($this->aqui);
     }

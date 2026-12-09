@@ -1,0 +1,31 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Tarefas automáticas · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Tarefas automáticas'} %}{% endblock %}
+
+{% block conteudo %}
+    <p>O que o sistema faz sozinho, como buscar a situação das mensalidades. Quando algo falha, ele tenta de novo várias vezes. Só aparece aqui o que não deu certo.</p>
+
+    {% for p in paradas %}
+        <div class="cartao">
+            <h2>{{ p.titulo }}</h2>
+            <p>{{ t.situacao('erro', 'Parada desde ' ~ p.tarefa.paradaEm|quando) }}</p>
+            <p>{{ p.tarefa.erro }}</p>
+            <div class="acoes">
+                <form method="post" action="/gestao/tarefas/{{ p.tarefa.id }}/repetir">
+                    <button type="submit" class="btn btn-primary acao-principal">Tentar de novo</button>
+                </form>
+                <a class="btn btn-outline-danger acao-principal" href="/gestao/tarefas/{{ p.tarefa.id }}/descartar">Descartar</a>
+            </div>
+        </div>
+    {% else %}
+        <p class="cartao">{{ t.situacao('certo', 'Nada parado') }}</p>
+    {% endfor %}
+
+    <dl class="dados">
+        <dt>Esperando a vez</dt><dd>{{ esperando }}</dd>
+        <dt>Última vez que o servidor rodou</dt><dd>{{ ultima ? ultima|quando : 'Nunca. Falta agendar o comando no servidor' }}</dd>
+    </dl>
+{% endblock %}

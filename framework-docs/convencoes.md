@@ -60,7 +60,7 @@ Celular primeiro ([ADR 0014](adr/0014-celular-primeiro.md)), com Bootstrap local
 - **Listas** têm busca e páginas: `Entrada::daLista($request)`, `f.busca(...)`, `t.paginas(...)` e, no repositório, `TextoDeBusca` e `Pagina`. Modelo: `Setores`.
 - **Filtro de uma lista:** `Entrada::filtroDaLista($request, 'situacao', $opcoes)` e `t.filtros(...)`. Modelo: `Associados`.
 - **Lista pequena por natureza**, já na memória: `Pagina::de($linhas, $pagina)` e `TextoDeBusca::acha($termo, $texto)`. Modelo: inscritos de um evento.
-- **Diga que deu certo.** Antes de redirecionar, `$this->recados->deixar('Associado cadastrado.')`. Aparece uma vez, no alto da próxima tela.
+- **Diga que deu certo.** Antes de redirecionar, `$this->recados->deixar('Associado cadastrado.')`. Aparece uma vez, no alto da próxima tela. Se algo não saiu como a pessoa esperava, `deixar($texto, 'atencao')`.
 - **Só ofereça o que a pessoa pode fazer:** `{% if pode('setores.editar') %}`. É conforto; quem barra é a rota.
 - **Algo de outro módulo na tela:** `{% set pagamentos = servico('pagamentos') %}`, nulo se ele estiver desligado.
 - **Tela nova** entra em `tests/Modules/<Nome>/telas.json`; fluxo com vários passos, em `tests/celular/fluxos.spec.js`.
@@ -171,6 +171,12 @@ O usuário precisa poder criar bancos. Só bancos `clube_teste_*`, criados pelos
 - Novo meio de login: siga o roteiro do [módulo Identidade](modulos/identidade.md#acrescentar-um-meio). Nunca confira senha fora dele.
 - Regra sobre quem pode mexer em quem: `Autoridade`, no módulo Identidade ([ADR 0019](adr/0019-administracao-de-contas.md)). Nunca a repita em uma tela.
 - Ação sensível que precisa de "é você mesmo?": injete `ConfirmacaoDeIdentidade`. Modelo: `TrocarSenha`.
+
+## Trabalho fora da tela
+Falar com outro sistema, enviar mensagem, conferir algo de tempos em tempos: é uma **tarefa automática**, nunca parte do clique nem um agendamento novo no servidor. Como fazer: [tarefas](modulos/tarefas.md#criar-uma-tarefa-no-seu-módulo). Modelo: `AtualizarMensalidades`.
+
+## Outro sistema
+Uma porta no `Domain` de quem precisa, um módulo que traduz, um adaptador simulado e a mesma bateria de contrato para todos. As telas leem uma cópia nossa, com a data. Modelo: [Mensalidades](modulos/mensalidades.md) e [Legado](modulos/legado.md).
 
 ## Recado para a equipe
 Um módulo mostra um aviso no topo das telas internas registrando uma fonte em `AvisosInternos`, no `register()`. Modelo: `AvisoDeInscricoesBarradas`.

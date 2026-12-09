@@ -12,11 +12,11 @@
 | **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
 | **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 a E5.4 concluídas; falta a E5.5 |
-| **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | planejada; sem conexão real por enquanto |
+| **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | ✅ concluída em 08/12/2026; sem conexão real, por decisão do clube |
 | **E7** | Pronto para publicar, no clube ou fora | ⏳ E7.1 (usuários e papéis) concluída; o restante é obrigatório antes do uso real |
 | **E8** | Módulos completos em si mesmos | ✅ concluída em 08/12/2026 |
 
-**Ordem sugerida para fechar a fundação:** E6 (base de integração) → restante da E7 → E5.5.
+**Ordem sugerida para fechar a fundação:** restante da E7 (pronto para publicar) → E5.5.
 
 Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube. A E7 pode esperar até perto da publicação.
 
@@ -189,6 +189,14 @@ O que o teste automático não alcança. Quinze minutos bastam:
 - Porta no domínio para a **situação das mensalidades**, tabela de vínculo entre identificadores, filas com repetição segura, adaptador **simulado** e roteiro para ligar o Firebird.
 - **Fora desta fase:** qualquer conexão com o sistema em Delphi.
 - **Pronto quando:** o portal mostra a situação vinda do simulado; com ele "fora do ar", mostra a última conhecida e se atualiza sozinho na volta.
+- **Entregue:**
+  - [tarefas automáticas](modulos/tarefas.md): fila no próprio banco, que repete sozinha o que falhou e chama uma pessoa quando não adianta ([ADR 0020](adr/0020-tarefas-automaticas.md)). Um só agendamento no servidor, para tudo;
+  - [mensalidades](modulos/mensalidades.md) no portal e na ficha, com "Conferir agora" para o balcão;
+  - [módulo Legado](modulos/legado.md), com a tradução e o simulador, e vínculos entre a chave de lá e a nossa;
+  - [roteiro](ligar-o-legado.md) para ligar o sistema em Delphi, com as perguntas a fazer.
+- **De quebra:** a conferência diária da auditoria e o descarte após 5 anos passaram a rodar sozinhos, e o administrador é avisado se algo falhar.
+- **Verificado:** mais de um dia com o outro sistema fora do ar, e a volta sem ninguém mexer; quatro processos disputando a fila nos três bancos; cada proteção contra mostrar a dívida de outra pessoa desligada de propósito, e o teste acusando.
+- **Falta o clube decidir:** quando ligar o real e o que muda para quem está em atraso. Hoje, nada é restrito.
 
 ### E7 — Pronto para publicar
 - **E7.1 Usuários e papéis pela tela. ✅ concluída em 08/12/2026** ([ADR 0019](adr/0019-administracao-de-contas.md)):
@@ -199,7 +207,9 @@ O que o teste automático não alcança. Quinze minutos bastam:
   - as telas deixaram de oferecer botões que a pessoa não pode usar (`pode()`).
   - **Corrigido no caminho:** associado excluído continuava com a conta do portal ativa; a auditoria guardava endereços secretos de convites e comprovantes, que abrem para quem os conhece.
 - **E-mail:** avisar a dona da conta quando alguém gerar um link ou mudar o acesso dela; "esqueci minha senha" sem passar pela secretaria.
-- **Auditoria:** agendar `auditoria:conferir` (todo dia) e `auditoria:descartar` (todo mês), avisar alguém quando a conferência falhar e guardar a última linha conferida **fora do servidor**.
+- **Agendar `tarefas:rodar`** a cada minuto, no guia de instalação, e cobrar isso na conferência do ambiente.
+- **Auditoria:** guardar a última linha conferida **fora do servidor**.
+- **LGPD:** a cópia de dados que o associado baixa deve incluir inscrições e mensalidades, não só o cadastro.
 - Registro do servidor web sem os endereços secretos (`/senha/`, `/convite/`, `/inscricao/`) e sem o que vem depois do `?`: a busca de associados pode levar um CPF.
 - `APP_URL`, HTTPS obrigatório em produção e área interna limitável por rede.
 - Comando que confere o ambiente e recusa configuração insegura. (Dados de demonstração em produção já são recusados, desde a E8.)
