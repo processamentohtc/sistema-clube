@@ -26,8 +26,8 @@
                 {{ f.campo('email', 'E-mail', valores, erros, {type: 'email', maxlength: 254, autocomplete: 'email'}) }}
                 {{ f.campo('telefone', 'Telefone', valores, erros, {type: 'tel', maxlength: 30, autocomplete: 'tel', placeholder: '(00) 00000-0000'}) }}
                 {% set consentimento %}Li e concordo com a
-                    <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
-                    e autorizo o tratamento dos meus dados para esta inscrição (LGPD). *{% endset %}
+                    <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade (abre em outra aba)</a>
+                    e autorizo o tratamento dos meus dados para esta inscrição (LGPD). <span class="obrigatorio">(obrigatório)</span>{% endset %}
                 {{ f.marcar('consentimento', consentimento, valores.consentimento|default('') != '', {required: true}) }}
                 <button type="submit" class="btn btn-primary w-100">Confirmar inscrição</button>
             </form>

@@ -41,8 +41,8 @@
 
             {% if not edicao %}
                 {% set consentimento %}Li e concordo com a
-                    <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>
-                    e autorizo o tratamento dos dados para fins de associação (LGPD). *{% endset %}
+                    <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade (abre em outra aba)</a>
+                    e autorizo o tratamento dos dados para fins de associação (LGPD). <span class="obrigatorio">(obrigatório)</span>{% endset %}
                 {{ f.marcar('consentimento', consentimento, valores.consentimento|default('') != '', {required: true}) }}
             {% endif %}
 

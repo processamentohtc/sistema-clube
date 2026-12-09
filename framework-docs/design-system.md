@@ -16,8 +16,8 @@ Cores e estilo vêm do [site do clube](https://www.harmoniatenisclube.com.br/) e
 
 | Valor | Cor | Uso | Contraste no branco |
 |---|---|---|---|
-| `--clube-primaria` | saibro `#b55233` | botão principal, foco | 5,0 |
-| `--clube-primaria-escura` | `#9c4329` | links, item atual do menu | 6,5 |
+| `--clube-primaria` | saibro `#b55233` | botão principal | 5,0 |
+| `--clube-primaria-escura` | `#9c4329` | links, item atual do menu, contorno do foco | 6,5 |
 | `--clube-primaria-clara` | `#f8ebe5` | fundo do item atual | — |
 | `--clube-tinta` | `#1f2937` | texto | 14,7 |
 | `--clube-suave` | `#4b5563` | texto de apoio | 7,6 |
@@ -99,6 +99,8 @@ Todo `type="password"` ganha o olho sozinho. Espaços usam as classes do Bootstr
 
 **Mudar a identidade:** só o bloco VALORES e a pasta `identidade/`. Confira o contraste: 4,5 para texto, 3 para borda de campo.
 
+**Acessibilidade de um componente novo:** navegue até ele com Tab, acione com Enter e espaço, e leia [o que é garantido](acessibilidade-e-lgpd.md#acessibilidade). Nunca apague o contorno do foco.
+
 ## Travas
 
 | O que impede | Onde |
@@ -106,4 +108,5 @@ Todo `type="password"` ganha o olho sozinho. Espaços usam as classes do Bootstr
 | Estilo ou script escrito na tela | `TelasTest` e a política de conteúdo do navegador, que os recusa |
 | Campo ou botão fora dos componentes | `TelasTest` |
 | Cor ou canto fora do bloco VALORES; um terceiro canto | `TelasTest` |
+| Barreira de acessibilidade, contraste baixo, foco invisível ou escondido, texto cortado | `tests/celular/acessibilidade.spec.js`, em cada tela |
 | Campo diferente do vizinho; canto errado em campo, botão, aviso, grupo ou cartão | `tests/celular`, medido no navegador em cada tela |

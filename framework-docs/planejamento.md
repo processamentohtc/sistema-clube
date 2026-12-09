@@ -11,12 +11,12 @@
 | **E2** | Toda entrada é hostil | ✅ concluída em 08/12/2026 |
 | **E3** | Banco de dados substituível (SQLite, PostgreSQL e MariaDB) | ✅ concluída em 08/12/2026 |
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
-| **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 a E5.4 concluídas; falta a E5.5 |
+| **E5** | Interface em Bootstrap 5 local, celular primeiro | ✅ concluída em 09/12/2026; falta usar um leitor de tela e um iPhone de verdade |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | ✅ concluída em 08/12/2026; sem conexão real, por decisão do clube |
 | **E7** | Pronto para publicar, no clube ou fora | ✅ concluída em 08/12/2026; falta o clube escolher onde hospedar |
 | **E8** | Módulos completos em si mesmos | ✅ concluída em 08/12/2026 |
 
-**Falta para fechar a fundação:** E5.5 (revisão de teclado, contraste e leitor de tela).
+**A fundação está concluída.** Agora dependem do clube: a hospedagem, o provedor de pagamento e um iPhone para teste.
 
 Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube.
 
@@ -134,7 +134,7 @@ Cada etapa é publicada sozinha, com as telas conferidas em tamanho de iPhone no
 | **E5.2** Associado e convidado | desenho dos fluxos de eventos, inscrição, pagamento, comprovante, meus dados; telas de "sessão encerrada", "não encontrado" e erro; ícone para a Tela de Início. **Concluída** | quem mais usa celular |
 | **E5.3** Equipe | desenho dos fluxos de associados, eventos, inscritos e pagamentos; busca e páginas nas listas. **Concluída** | secretaria e diretoria |
 | **E5.4** Auditoria | registro afetado, antes e depois, ações sensíveis, período, histórico do registro, exportação, menos ruído (ADR 0015) e a tela nova. **Concluída** | diretoria |
-| **E5.5** Fechamento | revisão de teclado, contraste medido e leitor de tela; o VoiceOver depende de um iPhone | todos |
+| **E5.5** Fechamento | revisão de teclado, contraste medido e leitor de tela; o VoiceOver depende de um iPhone. **Concluída** | todos |
 
 **Entregue na E5.1**
 - Bootstrap 5.3.9 e ícones no repositório, com origem, licença e hash em `public/assets/vendor/versoes.json`.
@@ -172,6 +172,16 @@ Cada etapa é publicada sozinha, com as telas conferidas em tamanho de iPhone no
 - **Tela nova:** período, busca, módulo e só o que merece atenção; planilha e PDF, com a exportação também registrada.
 - **Para os próximos módulos:** `Fato`, `Justificativa`, `Planilha`, `t.historico()` e a tela comum que pede o motivo. O gerador já cria tudo isso.
 - **Corrigido no caminho:** o CPF completo aparecia nas frases; salvar sem mudar nada contava como alteração; dava para cancelar um evento sem querer, trocando uma opção do formulário.
+
+**Entregue na E5.5** ([acessibilidade](acessibilidade-e-lgpd.md#acessibilidade))
+- Todas as telas percorridas só com o teclado e medidas pela axe-core, a cada envio, em quatro aparelhos.
+- **Corrigido:**
+  - o contorno do foco **não aparecia** nos botões principais nem nos campos. O Bootstrap o apagava, e a documentação dizia o contrário;
+  - a sessão terminava em 24 minutos, sem aviso, e quem preenchia um formulário longo perdia tudo;
+  - o recado de "salvo" era mostrado, mas não dito pelo leitor de tela; um envio recusado deixava a pessoa no alto da página, sem saber o que houve;
+  - com o teclado, um botão podia ficar atrás da barra inferior; o botão Menu não respondia à barra de espaço; fechar uma pergunta perdia o lugar na página;
+  - o asterisco de campo obrigatório não era explicado.
+- **Verificado:** sete defeitos postos de propósito, todos acusados.
 
 **Ainda não existe:** aviso por e-mail de que a inscrição foi confirmada (depende de Notificações) e "continuar conectado". No ícone da Tela de Início, a pessoa pode precisar entrar de novo.
 

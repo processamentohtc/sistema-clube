@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Clube\Kernel\Auth;
 
+use Clube\Kernel\Config\Config;
 use Clube\Kernel\Database\Connection;
+use Psr\Clock\ClockInterface;
 
 /**
  * A sessão de quem já provou quem é (web). Não sabe COMO a pessoa provou: isso é dos
  * meios de autenticação (ADR 0008). Guarda só o id e recarrega os dados do banco a
  * cada requisição, que é a fonte da verdade.
+ *
+ * Termina por falta de uso (autenticacao.sessao_minutos). A tela avisa antes e deixa continuar.
  */
 final class SessionAuth
 {
@@ -17,10 +21,19 @@ final class SessionAuth
     private const string VERSAO = 'versao';
     private const string PENDENTE = 'acesso_pendente';
     private const string RECADO = 'recados';
+    private const string EM_USO = 'em_uso';
     private const int MAXIMO_DE_RECADOS = 10;
 
-    public function __construct(private readonly Connection $connection)
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly Config $config,
+        private readonly ClockInterface $relogio,
+    ) {
+    }
+
+    public function minutos(): int
     {
+        return max(10, (int) $this->config->get('autenticacao.sessao_minutos', 120));
     }
 
     /**
@@ -33,6 +46,13 @@ final class SessionAuth
         if (!is_int($id)) {
             return null;
         }
+        $agora = $this->relogio->now()->getTimestamp();
+        if ($agora - (int) ($_SESSION[self::EM_USO] ?? 0) > $this->minutos() * 60) {
+            $_SESSION = [];
+
+            return null;
+        }
+        $_SESSION[self::EM_USO] = $agora;
 
         $row = $this->connection->db()->fetchAssociative(
             'SELECT id, nome, email, is_admin, operacional, associado_id, versao_sessao
@@ -62,6 +82,7 @@ final class SessionAuth
         $this->iniciarSessao();
         $_SESSION = [
             self::USUARIO => $usuarioId,
+            self::EM_USO => $this->relogio->now()->getTimestamp(),
             self::VERSAO => (int) $this->connection->db()
                 ->fetchOne('SELECT versao_sessao FROM usuarios WHERE id = ?', [$usuarioId]),
         ];
@@ -169,7 +190,16 @@ final class SessionAuth
     private function iniciarSessao(): void
     {
         if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
+            // Pasta própria: na do sistema operacional, uma faxina apagaria as sessões em 24 minutos.
+            $pasta = $this->config->basePath . '/storage/sessoes';
+            if (!is_dir($pasta)) {
+                @mkdir($pasta, 0700, true);
+            }
             session_start([
+                'save_path' => $pasta,
+                'gc_maxlifetime' => $this->minutos() * 60,
+                'gc_probability' => 1,
+                'gc_divisor' => 100,
                 'use_strict_mode' => true,
                 'cookie_httponly' => true,
                 'cookie_samesite' => 'Lax',

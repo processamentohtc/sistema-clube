@@ -70,10 +70,39 @@
         caixa.append(botao);
     };
 
+    /* ---------------------------------------------------------- Falar com o leitor de tela
+       O que muda na tela sem a pessoa pedir precisa ser dito. Só é lido o que aparece DEPOIS de a
+       página abrir: por isso a demora, e por isso o recado de "salvo" também passa por aqui. */
+    const voz = document.getElementById('voz');
+    const dizer = (texto) => {
+        if (voz) {
+            voz.textContent = '';
+            setTimeout(() => { voz.textContent = texto; }, 400);
+        }
+    };
+
+    document.querySelectorAll('[data-dizer] .aviso').forEach((aviso) => dizer(aviso.textContent.trim()));
+
+    // O envio foi recusado: a pessoa é levada ao motivo, e o nome da página já avisa.
+    const recusa = document.querySelector('main .aviso-erro[role="alert"]');
+    if (recusa && !recusa.closest('[data-exemplo]')) {
+        document.title = `Erro: ${document.title}`;
+        recusa.tabIndex = -1;
+        recusa.focus();
+    }
+
+    // Um link que se apresenta como botão responde também à barra de espaço, como os outros.
+    document.addEventListener('keydown', (evento) => {
+        if (evento.key === ' ' && evento.target.matches('a[role="button"]')) {
+            evento.preventDefault();
+            evento.target.click();
+        }
+    });
+
     /* ---------------------------------------------------------- Confirmar antes de agir
        <form data-confirmar="Pergunta" data-confirmar-acao="Excluir">. O texto é só texto:
        nada do que ele contém é interpretado. */
-    const confirmar = (pergunta, acao) => new Promise((responder) => {
+    const confirmar = (pergunta, acao, { recusar = 'Voltar', classe = 'btn-danger', comecaNoSim = false } = {}) => new Promise((responder) => {
         const janela = document.createElement('div');
         janela.className = 'modal fade';
         janela.tabIndex = -1;
@@ -81,21 +110,25 @@
         janela.setAttribute('aria-describedby', 'pergunta-da-confirmacao');
         janela.innerHTML = '<div class="modal-dialog modal-dialog-centered"><div class="modal-content">'
             + '<div class="modal-body"><p class="mb-0" id="pergunta-da-confirmacao"></p></div>'
-            + '<div class="modal-footer flex-nowrap"><button type="button" class="btn btn-outline-primary flex-fill" data-bs-dismiss="modal">Voltar</button>'
-            + '<button type="button" class="btn btn-danger flex-fill"></button></div></div></div>';
+            + '<div class="modal-footer flex-nowrap"><button type="button" class="btn btn-outline-primary flex-fill" data-bs-dismiss="modal"></button>'
+            + '<button type="button" class="btn flex-fill" data-sim></button></div></div></div>';
         janela.querySelector('p').textContent = pergunta;
-        const sim = janela.querySelector('.btn-danger');
+        const nao = janela.querySelector('[data-bs-dismiss]');
+        nao.textContent = recusar;
+        const sim = janela.querySelector('[data-sim]');
+        sim.classList.add(classe);
         sim.textContent = acao;
 
         let resposta = false;
+        const deOnde = document.activeElement;
         const modal = new window.bootstrap.Modal(janela);
         sim.addEventListener('click', () => { resposta = true; modal.hide(); });
         janela.addEventListener('shown.bs.modal', () => {
             // O Bootstrap marca como janela comum; esta exige resposta, e o leitor de tela avisa.
             janela.setAttribute('role', 'alertdialog');
-            janela.querySelector('[data-bs-dismiss]').focus();
+            (comecaNoSim ? sim : nao).focus();
         });
-        janela.addEventListener('hidden.bs.modal', () => { modal.dispose(); janela.remove(); responder(resposta); });
+        janela.addEventListener('hidden.bs.modal', () => { modal.dispose(); janela.remove(); deOnde?.focus(); responder(resposta); });
         document.body.append(janela);
         modal.show();
     });
@@ -160,6 +193,7 @@
                     await navigator.clipboard.writeText(url);
                     const rotulo = botao.textContent;
                     botao.textContent = 'Link copiado';
+                    dizer('Link copiado');
                     setTimeout(() => { botao.textContent = rotulo; }, 3000);
                 }
             } catch {
@@ -201,6 +235,64 @@
     };
 
     document.querySelectorAll('[data-repetir]').forEach(prepararRepetidas);
+
+    /* ---------------------------------------------------------- A sessão vai terminar
+       Quem escreve devagar, ou foi atender o telefone, é avisado a tempo e continua com um toque, sem
+       perder o que digitou. O servidor diz o prazo em <html data-sessao-minutos>; quem decide é ele. */
+    const prazo = Number(document.documentElement.dataset.sessaoMinutos) * 60000;
+    if (prazo > 0) {
+        const AVISO = Math.min(300000, prazo / 2);
+        const memoria = { // outra aba em uso também conta
+            ler: () => { try { return Number(localStorage.getItem('sessao-em-uso')) || 0; } catch { return 0; } },
+            gravar: () => { try { localStorage.setItem('sessao-em-uso', String(Date.now())); } catch { /* navegação privada */ } },
+        };
+        let emUso = Date.now();
+        let perguntando = false;
+        memoria.gravar();
+
+        const acabou = () => {
+            const aviso = document.createElement('div');
+            aviso.className = 'aviso aviso-atencao';
+            aviso.tabIndex = -1;
+            aviso.append(icone('atencao'), document.createElement('div'));
+            aviso.lastChild.textContent = 'Sua sessão terminou por falta de uso. O que está nesta tela não foi salvo: copie o que precisar antes de entrar de novo.';
+            document.querySelector('main').prepend(aviso);
+            aviso.focus();
+            clearInterval(relogio);
+        };
+        const conferir = async () => {
+            const resta = Math.max(emUso, memoria.ler()) + prazo - Date.now();
+            if (perguntando || resta > AVISO) {
+                return;
+            }
+            if (resta <= 0) {
+                acabou();
+
+                return;
+            }
+            perguntando = true;
+            const continuar = await confirmar(
+                'Por segurança, sua sessão termina em poucos minutos, por falta de uso. Quer continuar?',
+                'Continuar',
+                { recusar: 'Sair', classe: 'btn-primary', comecaNoSim: true },
+            );
+            perguntando = false;
+            if (!continuar) {
+                location.href = '/sair';
+
+                return;
+            }
+            const resposta = await fetch('/sessao', { cache: 'no-store' }).catch(() => null);
+            if (resposta && resposta.ok) {
+                emUso = Date.now();
+                memoria.gravar();
+            } else {
+                acabou();
+            }
+        };
+        const relogio = setInterval(conferir, 15000);
+        document.addEventListener('visibilitychange', () => document.hidden || conferir()); // o celular congela abas
+    }
 
     document.querySelectorAll('[data-imprimir]').forEach((botao) => {
         botao.hidden = false;

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { barreiras, medirBordas } from './acessibilidade.js';
 import { medir, medirLetraDobrada, medirPadrao } from './medidas.js';
 import { ADMIN, ASSOCIADO, CONVITE } from './playwright.config.js';
 
@@ -16,6 +17,8 @@ const conferir = async (page, info, nome) => {
         expect(await page.evaluate(medirLetraDobrada)).toEqual([]);
     }
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    expect(await barreiras(page)).toEqual([]);
+    expect(await page.evaluate(medirBordas)).toEqual([]);
     await page.screenshot({ path: `telas/${info.project.name}/fluxo-${nome}.png`, fullPage: true });
 };
 

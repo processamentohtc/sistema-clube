@@ -31,6 +31,14 @@ final class ContaController
         return $this->tela($request);
     }
 
+    /**
+     * "Continuar" no aviso de que a sessão vai terminar. Chegar até aqui já a renovou.
+     */
+    public function continuar(ServerRequestInterface $request): string
+    {
+        return 'Sessão renovada.';
+    }
+
     public function trocarSenha(ServerRequestInterface $request): string
     {
         $usuario = $this->usuario($request);

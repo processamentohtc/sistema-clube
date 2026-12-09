@@ -145,13 +145,15 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**592 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**595 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
 
 > **Contas e papéis** (ADR `0019`): ninguém dá o que não tem nem muda o próprio acesso. A regra mora em `Autoridade`; nunca a
 > contorne nem repita. Ao mexer nela, desligue cada regra de propósito e confirme que `AdministracaoDeContasTest` acusa.
+
+> **Acessibilidade:** nunca apague o contorno do foco. Tela nova entra em `telas.json`, e os testes a percorrem com o teclado. Regras em `framework-docs/acessibilidade-e-lgpd.md#ao-criar-uma-tela`.
 
 > **Resposta a cada ação:** `Recados::deixar('Alterações salvas.')` antes de redirecionar.
 
@@ -164,7 +166,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 
 **Lacunas conhecidas (antes de "uso real"):**
 - UX de eficiência/offline (doc 14 §5) ainda em baseline (render no servidor, sem PWA/otimismo/skeleton).
-- Acessibilidade: falta **QA tela a tela** de WCAG AA (contraste medido, zoom, leitor de tela, alvos ≥44px).
+- Acessibilidade: medida em todas as telas (axe-core, teclado, contraste, zoom). **Nenhum leitor de tela de verdade foi usado** (lista em `framework-docs/acessibilidade-e-lgpd.md`).
 - Teste em um iPhone de verdade **adiado pelo clube**, que não tem um agora (lista em `planejamento.md`). Teste só no tamanho de iPhone.
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria gravada na hora, sem fila.
@@ -178,7 +180,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** a E5.5 (acessibilidade), em `framework-docs/planejamento.md`; a publicação espera o clube escolher a hospedagem. Depois, Fase 3 do produto:
+**Próximo trabalho:** a fundação está concluída (`framework-docs/planejamento.md`); a publicação espera o clube escolher a hospedagem. Depois, Fase 3 do produto:
 Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação

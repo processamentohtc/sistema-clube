@@ -6,6 +6,7 @@
 /storage/*.sqlite
 /storage/legado-simulado.json
 /storage/correio/
+/storage/sessoes/
 /storage/backups/
 /.php-cs-fixer.cache
 /.phpunit.result.cache

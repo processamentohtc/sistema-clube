@@ -91,6 +91,10 @@ final class IdentidadeModule extends Modulo
             'area' => 'conta',
             'auditoria' => ['Consulta', 'Abriu a própria conta.'],
         ]);
+        $routes->get('/sessao', [ContaController::class, 'continuar'], [
+            'area' => 'conta',
+            'auditoria' => ['Acesso', 'Continuou a sessão que ia terminar.'],
+        ]);
         $routes->post('/conta/senha', [ContaController::class, 'trocarSenha'], [
             'area' => 'conta',
             'auditoria' => ['Troca de senha', 'Pediu para trocar a própria senha.'],

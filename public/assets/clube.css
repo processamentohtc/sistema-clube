@@ -113,7 +113,6 @@ h1, h2, h3, .btn, .form-label, legend, dt { overflow-wrap: anywhere; }
 }
 
 .pagina { padding-top: 1rem; }
-.pagina:focus { outline: none; }
 .pagina-estreita { max-width: 27rem; }
 
 .rodape {
@@ -153,17 +152,22 @@ h1, h2, h3, .btn, .form-label, legend, dt { overflow-wrap: anywhere; }
 
 .pular:focus { left: 0; color: var(--clube-superficie); }
 
-/* ---------------------------------------------------------------- Foco e movimento */
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible,
-[tabindex]:focus-visible {
-    outline: 3px solid var(--clube-primaria);
-    outline-offset: 2px;
+/* ---------------------------------------------------------------- Foco e movimento
+   Quem usa o teclado precisa ver onde está, em qualquer coisa que receba o foco. O !important é
+   proposital: o Bootstrap apaga o contorno de botões e campos com regras mais fortes. */
+:focus-visible {
+    outline: 3px solid var(--clube-primaria-escura) !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
 }
+
+/* O conteúdo e as janelas recebem o foco para o leitor de tela começar dali, não para agir. */
+.pagina:focus-visible,
+.modal:focus-visible,
+.offcanvas-lg:focus-visible { outline: none !important; }
+
+/* Ao andar com o teclado, o item não fica escondido atrás da barra do topo nem da inferior. */
+html { scroll-padding: 5rem 0 6.5rem; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -267,6 +271,7 @@ textarea.form-control { min-height: var(--clube-alvo); }
 .form-control::placeholder { color: var(--clube-suave); opacity: 0.85; }
 .form-label { font-weight: 600; margin-bottom: 0.35rem; }
 .form-text { color: var(--clube-suave); font-size: 0.95rem; }
+.obrigatorio { color: var(--clube-suave); font-weight: 400; }
 .invalid-feedback { font-size: 0.95rem; font-weight: 600; }
 
 /* Caixa de marcar: o texto todo é tocável. */

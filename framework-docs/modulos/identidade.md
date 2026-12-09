@@ -68,6 +68,9 @@ Hoje ela aceita meios de **uma etapa**. Um meio em duas etapas (como a chave de 
 - exige 10 caracteres e recusa as óbvias, sem obrigar símbolos;
 - **encerra as sessões dos outros aparelhos**; este continua.
 
+## Duração da sessão
+Termina depois de **duas horas sem uso** (`sessao_minutos`, em `config/autenticacao.php`). Qualquer tela aberta renova. Cinco minutos antes, uma pergunta oferece continuar (`GET /sessao`); se a pessoa não estiver, o que ela escreveu continua na tela para copiar. Os arquivos ficam em `storage/sessoes`: na pasta do sistema operacional, uma faxina os apagaria em 24 minutos, sem aviso.
+
 ## Auditoria
 Entrada realizada (com os meios usados), recusada (sem guardar o que foi digitado), identidade confirmada ou não e senha trocada. Saída e bloqueios aparecem como acessos.
 

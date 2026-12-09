@@ -54,6 +54,11 @@ final class Navegacao
         return $this->rbac->allows($this->usuario, $permissao);
     }
 
+    public function alguemEntrou(): bool
+    {
+        return $this->usuario !== null;
+    }
+
     /**
      * Para onde a pessoa vai ao entrar: o primeiro item do menu dela.
      *

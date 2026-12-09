@@ -2,16 +2,40 @@
 
 Dois requisitos transversais do sistema (especificação, docs 14 e 15 §7). Esta página reúne o que já está implementado e onde mexer.
 
-## Acessibilidade (baseline WCAG 2.1 AA)
+## Acessibilidade
+Meta: **WCAG 2.1 AA**, para um público com muita gente idosa. O GitHub confere isto em **todas as telas**, em dois iPhones, um Android e um computador, a cada envio.
 
-No layout base (`resources/views/layout.html.twig`), herdado por todas as telas:
-- `lang="pt-BR"`, `charset` e `viewport` corretos, sem bloquear o zoom; letra de 17 px que, no iPhone, acompanha o tamanho escolhido nos Ajustes.
-- **Skip-link** "Pular para o conteúdo" (visível ao foco do teclado) que leva ao `<main id="conteudo" tabindex="-1">` (WCAG 2.4.1).
-- **Foco sempre visível** via `:focus-visible` em links, botões, campos e `summary` (WCAG 2.4.7).
-- **`prefers-reduced-motion`**: reduz animações/transições para quem configurou isso no S.O. (WCAG 2.3.3).
-- Rodapé com link para a **Política de Privacidade** em todas as páginas.
+> **Ninguém com deficiência usou o sistema ainda, e nenhum leitor de tela de verdade foi ligado nele.** Testes automáticos acham o que sabem procurar. Falta o que está em [O que só uma pessoa confere](#o-que-só-uma-pessoa-confere).
 
-Nas telas: rótulos (`<label>`) associados a cada campo, mensagens de erro com `role="alert"`, e `<details>` para "dados técnicos" na auditoria. Todas as telas seguem o [design system](design-system.md), com o contraste das cores calculado. O GitHub confere tamanho de letra, alvos de toque e letra ampliada. A revisão com leitor de tela fica para a E5.5.
+### O que é garantido, e como se sabe
+| A pessoa | O sistema | Teste |
+|---|---|---|
+| **não usa mouse** | Tab passa por tudo, na ordem da tela, sem prender; o contorno aparece sempre, e nada recebe o foco escondido atrás de uma barra | `andarComTeclado`, em cada tela |
+| não usa mouse | a primeira parada é "Pular para o conteúdo"; menu e perguntas abrem com Enter ou espaço, fecham com Esc e devolvem o foco | `acessibilidade.spec.js` |
+| **enxerga pouco** | contraste de 4,5 no texto e 3 nas bordas; letra no dobro do tamanho e texto espaçado não cortam nada nem rolam para o lado | `barreiras`, `medirBordas`, `medirEspacado`, `medirLetraDobrada` |
+| não distingue cores | toda situação tem palavra e ícone; a cor só reforça | regra do [design system](design-system.md) |
+| **não enxerga** | nomes, papéis, regiões e títulos em ordem; tabelas continuam tabelas no celular | `barreiras` (axe-core) |
+| não enxerga | "Associado cadastrado." é **dito**, e não só mostrado; envio recusado leva ao motivo, e o nome da página começa com "Erro:" | `acessibilidade.spec.js` |
+| **treme ou erra o toque** | alvos de 44 px ou mais; pergunta antes do que não se desfaz | `medir` |
+| **lê ou escreve devagar** | a sessão dura duas horas sem uso; cinco minutos antes, a tela pergunta se quer continuar, e nada do que foi escrito se perde | `SessaoTest` e `acessibilidade.spec.js` |
+| se incomoda com movimento | respeita "reduzir movimento" do aparelho | `clube.css` |
+
+### Ao criar uma tela
+Usando só os componentes, quase tudo vem pronto. O que depende de você:
+- O título da página diz onde a pessoa está, do particular para o geral: `Torneio de Verão · Eventos · ...`.
+- Um `<h1>` só, e nenhum nível de título pulado.
+- Botões iguais em uma lista precisam de nomes diferentes: `aria-label="Inscrever {{ a.nome }}"`, começando pela palavra visível.
+- Link que abre outra aba diz isso no texto.
+- Campo obrigatório termina com ` *` no rótulo; a pessoa lê "(obrigatório)".
+- Algo mudou na tela sem recarregar? Use a função `dizer` de `clube.js`.
+- Um link com `role="button"` só quando precisar funcionar sem JavaScript.
+- Ponha a tela em `telas.json`: os testes a percorrem sozinhos.
+
+### O que só uma pessoa confere
+Quinze minutos por aparelho. Marque aqui quando for feito, com a data.
+- [ ] **iPhone com VoiceOver** (Ajustes → Acessibilidade): entrar, abrir um evento, inscrever-se, pagar e ouvir a confirmação, de olhos fechados.
+- [ ] **Computador com NVDA** (gratuito, nvaccess.org) e Firefox ou Chrome: cadastrar um associado com um CPF errado, ouvir o erro, corrigir e salvar.
+- [ ] **Uma pessoa idosa do clube**, sem ajuda, com o próprio celular. Anote onde ela para, não o que ela diz.
 
 ## LGPD (mínimo do MVP)
 
@@ -36,4 +60,4 @@ Nas telas: rótulos (`<label>`) associados a cada campo, mensagens de erro com `
 - A auditoria contém dados pessoais; por isso a consulta é restrita à permissão sensível `auditoria.ver`, o CPF aparece mascarado e os registros são descartados depois de **5 anos** (ver [Auditoria](modulos/auditoria.md)). O histórico do associado mostra **quem abriu a ficha dele**.
 
 ## Próximos passos
-Consentimento também no autocadastro do portal (quando existir), anonimização para o direito ao esquecimento, prazo de guarda dos cadastros (o da auditoria já existe) e auditoria de QA de acessibilidade tela a tela.
+Consentimento também no autocadastro do portal (quando existir), anonimização para o direito ao esquecimento e prazo de guarda dos cadastros (o da auditoria já existe).

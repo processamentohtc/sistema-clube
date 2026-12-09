@@ -25,6 +25,10 @@ return [
     // por ordem de preferência. Vale o primeiro que a pessoa tiver.
     'confirmacao' => [MeioSenha::NOME],
 
+    // Sem uso por este tempo, a pessoa precisa entrar de novo. Cinco minutos antes, a tela pergunta se
+    // ela quer continuar (WCAG 2.2.1).
+    'sessao_minutos' => 120,
+
     /*
      * Limite de tentativas, em uma janela de tempo.
      *

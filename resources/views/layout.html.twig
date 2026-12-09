@@ -1,7 +1,7 @@
 {% import "componentes/tela.html.twig" as t %}
 {% set bootstrap = constant('Clube\\Kernel\\Support\\Recursos::BOOTSTRAP') %}
 <!DOCTYPE html>
-<html lang="pt-BR" data-bs-theme="light" data-icones="{{ recurso(constant('Clube\\Kernel\\Support\\Recursos::ICONES')) }}">
+<html lang="pt-BR" data-bs-theme="light"{% if sessao_minutos() %} data-sessao-minutos="{{ sessao_minutos() }}"{% endif %} data-icones="{{ recurso(constant('Clube\\Kernel\\Support\\Recursos::ICONES')) }}">
 <head>
     <meta charset="utf-8">
     {# viewport-fit=cover usa a tela toda do iPhone; o CSS respeita as margens seguras. Nunca bloquear o zoom. #}
@@ -25,9 +25,11 @@
     {% block topo %}<header class="barra-topo">{{ t.marca(app_nome) }}</header>{% endblock %}
     <main id="conteudo" tabindex="-1" class="pagina {% block classe_da_pagina %}{% endblock %}">
         {% set recado = recados.tirar %}
-        {% if recado %}{{ t.aviso(recado.tipo, recado.texto) }}{% endif %}
+        {% if recado %}<div data-dizer>{{ t.aviso(recado.tipo, recado.texto) }}</div>{% endif %}
         {% block conteudo %}{% endblock %}
     </main>
+    {# O que clube.js diz ao leitor de tela. Começa vazio: só é lido o que muda. #}
+    <div id="voz" class="visually-hidden" role="status"></div>
     <footer class="rodape">
         <span>{{ app_nome }}</span> <a href="/privacidade">Política de Privacidade</a>
     </footer>
