@@ -7,6 +7,7 @@ namespace Clube\Modules\Identidade\Presentation;
 use Clube\Kernel\Auth\ConfirmacaoDeIdentidade;
 use Clube\Kernel\Auth\MeiosDeAutenticacao;
 use Clube\Kernel\Auth\Recados;
+use Clube\Kernel\Correio\Correio;
 use Clube\Kernel\Entrada\Aceito;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
@@ -48,6 +49,7 @@ final class UsuarioController
         private readonly GerarLinkDeSenha $gerarLink,
         private readonly MeiosDeAutenticacao $meios,
         private readonly ConfirmacaoDeIdentidade $confirmacao,
+        private readonly Correio $correio,
         private readonly Recados $recados,
         private readonly Psr17Factory $psr17,
     ) {
@@ -146,17 +148,25 @@ final class UsuarioController
     }
 
     /**
-     * Mostra o link na própria resposta: ele não é guardado e não pode ser visto de novo.
+     * Envia por e-mail ou mostra o link na própria resposta: ele não é guardado e não pode ser
+     * visto de novo.
      *
      * @param array<string,string> $vars
      */
-    public function gerarLink(ServerRequestInterface $request, array $vars): string
+    public function gerarLink(ServerRequestInterface $request, array $vars): string|ResponseInterface
     {
         $usuario = $this->encontrar($vars);
         $ator = $this->ator($request);
 
         try {
             $prova = $usuario->administrador ? $this->lerProva($request, $ator) : [];
+            $entrega = Entrada::doFormulario($request)->ler(static fn (Leitor $l): string => $l->opcao('entrega', 'Entrega', ['email', 'eu'], 'eu'));
+            if ($entrega === 'email' && $this->correio->ligado()) {
+                $this->gerarLink->porEmail($ator, (int) $usuario->id, $prova);
+                $this->recados->deixar('O link foi para o e-mail de ' . $usuario->nome . '. Deve chegar em poucos minutos.');
+
+                return $this->irPara('/gestao/usuarios/' . $usuario->id);
+            }
             $codigo = $this->gerarLink->executar($ator, (int) $usuario->id, $prova);
         } catch (\DomainException | \InvalidArgumentException $e) {
             return $this->telaDoLink($request, $usuario, $e->getMessage());
@@ -274,6 +284,7 @@ final class UsuarioController
         return $this->twig->render('@Identidade/usuario_link.html.twig', [
             'u' => $usuario,
             'horas' => GerarLinkDeSenha::HORAS,
+            'por_email' => $this->correio->ligado(),
             'meio' => $usuario->administrador ? $this->confirmacao->meioPara($this->ator($request)) : null,
             'erro' => $erro,
         ]);

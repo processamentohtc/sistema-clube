@@ -53,6 +53,29 @@ final class AuthorizeTest extends TestCase
         return $this->authorize->process($request, $this->ok)->getStatusCode();
     }
 
+    public function testAreaDaEquipePodeSerSoDaRedeDoClube(): void
+    {
+        $authorize = ContainerFactory::create(new Config([
+            'app' => ['name' => 'Clube', 'rede_interna' => '192.168.0.0/24', 'proxies' => '10.0.0.2'],
+            'database' => BancoDeTeste::vazio(),
+        ], dirname(__DIR__, 2)))->get(Authorize::class);
+        $equipe = ['id' => 1, 'nome' => 'Ana', 'is_admin' => true, 'operacional' => true, 'associado_id' => null];
+        $status = fn (array $opts, string $ip, array $cabecalhos = [], ?array $user = null): int => $authorize->process(
+            (new ServerRequest('GET', '/x', $cabecalhos, null, '1.1', ['REMOTE_ADDR' => $ip]))
+                ->withAttribute('route', ['opts' => $opts])
+                ->withAttribute('user', $user ?? $equipe),
+            $this->ok,
+        )->getStatusCode();
+
+        self::assertSame(200, $status(['area' => 'interno'], '192.168.0.50'));
+        self::assertSame(403, $status(['area' => 'interno'], '203.0.113.9'));
+        self::assertSame(403, $status(['area' => 'interno'], '203.0.113.9', ['X-Forwarded-For' => '192.168.0.50']), 'Dizer que está na rede não basta.');
+        self::assertSame(200, $status(['area' => 'interno'], '10.0.0.2', ['X-Forwarded-For' => '192.168.0.50']), 'A menos que quem diga seja o proxy.');
+        self::assertSame(200, $status(['area' => 'conta'], '203.0.113.9'), 'A própria conta, de qualquer lugar.');
+        self::assertSame(200, $status(['public' => true], '203.0.113.9'));
+        self::assertSame(200, $status(['area' => 'portal'], '203.0.113.9', [], ['associado_id' => 3] + $equipe));
+    }
+
     public function testAnonimoNaRotaInternaRecebe401(): void
     {
         self::assertSame(401, $this->statusDe(['area' => 'interno'], null));

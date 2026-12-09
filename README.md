@@ -48,6 +48,9 @@ composer test                  # só os testes
 php bin/console app:sobre      # ambiente + módulos ativos
 ```
 
+## Publicar
+Siga [framework-docs/instalar.md](framework-docs/instalar.md). Depois, [operar](framework-docs/operar.md): backup, atualização e problemas. `php bin/console ambiente:conferir --pela-internet` diz se o servidor está pronto.
+
 ## Arquitetura (resumo)
 - **Monólito modular**: núcleo em `src/Kernel`, bounded contexts em `src/Modules`.
 - **Pipeline HTTP** PSR-15: erros → roteamento → autenticação → auditoria → autorização (**negar por padrão**) → verificação de origem (CSRF) → despacho.

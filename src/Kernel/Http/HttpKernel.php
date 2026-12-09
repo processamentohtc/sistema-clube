@@ -9,6 +9,7 @@ use Clube\Kernel\Http\Middleware\Authenticate;
 use Clube\Kernel\Http\Middleware\Authorize;
 use Clube\Kernel\Http\Middleware\CabecalhosDeSeguranca;
 use Clube\Kernel\Http\Middleware\ErrorHandler;
+use Clube\Kernel\Http\Middleware\ExigirEnderecoOficial;
 use Clube\Kernel\Http\Middleware\LimitarTamanho;
 use Clube\Kernel\Http\Middleware\RoutingMiddleware;
 use Clube\Kernel\Http\Middleware\VerificarOrigem;
@@ -23,7 +24,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Orquestra o ciclo de uma requisição HTTP.
  *
- * Ordem do pipeline: cabeçalhos de segurança -> tratamento de erros -> roteamento ->
+ * Ordem do pipeline: cabeçalhos de segurança -> tratamento de erros -> endereço oficial -> roteamento ->
  * autenticação -> auditoria de acesso -> limite de tamanho -> autorização (negar por padrão) -> verificação de origem
  * (CSRF) -> despacho. A auditoria vem ANTES de tudo que pode barrar, para a
  * tentativa negada também ficar na trilha.
@@ -46,6 +47,7 @@ final class HttpKernel
         $queue = [
             $this->container->get(CabecalhosDeSeguranca::class),
             $this->container->get(ErrorHandler::class),
+            $this->container->get(ExigirEnderecoOficial::class),
             new RoutingMiddleware(new Router($this->routes), $erros),
             $this->container->get(Authenticate::class),
             $this->container->get(AuditAccess::class),

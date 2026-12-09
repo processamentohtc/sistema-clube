@@ -10,7 +10,9 @@ use Doctrine\DBAL\Connection as DbalConnection;
 use Doctrine\DBAL\Driver\AbstractSQLiteDriver\Middleware\EnableForeignKeys;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\DBAL\TransactionIsolationLevel;
 
 /**
  * Conexão com o banco (aberta só no primeiro uso). Único lugar que sabe QUAL
@@ -68,6 +70,42 @@ class Connection
             if ($sqlite) {
                 $db->executeStatement('PRAGMA foreign_keys = ON');
             }
+        }
+    }
+
+    /**
+     * Lê vários pedaços como se fossem de um mesmo instante, mesmo com gente usando o sistema.
+     *
+     * @param \Closure(DbalConnection): void $leitura
+     */
+    public function fotografar(\Closure $leitura): void
+    {
+        $db = $this->db();
+        $postgres = $db->getDatabasePlatform() instanceof PostgreSQLPlatform;
+        if ($postgres) { // os outros dois já são assim
+            $db->setTransactionIsolation(TransactionIsolationLevel::REPEATABLE_READ);
+        }
+        try {
+            $db->transactional($leitura);
+        } finally {
+            if ($postgres) {
+                $db->setTransactionIsolation(TransactionIsolationLevel::READ_COMMITTED);
+            }
+        }
+    }
+
+    /**
+     * Depois de gravar ids escolhidos por nós, o próximo automático continua do maior. Só o
+     * PostgreSQL precisa que se diga.
+     */
+    public function continuarNumeracao(string $tabela): void
+    {
+        $db = $this->db();
+        if ($db->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+            $db->executeQuery(
+                "SELECT setval(pg_get_serial_sequence(?, 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM " . $db->quoteSingleIdentifier($tabela),
+                [$tabela],
+            );
         }
     }
 

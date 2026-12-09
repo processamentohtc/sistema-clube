@@ -32,6 +32,7 @@ Nas telas: rótulos (`<label>`) associados a cada campo, mensagens de erro com `
 - A exclusão de associado é **lógica** (ver [módulo Associados](modulos/associados.md)): preserva o histórico mínimo e a trilha de auditoria, como a Política descreve. Uma purga/anonimização definitiva (direito ao esquecimento) será uma operação deliberada à parte.
 
 ### Proteção da própria trilha
+- A cópia que o associado baixa traz o cadastro, as inscrições, a situação das mensalidades e o acesso ao portal. Módulo novo que guarde dados de alguém acrescenta a parte dele em `DadosPessoais`.
 - A auditoria contém dados pessoais; por isso a consulta é restrita à permissão sensível `auditoria.ver`, o CPF aparece mascarado e os registros são descartados depois de **5 anos** (ver [Auditoria](modulos/auditoria.md)). O histórico do associado mostra **quem abriu a ficha dele**.
 
 ## Próximos passos

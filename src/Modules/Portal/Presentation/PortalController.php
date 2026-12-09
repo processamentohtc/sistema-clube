@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Clube\Modules\Portal\Presentation;
 
 use Clube\Kernel\Http\NaoEncontrado;
+use Clube\Kernel\Support\DadosPessoais;
 use Clube\Kernel\Support\DestaquesDoPortal;
 use Clube\Modules\Associados\Domain\Associado;
 use Clube\Modules\Associados\Domain\AssociadoRepository;
@@ -25,6 +26,7 @@ final class PortalController
         private readonly AssociadoRepository $associados,
         private readonly CategoriaRepository $categorias,
         private readonly DestaquesDoPortal $destaques,
+        private readonly DadosPessoais $dadosPessoais,
         private readonly Psr17Factory $psr17,
     ) {
     }
@@ -89,7 +91,7 @@ final class PortalController
             'situacao' => $associado->situacao()->rotulo(),
             'consentimento_lgpd_em' => $associado->consentimentoEm()?->format(DATE_ATOM),
             'dependentes' => $dependentes,
-        ];
+        ] + $this->dadosPessoais->de((int) $associado->id());
 
         return $this->downloadJson('meus-dados.json', $dados);
     }

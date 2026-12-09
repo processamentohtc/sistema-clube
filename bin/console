@@ -5,9 +5,15 @@ declare(strict_types=1);
 
 use Clube\Kernel\Application;
 use Clube\Kernel\Console\AboutCommand;
+use Clube\Kernel\Console\AmbienteConferirCommand;
 use Clube\Kernel\Console\ApiTokenCommand;
 use Clube\Kernel\Console\AuditoriaConferirCommand;
 use Clube\Kernel\Console\AuditoriaDescartarCommand;
+use Clube\Kernel\Console\BackupChaveCommand;
+use Clube\Kernel\Console\BackupConferirCommand;
+use Clube\Kernel\Console\BackupFazerCommand;
+use Clube\Kernel\Console\BackupRestaurarCommand;
+use Clube\Kernel\Console\CorreioTestarCommand;
 use Clube\Kernel\Console\DbMigrateCommand;
 use Clube\Kernel\Console\DbRecriarCommand;
 use Clube\Kernel\Console\DbSeedCommand;
@@ -31,6 +37,12 @@ $console->add($app->get(ModuloCriarCommand::class));
 $console->add($app->get(AuditoriaConferirCommand::class));
 $console->add($app->get(AuditoriaDescartarCommand::class));
 $console->add($app->get(TarefasRodarCommand::class));
+$console->add($app->get(CorreioTestarCommand::class));
+$console->add($app->get(AmbienteConferirCommand::class));
+$console->add($app->get(BackupChaveCommand::class));
+$console->add($app->get(BackupConferirCommand::class));
+$console->add($app->get(BackupFazerCommand::class));
+$console->add($app->get(BackupRestaurarCommand::class));
 foreach ($app->get(Catalogo::class)->instalados() as $modulo) {
     foreach ($modulo->comandos() as $comando) {
         $console->add($app->get($comando));

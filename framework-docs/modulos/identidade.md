@@ -71,10 +71,16 @@ Hoje ela aceita meios de **uma etapa**. Um meio em duas etapas (como a chave de 
 ## Auditoria
 Entrada realizada (com os meios usados), recusada (sem guardar o que foi digitado), identidade confirmada ou não e senha trocada. Saída e bloqueios aparecem como acessos.
 
+## E-mail
+Com o [correio](../adr/0021-correio.md) configurado:
+- **Esqueci minha senha** (`/esqueci`), na tela de entrar. Responde sempre a mesma coisa, exista a conta ou não. O link vale uma hora.
+- **Link enviado por e-mail** pela equipe: quem gera não o vê. O outro caminho, gerar e entregar por mensagem, continua.
+- **Avisos à dona da conta:** link gerado por outra pessoa, senha trocada, papéis ou acesso de administrador mudados, e-mail trocado (este, no endereço antigo).
+
+Sem correio, a tela de entrar manda procurar a secretaria, e nada mais muda.
+
 ## Ainda não existe
-- Telas para a administração criar usuários, definir papéis, redefinir senha ou revogar credenciais. Hoje só o seed cria contas.
-- "Esqueci minha senha": depende do envio de e-mail (Notificações).
-- Um segundo meio real.
+- Um segundo meio real de entrar, além da senha.
 
 ## Verificado
 Navegador: entrada com a senha migrada, e-mail com maiúsculas, troca de senha com erro e com sucesso; um segundo aparelho logado foi desconectado; token de máquina recebeu 403 em `/conta`. Testes: `AcessoTest`, `MeioSenhaTest`, `MeiosFicticiosTest`.

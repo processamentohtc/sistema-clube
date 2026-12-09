@@ -100,7 +100,7 @@ test.describe('administrador', () => {
         await conferir(page, info, 'conta-1-nova');
 
         await tocar(page, 'link', 'Link para criar a senha');
-        await tocar(page, 'button', 'Gerar link');
+        await tocar(page, 'button', 'Gerar para eu enviar');
         await expect(page.getByRole('heading', { name: 'Link pronto' })).toBeVisible();
         await conferir(page, info, 'conta-2-link');
         const endereco = await page.locator('.endereco a').getAttribute('href');

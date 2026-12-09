@@ -29,8 +29,8 @@ Faltavam telas para criar contas, escolher papéis e redefinir senhas. É o pont
 | Exigir a senha em toda mudança | cansa, e a pessoa passa a digitá-la sem pensar |
 
 ## Riscos que ficam
-- **Quem gera um link poderia usá-lo** e entrar como a pessoa. A regra 1 limita a quem pode menos, e a geração fica na auditoria com o nome de quem fez. Com e-mail, a dona da conta passará a ser avisada.
-- **Registros do servidor web** costumam guardar endereços completos. A instalação precisa omitir os de `/senha/`, `/convite/` e `/inscricao/` (E7).
+- **Quem gera um link poderia usá-lo** e entrar como a pessoa. A regra 1 limita a quem pode menos, e a geração fica na auditoria com o nome de quem fez. Com e-mail configurado, a dona da conta é avisada, e o link pode ir direto a ela, sem que quem gera o veja ([ADR 0021](0021-correio.md)).
+- **Registros do servidor web** costumam guardar endereços completos. O modelo de configuração do nginx os omite, e o ensaio de instalação confere.
 - **Dois administradores tirando o acesso um do outro no mesmo instante** poderiam ficar os dois sem ele. É improvável e tem conserto: `php bin/console conta:administrador`, no servidor.
 
 ## Travas

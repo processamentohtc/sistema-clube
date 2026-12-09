@@ -36,7 +36,7 @@ A especificação (doc 15) sempre pediu o **alvo**, o que mudou (**de → para**
 - **PDF** pelo próprio navegador, em uma página feita para impressão. Dispensa uma biblioteca a mais para manter e atualizar.
 
 ## O que a corrente não resolve
-Quem controla o servidor inteiro pode refazê-la, ou fingir um descarte do começo. A defesa é guardar **fora dele** a linha que `auditoria:conferir` mostra. Enquanto isso não for rotina (E7), a tela diz só "sem sinal de adulteração" e a data da conferência.
+Quem controla o servidor inteiro pode refazê-la, ou fingir um descarte do começo. A defesa é guardar **fora dele** a linha que `auditoria:conferir` mostra. Com `AUDITORIA_ENVIAR_PARA` preenchido, ela vai toda semana por e-mail. A tela diz só "sem sinal de adulteração" e a data da conferência.
 
 ## Consequências
 Os casos de uso de edição passam a comparar o estado anterior com o novo. A trilha deixa de responder só "quem mexeu" e passa a responder "o que mudou", que é a pergunta de quem investiga.

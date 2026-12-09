@@ -1,0 +1,3 @@
+# O único agendamento do sistema. Copie para /etc/cron.d/clube e troque <PASTA>.
+# Guia: framework-docs/instalar.md
+* * * * * www-data cd <PASTA> && php bin/console tarefas:rodar >/dev/null 2>&1

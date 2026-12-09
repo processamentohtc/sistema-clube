@@ -59,7 +59,7 @@ Cada registro leva o resumo (SHA-256) do próprio conteúdo com o do anterior. A
 | `php bin/console auditoria:conferir` | refaz a corrente. Se algo não confere, termina com erro e a tela de auditoria passa a mostrar o alerta | todo dia |
 | `php bin/console auditoria:descartar` | apaga o que passou do prazo (`AUDITORIA_GUARDA_ANOS`, 5 anos) | todo mês |
 
-A linha que `auditoria:conferir` mostra deve ser guardada **fora do servidor**. Os dois rodam sozinhos pelas [tarefas automáticas](tarefas.md), e o administrador é avisado se a trilha não conferir. Guardar a linha fora do servidor ainda é manual (E7).
+A linha que `auditoria:conferir` mostra deve ser guardada **fora do servidor**. Os dois rodam sozinhos pelas [tarefas automáticas](tarefas.md), e o administrador é avisado se a trilha não conferir. Com `AUDITORIA_ENVIAR_PARA` preenchido, a linha vai toda semana por e-mail para fora do servidor.
 
 **Nunca mude `Corrente::COLUNAS`:** toda a trilha existente deixaria de conferir. Coluna nova que precise de proteção exige uma segunda versão do cálculo.
 

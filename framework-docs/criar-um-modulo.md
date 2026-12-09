@@ -69,6 +69,9 @@ Nesta ordem, rodando `composer test` a cada passo:
 | Baixar uma planilha | `Planilha` | `AuditoriaController` |
 | Fazer algo fora da tela, ou de tempos em tempos | uma `Tarefa`, em `RegistroDeTarefas` ([como](modulos/tarefas.md)) | `AtualizarMensalidades` |
 | Saber se as mensalidades estão em dia | `MensalidadesRepository`; na dúvida, não restrinja | ficha do associado |
+| Enviar um e-mail | uma `Tarefa` com `Carta` e `Correio` ([regras](convencoes.md#e-mail)) | `EnviarLinkDeSenha` |
+| Guardo dados de uma pessoa | `DadosPessoais::registrar(...)`, para a cópia a que ela tem direito | `InscricoesModule` |
+| Uma configuração minha pode estar errada | `ConferenciaDoAmbiente::registrar(...)` | `PagamentosModule` |
 | Comando no terminal | `comandos()` | `CriarAdministradorCommand` |
 | Falar com um sistema de fora | interface no `Domain`, adaptador real e simulado na `Infrastructure` | `GatewayPagamento`, `FonteDeMensalidades` |
 | Escolher a implementação por configuração | função em `ligacoes()` | `PagamentosModule` |

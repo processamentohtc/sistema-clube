@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Legado;
 
+use Clube\Kernel\Ambiente\ConferenciaDoAmbiente;
+use Clube\Kernel\Ambiente\Verificacao;
+use Clube\Kernel\Config\Config;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Integracao\Vinculos;
@@ -28,6 +31,11 @@ final class LegadoModule extends Modulo
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        $container->get(ConferenciaDoAmbiente::class)->registrar(
+            static fn (): array => $container->get(Config::class)->get('legado.fonte') === FabricaDaFonte::SIMULADA
+                ? [Verificacao::erro('LEGADO_FONTE está "simulada": as mensalidades seriam fictícias. Use "nenhuma".')]
+                : []
+        );
         $events->listen(AssociadoExcluido::class, static function (AssociadoExcluido $e) use ($container): void {
             $container->get(Vinculos::class)->desligar(TradutorDoLegado::SISTEMA, TradutorDoLegado::ASSOCIADO, $e->associadoId);
         });

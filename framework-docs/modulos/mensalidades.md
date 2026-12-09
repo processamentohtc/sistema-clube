@@ -31,6 +31,3 @@ php bin/console legado:simular em-atraso 529.982.247-25   # Carlos, da demonstra
 php bin/console legado:simular fora-do-ar                 # e depois: no-ar
 ```
 Depois, "Conferir agora" na ficha, ou `php bin/console tarefas:rodar`.
-
-## Ainda não existe
-A cópia de dados que o associado baixa (LGPD) não inclui a situação das mensalidades nem as inscrições: só o cadastro.

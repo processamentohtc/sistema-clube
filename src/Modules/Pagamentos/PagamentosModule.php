@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Pagamentos;
 
+use Clube\Kernel\Ambiente\ConferenciaDoAmbiente;
+use Clube\Kernel\Ambiente\Verificacao;
+use Clube\Kernel\Config\Config;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\Modulo;
@@ -39,6 +42,11 @@ final class PagamentosModule extends Modulo
     ): void {
         /** @var GatewayPagamento $gateway */
         $gateway = $container->get(GatewayPagamento::class);
+        $container->get(ConferenciaDoAmbiente::class)->registrar(static fn (): array => [match (true) {
+            $container->get(Config::class)->get('pagamentos.provedor') === GatewaySimulado::PROVEDOR => Verificacao::erro('PAGAMENTO_PROVEDOR está "simulado": ninguém paga de verdade. Use "nenhum" até haver um provedor.'),
+            $gateway->disponivel() => Verificacao::certo('O pagamento online está ligado.'),
+            default => Verificacao::atencao('Sem pagamento online: a taxa dos eventos é acertada na secretaria.'),
+        }]);
         $container->get(ServicosDeTela::class)->oferecer(
             'pagamentos',
             static fn (): ConsultaPagamentos => $container->get(ConsultaPagamentos::class),

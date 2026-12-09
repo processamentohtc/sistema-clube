@@ -9,6 +9,7 @@ use Clube\Kernel\Entrada\Aceito;
 use Clube\Kernel\Entrada\Entrada;
 use Clube\Kernel\Entrada\Leitor;
 use Clube\Kernel\Http\NaoEncontrado;
+use Clube\Kernel\Support\DadosPessoais;
 use Clube\Modules\Associados\Application\AtualizacaoAssociado;
 use Clube\Modules\Associados\Application\CadastrarAssociado;
 use Clube\Modules\Associados\Application\EditarAssociado;
@@ -36,6 +37,7 @@ final class AssociadoController
         private readonly CadastrarAssociado $cadastrar,
         private readonly EditarAssociado $editar,
         private readonly ExcluirAssociado $excluir,
+        private readonly DadosPessoais $dadosPessoais,
         private readonly Recados $recados,
         private readonly Psr17Factory $psr17,
     ) {
@@ -172,7 +174,7 @@ final class AssociadoController
             'situacao' => $associado->situacao()->rotulo(),
             'consentimento_lgpd_em' => $associado->consentimentoEm()?->format(DATE_ATOM),
             'dependentes' => $dependentes,
-        ];
+        ] + $this->dadosPessoais->de((int) $associado->id());
 
         $resposta = $this->psr17->createResponse(200)
             ->withHeader('Content-Type', 'application/json; charset=utf-8')

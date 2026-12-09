@@ -4,21 +4,32 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Identidade;
 
+use Clube\Kernel\Ambiente\ConferenciaDoAmbiente;
 use Clube\Kernel\Auth\ConfirmacaoDeIdentidade;
+use Clube\Kernel\Correio\Correio;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\Modulo;
 use Clube\Kernel\Rbac\Permissao;
+use Clube\Kernel\Support\DadosPessoais;
 use Clube\Kernel\Support\ItemDeMenu;
 use Clube\Kernel\Support\Navegacao;
+use Clube\Kernel\Tarefas\RegistroDeTarefas;
 use Clube\Modules\Associados\Domain\AssociadoExcluido;
+use Clube\Modules\Identidade\Application\AvisarDonoDaConta;
 use Clube\Modules\Identidade\Application\ConfirmacaoPorMeio;
+use Clube\Modules\Identidade\Application\EnviarLinkDeSenha;
 use Clube\Modules\Identidade\Application\MudarSituacaoDaConta;
+use Clube\Modules\Identidade\Domain\AdministradorMudou;
 use Clube\Modules\Identidade\Domain\Contas;
 use Clube\Modules\Identidade\Domain\Credenciais;
+use Clube\Modules\Identidade\Domain\LinkDeSenhaGerado;
 use Clube\Modules\Identidade\Domain\LinksDeSenha;
 use Clube\Modules\Identidade\Domain\PapelRepository;
 use Clube\Modules\Identidade\Domain\ProtetorDeSenha;
+use Clube\Modules\Identidade\Domain\SenhaAlterada;
+use Clube\Modules\Identidade\Domain\SenhaCriadaPorLink;
+use Clube\Modules\Identidade\Domain\UsuarioAlterado;
 use Clube\Modules\Identidade\Domain\UsuarioRepository;
 use Clube\Modules\Identidade\Infrastructure\ContasDeDemonstracao;
 use Clube\Modules\Identidade\Infrastructure\MeioSenha;
@@ -27,9 +38,11 @@ use Clube\Modules\Identidade\Infrastructure\SqlCredenciais;
 use Clube\Modules\Identidade\Infrastructure\SqlLinksDeSenha;
 use Clube\Modules\Identidade\Infrastructure\SqlPapelRepository;
 use Clube\Modules\Identidade\Infrastructure\SqlUsuarioRepository;
+use Clube\Modules\Identidade\Infrastructure\VerificacaoDeContas;
 use Clube\Modules\Identidade\Presentation\AcessoController;
 use Clube\Modules\Identidade\Presentation\ContaController;
 use Clube\Modules\Identidade\Presentation\CriarAdministradorCommand;
+use Clube\Modules\Identidade\Presentation\EsqueciSenhaController;
 use Clube\Modules\Identidade\Presentation\PapelController;
 use Clube\Modules\Identidade\Presentation\SenhaPorLinkController;
 use Clube\Modules\Identidade\Presentation\UsuarioController;
@@ -179,6 +192,14 @@ final class IdentidadeModule extends Modulo
             'auditoria' => ['Link de senha', 'Viu a confirmação de senha criada.'],
         ]);
 
+        $this->registrarCorreio($routes, $events, $container);
+        $container->get(ConferenciaDoAmbiente::class)->registrar(static fn (): array => $container->get(VerificacaoDeContas::class)->todas());
+        $container->get(DadosPessoais::class)->registrar('acesso_ao_portal', static function (int $associadoId) use ($container): ?array {
+            $conta = $container->get(UsuarioRepository::class)->doAssociado($associadoId);
+
+            return $conta === null ? null : ['email_para_entrar' => $conta->email, 'ativo' => $conta->ativo];
+        });
+
         // Associado excluído não continua entrando no portal.
         $events->listen(
             AssociadoExcluido::class,
@@ -186,6 +207,39 @@ final class IdentidadeModule extends Modulo
                 $container->get(MudarSituacaoDaConta::class)->associadoExcluido($fato->associadoId);
             },
         );
+    }
+
+    /**
+     * O que depende de e-mail só existe se houver por onde enviar.
+     */
+    private function registrarCorreio(RouteCollector $routes, EventDispatcher $events, ContainerInterface $container): void
+    {
+        $tarefas = $container->get(RegistroDeTarefas::class);
+        $tarefas->registrar(EnviarLinkDeSenha::NOME, EnviarLinkDeSenha::class);
+        $tarefas->registrar(AvisarDonoDaConta::NOME, AvisarDonoDaConta::class);
+        if (!$container->get(Correio::class)->ligado()) {
+            return;
+        }
+
+        foreach ([LinkDeSenhaGerado::class, SenhaAlterada::class, SenhaCriadaPorLink::class, UsuarioAlterado::class, AdministradorMudou::class] as $fato) {
+            $events->listen(
+                $fato,
+                static fn (LinkDeSenhaGerado|SenhaAlterada|SenhaCriadaPorLink|UsuarioAlterado|AdministradorMudou $f) => $container->get(AvisarDonoDaConta::class)->ao($f),
+            );
+        }
+
+        $routes->get('/esqueci', [EsqueciSenhaController::class, 'mostrar'], [
+            'public' => true,
+            'auditoria' => ['Senha esquecida', 'Abriu a tela de quem esqueceu a senha.'],
+        ]);
+        $routes->post('/esqueci', [EsqueciSenhaController::class, 'enviar'], [
+            'public' => true,
+            'auditoria' => ['Senha esquecida', 'Pediu para criar uma senha nova.'],
+        ]);
+        $routes->get('/esqueci/enviado', [EsqueciSenhaController::class, 'enviado'], [
+            'public' => true,
+            'auditoria' => ['Senha esquecida', 'Viu a confirmação do pedido de senha nova.'],
+        ]);
     }
 
     public function titulo(): string

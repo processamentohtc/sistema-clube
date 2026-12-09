@@ -13,13 +13,20 @@
         <p>O link vale por {{ horas }} horas e uma vez só. Quem o abrir entra como {{ u.nome }}: envie apenas para essa pessoa.</p>
         <p>Se ela já tem senha, a atual continua valendo até o link ser usado. Um link novo cancela o anterior.</p>
 
+        {% if por_email %}<p>Por e-mail, ele vai para <strong class="endereco">{{ u.email }}</strong>, e só ela o vê. Se preferir entregar por mensagem, gere para você enviar; a pessoa será avisada por e-mail.</p>{% endif %}
+
         <form method="post" action="/gestao/usuarios/{{ u.id }}/link">
             {% if meio %}
                 <p>Esta conta é de um administrador. Confirme que é você:</p>
                 {% include meio.tela with {identificado: true, dados: {}, erros: {}} only %}
             {% endif %}
             <div class="acoes">
-                <button type="submit" class="btn btn-primary acao-principal">Gerar link</button>
+                {% if por_email %}
+                    <button type="submit" class="btn btn-primary acao-principal" name="entrega" value="email">Enviar por e-mail</button>
+                    <button type="submit" class="btn btn-outline-primary acao-principal" name="entrega" value="eu">Gerar para eu enviar</button>
+                {% else %}
+                    <button type="submit" class="btn btn-primary acao-principal" name="entrega" value="eu">Gerar link</button>
+                {% endif %}
                 <a class="btn btn-outline-primary acao-principal" href="/gestao/usuarios/{{ u.id }}">Cancelar</a>
             </div>
         </form>

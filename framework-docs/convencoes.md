@@ -175,6 +175,12 @@ O usuário precisa poder criar bancos. Só bancos `clube_teste_*`, criados pelos
 ## Trabalho fora da tela
 Falar com outro sistema, enviar mensagem, conferir algo de tempos em tempos: é uma **tarefa automática**, nunca parte do clique nem um agendamento novo no servidor. Como fazer: [tarefas](modulos/tarefas.md#criar-uma-tarefa-no-seu-módulo). Modelo: `AtualizarMensalidades`.
 
+## E-mail
+Uma `Tarefa` que monta uma `Carta` e chama `Correio::enviar`. Nunca durante o clique. Endereços saem de `EnderecoOficial::completo('/caminho')`, nunca da requisição. Ofereça na tela só se `Correio::ligado()`. Modelo: `EnviarLinkDeSenha`.
+
+## Configuração que pode estar errada
+Se o seu módulo tem algo que não pode ir assim para o uso real (um simulador ligado, uma chave vazia), diga em `ConferenciaDoAmbiente::registrar(...)`. Aparece em `ambiente:conferir`. Modelo: `PagamentosModule`.
+
 ## Outro sistema
 Uma porta no `Domain` de quem precisa, um módulo que traduz, um adaptador simulado e a mesma bateria de contrato para todos. As telas leem uma cópia nossa, com a data. Modelo: [Mensalidades](modulos/mensalidades.md) e [Legado](modulos/legado.md).
 

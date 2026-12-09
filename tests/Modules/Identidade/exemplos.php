@@ -10,6 +10,7 @@ declare(strict_types=1);
 $admin = 'admin@clube.test';
 
 return [
+    'POST /esqueci' => [null, ['email' => 'admin@clube.test']],
     'POST /entrar' => [null, ['meio' => 'senha', 'email' => 'ninguem@clube.test', 'senha' => 'errada', 'para' => '/portal'], false],
     'POST /entrar/continuar' => [null, ['meio' => 'senha', 'senha' => 'errada'], false],
     'POST /conta/senha' => ['carlos@clube.test', [

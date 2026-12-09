@@ -10,5 +10,7 @@
     {"nome": "usuario-link", "endereco": "/gestao/usuarios/2/link", "quem": "equipe"},
     {"nome": "usuario-administrador", "endereco": "/gestao/usuarios/3/administrador", "quem": "equipe"},
     {"nome": "papeis", "endereco": "/gestao/papeis", "quem": "equipe"},
-    {"nome": "papel", "endereco": "/gestao/papeis/2", "quem": "equipe"}
+    {"nome": "papel", "endereco": "/gestao/papeis/2", "quem": "equipe"},
+    {"nome": "esqueci", "endereco": "/esqueci", "quem": "visitante"},
+    {"nome": "esqueci-enviado", "endereco": "/esqueci/enviado", "quem": "visitante"}
 ]

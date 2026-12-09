@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Clube\Modules\Hello;
 
+use Clube\Kernel\Config\Config;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\Modulo;
@@ -22,6 +23,10 @@ final class HelloModule extends Modulo
         EventDispatcher $events,
         ContainerInterface $container,
     ): void {
+        if (!in_array($container->get(Config::class)->get('app.env'), ['local', 'testing'], true)) {
+            return; // um exemplo não tem o que fazer no sistema de verdade
+        }
+
         // Páginas públicas abertas (sem login) — ver doc 10 §0.
         $routes->get('/hello/{nome}', [HelloController::class, 'index'], [
             'public' => true,

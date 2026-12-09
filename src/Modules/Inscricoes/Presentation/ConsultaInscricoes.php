@@ -52,6 +52,25 @@ final class ConsultaInscricoes
     }
 
     /**
+     * Todas, para a cópia de dados do associado.
+     *
+     * @return list<array<string,?string>>
+     */
+    public function paraCopia(int $associadoId): array
+    {
+        ['atuais' => $atuais, 'anteriores' => $anteriores] = $this->agenda->inscricoes($associadoId);
+
+        return array_map(static fn (array $linha): array => [
+            'evento' => $linha['evento']?->titulo() ?? 'evento excluído',
+            'inicio_do_evento' => $linha['evento']?->inicioEm()->format(DATE_ATOM),
+            'situacao' => $linha['inscricao']->situacao()->rotulo(),
+            'taxa' => $linha['inscricao']->valor()->formatado(),
+            'feita_em' => $linha['inscricao']->criadoEm()?->format(DATE_ATOM),
+            'cancelada_em' => $linha['inscricao']->canceladoEm()?->format(DATE_ATOM),
+        ], [...$atuais, ...$anteriores]);
+    }
+
+    /**
      * Inscrições do associado em eventos que ainda vão acontecer.
      *
      * @return list<array{endereco:string, titulo:string, quando:\DateTimeImmutable, situacao:string, tipo:string}>

@@ -35,6 +35,8 @@ abstract class SistemaCompletoTestCase extends TestCase
     protected function tearDown(): void
     {
         $_SESSION = [];
+        self::correio();
+        @rmdir(self::pastaDoCorreio());
         @unlink(self::arquivoDoSimulador());
     }
 
@@ -129,6 +131,25 @@ abstract class SistemaCompletoTestCase extends TestCase
         );
     }
 
+    protected static function pastaDoCorreio(): string
+    {
+        return sys_get_temp_dir() . '/clube-correio-' . getmypid();
+    }
+
+    /**
+     * E-mails enviados até agora. Ler esvazia a caixa.
+     *
+     * @return list<string>
+     */
+    protected static function correio(): array
+    {
+        $arquivos = glob(self::pastaDoCorreio() . '/*.txt') ?: [];
+        $cartas = array_map(static fn (string $a): string => (string) file_get_contents($a), $arquivos);
+        array_map(unlink(...), $arquivos);
+
+        return $cartas;
+    }
+
     /**
      * Um por processo de teste, e apagado a cada subida: ninguém herda o que outro simulou.
      */
@@ -140,7 +161,9 @@ abstract class SistemaCompletoTestCase extends TestCase
     private static function configuracao(): Config
     {
         return new Config([
-            'app' => ['name' => 'Clube', 'env' => 'testing', 'debug' => false],
+            'app' => ['name' => 'Clube', 'env' => 'testing', 'debug' => false, 'url' => 'https://clube.teste'],
+            'backup' => ['chave' => str_repeat('a1', 32)],
+            'correio' => ['dsn' => 'arquivo', 'pasta' => self::pastaDoCorreio()],
             'database' => BancoDeTeste::vazio(),
             'auditoria' => BancoDeTeste::vazio(),
             'pagamentos' => ['provedor' => 'simulado', 'segredo' => 'segredo-de-teste'],

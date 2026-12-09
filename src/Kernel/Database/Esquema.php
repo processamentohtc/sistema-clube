@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Clube\Kernel\Database;
 
 use Doctrine\DBAL\Connection as DbalConnection;
+use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\TableEditor;
+use Doctrine\DBAL\Types\BooleanType;
 
 /**
  * Descreve mudanças de estrutura sem falar a língua de um banco específico; o
@@ -67,6 +69,45 @@ final class Esquema
             static fn (Table $tabela): string => $tabela->getObjectName()->getUnqualifiedName()->getValue(),
             $this->antes->getTables(),
         );
+    }
+
+    /**
+     * Uma tabela só depois daquelas para as quais aponta: a ordem em que dá para preenchê-las.
+     *
+     * @return array<string, array{logicas:list<string>, numerada:bool}> tabela => colunas de sim ou não; se o id é gerado pelo banco
+     */
+    public function tabelasEmOrdem(): array
+    {
+        $faltam = [];
+        foreach ($this->antes->getTables() as $tabela) {
+            $faltam[$tabela->getObjectName()->getUnqualifiedName()->getValue()] = $tabela;
+        }
+
+        $ordem = [];
+        while ($faltam !== []) {
+            $prontas = array_filter($faltam, static fn (Table $t): bool => array_filter(
+                $t->getForeignKeys(),
+                static fn (ForeignKeyConstraint $fk): bool => isset($faltam[$fk->getReferencedTableName()->getUnqualifiedName()->getValue()]),
+            ) === []);
+            if ($prontas === []) {
+                throw new \LogicException('Tabelas que apontam umas para as outras em círculo: ' . implode(', ', array_keys($faltam)));
+            }
+            foreach ($prontas as $nome => $tabela) {
+                $logicas = [];
+                $numerada = false;
+                foreach ($tabela->getColumns() as $coluna) {
+                    $nomeDaColuna = $coluna->getObjectName()->getIdentifier()->getValue();
+                    if ($coluna->getType() instanceof BooleanType) {
+                        $logicas[] = $nomeDaColuna;
+                    }
+                    $numerada = $numerada || ($nomeDaColuna === 'id' && $coluna->getAutoincrement());
+                }
+                $ordem[$nome] = ['logicas' => $logicas, 'numerada' => $numerada];
+                unset($faltam[$nome]);
+            }
+        }
+
+        return $ordem;
     }
 
     public function aplicar(): void

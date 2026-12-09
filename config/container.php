@@ -7,6 +7,8 @@ use Clube\Kernel\Auth\LimiteDeTentativas;
 use Clube\Kernel\Auth\Recados;
 use Clube\Kernel\Auth\SqlLimiteDeTentativas;
 use Clube\Kernel\Config\Config;
+use Clube\Kernel\Correio\Correio;
+use Clube\Kernel\Correio\FabricaDoCorreio;
 use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Http\Router;
 use Clube\Kernel\Module\Catalogo;
@@ -19,6 +21,7 @@ use Clube\Kernel\Support\ServicosDeTela;
 
 use function DI\autowire;
 
+use Monolog\Handler\RotatingFileHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -39,9 +42,11 @@ return [
     // Log da aplicação (PSR-3 via Monolog).
     LoggerInterface::class => function (Config $config): LoggerInterface {
         $logger = new Logger('app');
-        $logger->pushHandler(new StreamHandler(
+        // Um arquivo por dia; os de mais de 30 dias são apagados.
+        $logger->pushHandler(new RotatingFileHandler(
             $config->basePath . '/storage/logs/app.log',
-            Level::Debug
+            30,
+            $config->get('app.env') === 'production' ? Level::Info : Level::Debug,
         ));
 
         return $logger;
@@ -59,6 +64,9 @@ return [
 
         return new AuditLogger($logger);
     },
+
+    // E-mail, conforme config/correio.php.
+    Correio::class => static fn (FabricaDoCorreio $fabrica): Correio => $fabrica->criar(),
 
     // Templates (Twig).
     Environment::class => function (

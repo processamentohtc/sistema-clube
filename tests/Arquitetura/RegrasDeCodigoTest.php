@@ -16,6 +16,7 @@ final class RegrasDeCodigoTest extends TestCase
         'src/Kernel/Auth/SessionAuth.php',
         'src/Kernel/Entrada/Entrada.php',
         'src/Kernel/Http/IpDoCliente.php',
+        'src/Kernel/Http/Middleware/ExigirEnderecoOficial.php', // HTTPS ou não
         'src/Kernel/Support/helpers.php',
     ];
 

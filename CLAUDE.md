@@ -52,7 +52,7 @@ associados, parceiros e convidados. Construído **do zero**, em **clean-room** a
 - **Libs:** nikic/fast-route, php-di/php-di, nyholm/psr7, twig/twig, monolog, vlucas/phpdotenv, symfony/console.
 - **Persistência:** Doctrine **DBAL** com data-mappers `Sql*Repository` (sem ORM); **SQLite** em dev/testes;
   migrations em PHP, independentes de banco.
-- **Pipeline HTTP:** CabecalhosDeSeguranca → ErrorHandler → Routing → Authenticate → AuditAccess → LimitarTamanho → Authorize → VerificarOrigem (CSRF, ADR `0005`) → Dispatcher.
+- **Pipeline HTTP:** CabecalhosDeSeguranca → ErrorHandler → ExigirEnderecoOficial → Routing → Authenticate → AuditAccess → LimitarTamanho → Authorize → VerificarOrigem (CSRF, ADR `0005`) → Dispatcher.
 - **Autenticação:** meios plugáveis (`MeioDeAutenticacao`; hoje, senha argon2id) que abrem uma sessão, **e** token
   **Bearer** para API (hash SHA-256, revogável). Ver `framework-docs/modulos/identidade.md`.
 - **Autorização:** middleware `Authorize`, áreas `interno` × `portal` × `conta` × `api`, "negar por padrão".
@@ -66,10 +66,11 @@ config/         modulos.php (módulos ligados), auditoria.php (banco separado), 
 database/       migrations da base antiga; as novas ficam na pasta de cada módulo
 public/         front controller; assets/ = tema (clube.css), comportamentos (clube.js) e terceiros (vendor/)
 resources/views twig comum (layout, menus, componentes); as telas ficam na pasta de cada módulo
-src/Kernel/     núcleo: Http, Auth, Audit, Database, Tarefas, Integracao, Console, Support
+implantacao/    modelos para o servidor: nginx, agendamento e .env de produção (guia em framework-docs/instalar.md)
+src/Kernel/     núcleo: Http, Auth, Audit, Database, Tarefas, Correio, Backup, Ambiente, Integracao, Console, Support
 src/Shared/     objetos de valor usados por mais de um módulo (Cpf, Dinheiro)
 src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Setores, Mensalidades, Legado, Tarefas, Hello, DesignSystem (só em desenvolvimento)
-tests/          PHPUnit; tests/Arquitetura = regras do projeto na forma de teste; tests/celular = telas em navegadores (só no GitHub)
+tests/          PHPUnit; tests/Arquitetura = regras do projeto na forma de teste; tests/celular = telas em navegadores e tests/ensaio = instalação completa (só no GitHub)
 framework-docs/ guia, convenções, ADRs, docs por módulo
 ```
 
@@ -85,13 +86,15 @@ composer serve                  # http://127.0.0.1:8080
 ```
 
 Comandos do console: `modulo:criar`, `db:migrate` (tabelas e permissões), `db:seed` (demonstração, só em desenvolvimento),
-`conta:administrador` (primeira conta), `tarefas:rodar` (tudo o que é automático; agendar a cada minuto), `legado:simular` (mensalidades, só em desenvolvimento),
+`conta:administrador` (primeira conta), `tarefas:rodar` (tudo o que é automático; agendar a cada minuto), `ambiente:conferir` (pronto para publicar?),
+`backup:chave|fazer|conferir|restaurar`, `correio:testar`, `legado:simular` (mensalidades, só em desenvolvimento),
 `auditoria:conferir` (adulteração), `auditoria:descartar` (mais de 5 anos), `api:token <email> "<rótulo>"`, `app:sobre`.
 
 > **Ambiente Windows / PHP 8.5 (observação desta base):** o CLI pode subir sem `openssl`/`curl`.
 > O **Composer** precisa das duas (`curl` é obrigatório no 8.5) e os **testes** precisam de `openssl`.
 > Se o `php.ini` do CLI não as habilita, passe na linha de comando, ex.:
-> `php -d extension=openssl -d extension=curl <composer.phar> install` e `php -d extension=openssl vendor/bin/phpunit`.
+> `php -d extension=openssl -d extension=curl <composer.phar> install` e `php -d extension=openssl -d extension=sodium vendor/bin/phpunit`.
+> Sem `sodium`, os testes de backup são pulados. A bateria inteira leva mais de 10 minutos no Windows: rode em segundo plano ou deixe para o GitHub.
 > Em outro ambiente, apenas garanta `ext-openssl` e `ext-curl` habilitadas.
 
 ## 6. Portões de qualidade (rodar antes de entregar)
@@ -142,7 +145,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**510 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**592 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -165,23 +168,26 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - Teste em um iPhone de verdade **adiado pelo clube**, que não tem um agora (lista em `planejamento.md`). Teste só no tamanho de iPhone.
 - Direito ao esquecimento (anonimização) não implementado — hoje só exclusão lógica.
 - API só leitura, um recurso; auditoria gravada na hora, sem fila.
-- **Nada automático acontece sem `tarefas:rodar` agendado** no servidor; entra no guia de instalação (E7).
+- **Nada automático acontece sem `tarefas:rodar` agendado** no servidor (nem e-mail, nem backup).
 - Mensalidades só com simulador; ninguém é restringido por atraso (o clube precisa decidir).
 - Ninguém é avisado de evento cancelado, inscrição cancelada ou vaga que surgiu: depende de Notificações.
-- Sem envio de e-mail: o link de senha é entregue por quem administra (WhatsApp), e ninguém é avisado de mudança na própria conta.
+- E-mail só serve às contas (senha e avisos de acesso). Sem `CORREIO_DSN`, o link de senha é entregue por quem administra.
+- Não ensaiado: servidor de e-mail real, acesso de fora da rede do clube e Windows Server.
 - **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
 
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** a "ordem sugerida" de `framework-docs/planejamento.md` (E7...). Depois, Fase 3 do produto:
+**Próximo trabalho:** a E5.5 (acessibilidade), em `framework-docs/planejamento.md`; a publicação espera o clube escolher a hospedagem. Depois, Fase 3 do produto:
 Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação
 
 - **`ContasDeDemonstracao` (módulo Identidade) tem credenciais e um token FIXOS de dev** (ex.: `admin@clube.test`,
   token `clube_devtoken_...`). `db:seed` se recusa a criá-las fora de `APP_ENV=local/testing`; nunca afrouxe isso.
-- Produção ainda não exercitada; a bateria roda em PostgreSQL e MariaDB no GitHub. Limites em `config/autenticacao.php` e `config/seguranca.php`.
+- **Ao mudar a instalação, mude os três juntos:** `framework-docs/instalar.md`, `implantacao/` e `tests/ensaio/instalar.sh`.
+- Link em e-mail sai de `EnderecoOficial` (`APP_URL`), nunca do cabeçalho `Host`.
+- Uso real ainda não começou; a instalação em modo de produção é ensaiada no GitHub, e a bateria roda em PostgreSQL e MariaDB. Limites em `config/autenticacao.php` e `config/seguranca.php`.
 - Nunca enfraquecer os controles acima para "fazer funcionar": corrija a causa.
 
 ## 10. Fluxo de trabalho (padrão do projeto)

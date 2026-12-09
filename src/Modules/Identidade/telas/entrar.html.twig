@@ -27,7 +27,11 @@
         {% endfor %}
 
         {% if not etapa.identificado %}
-            <p class="suave mt-3">Esqueceu a senha? Peça à secretaria um link para criar outra.</p>
+            {% if tela_existe('/esqueci') %}
+                <a class="btn btn-link w-100 mt-2" href="/esqueci">Esqueci minha senha</a>
+            {% else %}
+                <p class="suave mt-3">Esqueceu a senha? Peça à secretaria um link para criar outra.</p>
+            {% endif %}
         {% endif %}
         {% if acao != '/entrar' %}
             <a class="btn btn-link w-100 mt-2" href="/entrar">Começar de novo</a>

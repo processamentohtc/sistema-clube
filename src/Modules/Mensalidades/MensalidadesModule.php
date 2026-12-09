@@ -9,6 +9,7 @@ use Clube\Kernel\Http\RouteCollector;
 use Clube\Kernel\Module\Modulo;
 use Clube\Kernel\Rbac\Papel;
 use Clube\Kernel\Rbac\Permissao;
+use Clube\Kernel\Support\DadosPessoais;
 use Clube\Kernel\Support\DestaquesDoPortal;
 use Clube\Kernel\Support\ServicosDeTela;
 use Clube\Kernel\Tarefas\RegistroDeTarefas;
@@ -48,6 +49,10 @@ final class MensalidadesModule extends Modulo
         $container->get(ServicosDeTela::class)->oferecer(
             'mensalidades',
             static fn (): ConsultaMensalidades => $container->get(ConsultaMensalidades::class),
+        );
+        $container->get(DadosPessoais::class)->registrar(
+            'mensalidades',
+            static fn (int $associadoId): ?array => $container->get(ConsultaMensalidades::class)->paraCopia($associadoId),
         );
         $container->get(DestaquesDoPortal::class)->registrar(
             static fn (int $associadoId): array => $container->get(ConsultaMensalidades::class)->destaques($associadoId)

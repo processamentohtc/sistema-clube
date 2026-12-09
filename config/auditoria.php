@@ -15,7 +15,10 @@ return [
     'user' => env('AUDIT_DB_USER'),
     'pass' => env('AUDIT_DB_PASS'),
 
-    // Anos de guarda da trilha, definidos pelo clube (ADR 0015). O descarte é feito por
-    // `auditoria:descartar`, que precisa ser agendado no servidor.
+    // Anos de guarda da trilha, definidos pelo clube (ADR 0015). O descarte roda
+    // sozinho, pelas tarefas automáticas.
     'guarda_anos' => (int) env('AUDITORIA_GUARDA_ANOS', 5),
+
+    // E-mail, de preferência fora do clube, que recebe toda semana o código que resume a trilha.
+    'enviar_para' => env('AUDITORIA_ENVIAR_PARA', ''),
 ];

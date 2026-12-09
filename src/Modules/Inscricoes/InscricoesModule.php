@@ -10,6 +10,7 @@ use Clube\Kernel\Module\Modulo;
 use Clube\Kernel\Rbac\Papel;
 use Clube\Kernel\Rbac\Permissao;
 use Clube\Kernel\Support\AvisosInternos;
+use Clube\Kernel\Support\DadosPessoais;
 use Clube\Kernel\Support\DestaquesDoPortal;
 use Clube\Kernel\Support\ItemDeMenu;
 use Clube\Kernel\Support\Navegacao;
@@ -47,6 +48,11 @@ final class InscricoesModule extends Modulo
         $container->get(ServicosDeTela::class)->oferecer(
             'inscricoes',
             static fn (): ConsultaInscricoes => $container->get(ConsultaInscricoes::class),
+        );
+
+        $container->get(DadosPessoais::class)->registrar(
+            'inscricoes',
+            static fn (int $associadoId): array => $container->get(ConsultaInscricoes::class)->paraCopia($associadoId),
         );
 
         $container->get(DestaquesDoPortal::class)->registrar(

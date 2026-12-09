@@ -33,6 +33,20 @@ final class ConsultaMensalidades
     }
 
     /**
+     * @return array<string,?string>|null para a cópia de dados do associado
+     */
+    public function paraCopia(int $associadoId): ?array
+    {
+        $atual = $this->de($associadoId);
+
+        return $atual === null ? null : [
+            'situacao' => $atual->situacao->rotulo(),
+            'em_aberto_desde' => $atual->emAbertoDesde?->format('Y-m-d'),
+            'informada_pelo_sistema_financeiro_em' => $atual->conferidaEm->format(DATE_ATOM),
+        ];
+    }
+
+    /**
      * O cartão no início do portal. Sem informação, não há o que dizer.
      *
      * @return list<Destaque>

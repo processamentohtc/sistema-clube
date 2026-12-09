@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Clube\Kernel;
 
+use Clube\Kernel\Ambiente\TarefaDeConferirAmbiente;
 use Clube\Kernel\Audit\AuditSubscriber;
 use Clube\Kernel\Audit\TarefaDeConferir;
 use Clube\Kernel\Audit\TarefaDeDescartar;
+use Clube\Kernel\Audit\TarefaDeEnviarResumo;
+use Clube\Kernel\Backup\PastaDeBackups;
+use Clube\Kernel\Backup\TarefaDeBackup;
 use Clube\Kernel\Config\Config;
 use Clube\Kernel\Container\ContainerFactory;
+use Clube\Kernel\Correio\Correio;
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Kernel\Module\ModuleManager;
 use Clube\Kernel\Tarefas\RegistroDeTarefas;
@@ -46,7 +51,7 @@ final class Application
 
         $app = new self($basePath, $container);
         $app->registerCoreListeners();
-        $app->registerCoreTasks();
+        $app->registerCoreTasks($config);
         $app->registerModules($config);
 
         return $app;
@@ -62,11 +67,20 @@ final class Application
         $this->container->get(AuditSubscriber::class)->subscribe($events);
     }
 
-    private function registerCoreTasks(): void
+    private function registerCoreTasks(Config $config): void
     {
         $tarefas = $this->container->get(RegistroDeTarefas::class);
         $tarefas->registrar('auditoria.conferir', TarefaDeConferir::class, cadaMinutos: 24 * 60);
         $tarefas->registrar('auditoria.descartar', TarefaDeDescartar::class, cadaMinutos: 30 * 24 * 60);
+        if ($config->get('auditoria.enviar_para', '') !== '' && $this->container->get(Correio::class)->ligado()) {
+            $tarefas->registrar('auditoria.enviar_resumo', TarefaDeEnviarResumo::class, cadaMinutos: 7 * 24 * 60);
+        }
+        if ($this->container->get(PastaDeBackups::class)->configurada()) {
+            $tarefas->registrar('backup.fazer', TarefaDeBackup::class, cadaMinutos: 24 * 60);
+        }
+        if ($config->get('app.env') === 'production') {
+            $tarefas->registrar('ambiente.conferir', TarefaDeConferirAmbiente::class, cadaMinutos: 24 * 60);
+        }
     }
 
     private function registerModules(Config $config): void

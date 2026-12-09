@@ -75,6 +75,17 @@ final class Migrator
     }
 
     /**
+     * @return list<string> as que run() aplicaria
+     */
+    public function pendentes(): array
+    {
+        $db = $this->connection->db();
+        $aplicadas = (new Esquema($db))->existe('migrations') ? $db->fetchFirstColumn('SELECT arquivo FROM migrations') : [];
+
+        return array_values(array_diff(array_keys($this->arquivos()), $aplicadas));
+    }
+
+    /**
      * @return array<string,string> nome => caminho, em ordem de nome
      */
     private function arquivos(): array

@@ -104,6 +104,37 @@ jobs:
       - name: Verificar
         run: composer verificar
 
+  # O guia de instalação, seguido em uma máquina limpa, em modo de produção (ADR 0013).
+  instalacao:
+    name: Instalação de ensaio
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_pgsql, sodium
+          coverage: none
+          tools: composer:v2
+          ini-values: expose_php=Off
+
+      - name: Subir o PostgreSQL
+        run: |
+          docker run -d --name banco -p 5432:5432 -e POSTGRES_PASSWORD=descartavel --tmpfs /var/lib/postgresql/data postgres:17
+          timeout 60 sh -c 'until docker exec banco psql -h 127.0.0.1 -U postgres -c "SELECT 1" >/dev/null 2>&1; do sleep 1; done'
+
+      - name: Instalar, conferir, fazer e restaurar o backup
+        env:
+          DB_PASS: descartavel
+        run: |
+          which nginx || { sudo apt-get update -qq && sudo apt-get install -y -qq nginx; }
+          sudo systemctl start php8.3-fpm || sudo service php8.3-fpm start
+          PHP_FPM=unix:/run/php/php8.3-fpm.sock bash tests/ensaio/instalar.sh
+
   # As telas em navegadores de verdade, com tamanho de celular (ADR 0014).
   celular:
     name: Telas no celular

@@ -13,12 +13,12 @@
 | **E4** | Vários meios de autenticação | ✅ concluída em 08/12/2026 |
 | **E5** | Interface em Bootstrap 5 local, celular primeiro | ⏳ em andamento: E5.1 a E5.4 concluídas; falta a E5.5 |
 | **E6** | Base de integração, pronta para o legado (Delphi 7 + Firebird) | ✅ concluída em 08/12/2026; sem conexão real, por decisão do clube |
-| **E7** | Pronto para publicar, no clube ou fora | ⏳ E7.1 (usuários e papéis) concluída; o restante é obrigatório antes do uso real |
+| **E7** | Pronto para publicar, no clube ou fora | ✅ concluída em 08/12/2026; falta o clube escolher onde hospedar |
 | **E8** | Módulos completos em si mesmos | ✅ concluída em 08/12/2026 |
 
-**Ordem sugerida para fechar a fundação:** restante da E7 (pronto para publicar) → E5.5.
+**Falta para fechar a fundação:** E5.5 (revisão de teclado, contraste e leitor de tela).
 
-Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube. A E7 pode esperar até perto da publicação.
+Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube.
 
 **Regra de toda fase:** testes e PHPStan limpos → documentação → commit e push nos dois repositórios → tabela acima atualizada. Nenhuma fase deixa o sistema quebrado no meio.
 
@@ -206,15 +206,15 @@ O que o teste automático não alcança. Quinze minutos bastam:
   - ninguém dá o que não tem, nem muda o próprio acesso; administrador só com a confirmação da senha;
   - as telas deixaram de oferecer botões que a pessoa não pode usar (`pode()`).
   - **Corrigido no caminho:** associado excluído continuava com a conta do portal ativa; a auditoria guardava endereços secretos de convites e comprovantes, que abrem para quem os conhece.
-- **E-mail:** avisar a dona da conta quando alguém gerar um link ou mudar o acesso dela; "esqueci minha senha" sem passar pela secretaria.
-- **Agendar `tarefas:rodar`** a cada minuto, no guia de instalação, e cobrar isso na conferência do ambiente.
-- **Auditoria:** guardar a última linha conferida **fora do servidor**.
-- **LGPD:** a cópia de dados que o associado baixa deve incluir inscrições e mensalidades, não só o cadastro.
-- Registro do servidor web sem os endereços secretos (`/senha/`, `/convite/`, `/inscricao/`) e sem o que vem depois do `?`: a busca de associados pode levar um CPF.
-- `APP_URL`, HTTPS obrigatório em produção e área interna limitável por rede.
-- Comando que confere o ambiente e recusa configuração insegura. (Dados de demonstração em produção já são recusados, desde a E8.)
-- Guias de instalação nos dois cenários (servidor no clube e hospedagem externa), com backup e restauração **testada**.
-- **Pronto quando:** uma instalação de ensaio em cada cenário passa pela conferência e é acessada de fora da rede.
+- **E7.2 Publicar. ✅ concluída em 08/12/2026:**
+  - **e-mail** ([ADR 0021](adr/0021-correio.md)): "esqueci minha senha", link direto à pessoa e avisos à dona da conta;
+  - **endereço oficial** com HTTPS obrigatório, e área da equipe limitável à rede do clube;
+  - **`ambiente:conferir`**, que recusa configuração insegura e abre o próprio endereço como um visitante; em produção, repete todo dia;
+  - **backup diário, cifrado e conferido** ([ADR 0022](adr/0022-backup.md)), com os dois bancos em um arquivo que volta em qualquer banco suportado;
+  - guias de [instalação](instalar.md) e de [operação](operar.md), e modelos em `implantacao/`;
+  - cópia LGPD completa; resumo semanal da auditoria fora do servidor; registros do servidor web sem endereços secretos.
+- **Verificado:** o GitHub segue o guia em uma máquina limpa a cada envio: instala em modo de produção com nginx, PostgreSQL e HTTPS, recebe o e-mail, procura segredos nos registros, expõe arquivos de propósito para ver se a conferência acusa e recupera tudo de um backup.
+- **Não verificado:** um servidor de e-mail real, o acesso de fora da rede do clube (túnel ou porta no roteador) e Windows Server. Dependem do lugar escolhido.
 
 ### E8 — Módulos completos em si mesmos
 O clube avisou que virão muitos módulos ainda não previstos e pediu para fechar o máximo da fundação no início. Antes, criar um módulo obrigava a mexer em arquivos comuns a todos: permissões, ligações, auditoria, tabelas, telas e exemplos de teste.

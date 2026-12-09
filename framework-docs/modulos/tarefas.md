@@ -15,6 +15,9 @@ No Windows, uma tarefa no Agendador que rode `php bin/console tarefas:rodar` na 
 |---|---|---|
 | `auditoria.conferir` | 1 dia | confere se a trilha foi adulterada |
 | `auditoria.descartar` | 30 dias | apaga os registros que passaram de 5 anos |
+| `backup.fazer` | 1 dia | faz e confere o backup, se `BACKUP_CHAVE` e `BACKUP_PASTA` existem |
+| `ambiente.conferir` | 1 dia | em produção, confere se o servidor continua bem configurado |
+| `auditoria.enviar_resumo` | 7 dias | manda para fora do servidor o código que resume a trilha |
 | `mensalidades.atualizar` | 1 hora | atualiza as cópias, se houver fonte configurada |
 
 Cada uma roda logo na primeira vez que o agendamento funciona.
