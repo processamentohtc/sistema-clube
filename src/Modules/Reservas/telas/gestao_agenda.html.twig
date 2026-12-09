@@ -1,0 +1,63 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Reservas · {{ dia|dia }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Reservas'} %}{% endblock %}
+
+{% block conteudo %}
+    {% set valor_do_dia = dia|date('Y-m-d') %}
+    <div class="acoes">
+        {% if pode('reservas.editar') %}<a href="/gestao/reservas/bloquear?{{ {dia: valor_do_dia}|url_encode }}" class="btn btn-outline-primary">{{ t.icone('manutencao') }}Bloquear horário</a>{% endif %}
+        {% if pode('reservas.regras') %}<a href="/gestao/reservas/regras" class="btn btn-outline-primary">{{ t.icone('configuracoes') }}Regras</a>{% endif %}
+    </div>
+
+    <h2>{{ dia|dia|capitalize }}</h2>
+    {{ t.filtros('/gestao/reservas', 'dia', dias, valor_do_dia) }}
+    <form method="get" action="/gestao/reservas" class="acoes">
+        {{ f.campo('dia', 'Outro dia', {dia: valor_do_dia}, {}, {type: 'date'}) }}
+        <button type="submit" class="btn btn-outline-primary">Ver o dia</button>
+    </form>
+
+    {% for item in quadras %}
+        {% set quadra = item.quadra %}
+        <section class="cartao" aria-labelledby="quadra-{{ quadra.id }}">
+            <h2 id="quadra-{{ quadra.id }}">{{ quadra.nome }}</h2>
+            {% if not quadra.aceitaReservas %}<p>{{ t.situacao('atencao', 'Sem novas reservas') }}</p>{% endif %}
+            <table class="lista" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th role="columnheader" scope="col">Horário</th>
+                        <th role="columnheader" scope="col">Situação</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    {% for linha in item.linhas %}
+                        <tr role="row">
+                            <td role="cell" class="principal">{{ linha.horario|capitalize }}</td>
+                            <td role="cell">
+                                {% if linha.reserva and linha.reserva.ehBloqueio %}
+                                    <a href="/gestao/reservas/{{ linha.reserva.id }}">{{ linha.reserva.motivo }}</a><br>{{ t.situacao('atencao', 'Bloqueado') }}
+                                {% elseif linha.reserva %}
+                                    <a href="/gestao/reservas/{{ linha.reserva.id }}">{{ linha.pessoa ?? 'Associado excluído' }}</a><br>{{ t.situacao('certo', 'Reservada') }}
+                                {% elseif linha.passou or not quadra.aceitaReservas or not pode('reservas.editar') %}
+                                    <span class="suave">Livre</span>
+                                {% else %}
+                                    Livre · <a href="/gestao/reservas/nova?{{ {quadra: quadra.id, inicio: linha.inicio|date('Y-m-d') ~ 'T' ~ linha.inicio|date('H:i')}|url_encode }}" aria-label="Reservar {{ quadra.nome }}, {{ linha.horario }}">Reservar</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr role="row"><td role="cell" colspan="2" class="suave">Sem horários neste dia.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% else %}
+        <div class="cartao">
+            <p>Nenhuma quadra cadastrada ainda.</p>
+            {% if pode('quadras.editar') and tela_existe('/gestao/quadras') %}<a href="/gestao/quadras/nova" class="btn btn-primary acao-principal">{{ t.icone('mais') }}Cadastrar quadra</a>{% endif %}
+        </div>
+    {% endfor %}
+{% endblock %}

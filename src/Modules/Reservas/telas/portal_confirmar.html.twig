@@ -1,0 +1,30 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Confirmar reserva · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>Confirmar reserva</h1>
+        {{ t.aviso('erro', erro) }}
+
+        <dl class="dados">
+            <dt>Quadra</dt><dd>{{ quadra.nome }}{% if quadra.descricao %} <span class="suave">· {{ quadra.descricao }}</span>{% endif %}</dd>
+            <dt>Dia</dt><dd>{{ dia|dia|capitalize }}</dd>
+            <dt>Horário</dt><dd>{{ horario|capitalize }}</dd>
+        </dl>
+        <p class="suave">Se não puder ir, cancele até {{ cancela_ate|quando }}, para outra pessoa aproveitar o horário.</p>
+
+        {% if not erro %}
+            <form method="post" action="/portal/reservas">
+                <input type="hidden" name="quadra" value="{{ pedido.quadra }}">
+                <input type="hidden" name="inicio" value="{{ pedido.inicio }}">
+                <button type="submit" class="btn btn-primary acao-principal">Confirmar reserva</button>
+            </form>
+        {% endif %}
+    </div>
+
+    {{ t.voltar('/portal/reservas/horarios?' ~ {dia: dia|date('Y-m-d')}|url_encode, 'Escolher outro horário') }}
+{% endblock %}

@@ -101,13 +101,17 @@ final class Navegacao
     private function atual(array $itens): ?string
     {
         $atual = null;
+        $escolhido = null;
         foreach ($itens as $item) {
-            $contem = $this->caminho === $item->endereco || str_starts_with($this->caminho, $item->endereco . '/');
-            if ($contem && strlen($item->endereco) > strlen((string) $atual)) {
-                $atual = $item->endereco;
+            foreach ([$item->endereco, ...$item->tambem] as $endereco) {
+                $contem = $this->caminho === $endereco || str_starts_with($this->caminho, $endereco . '/');
+                if ($contem && strlen($endereco) > strlen((string) $atual)) {
+                    $atual = $endereco;
+                    $escolhido = $item->endereco;
+                }
             }
         }
 
-        return $atual;
+        return $escolhido;
     }
 }

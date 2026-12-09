@@ -10,6 +10,7 @@ use Clube\Modules\Inscricoes\Domain\InscricaoRepository;
 use Clube\Modules\Inscricoes\Domain\SituacaoInscricao;
 use Clube\Modules\Inscricoes\InscricoesModule;
 use Clube\Modules\Mensalidades\MensalidadesModule;
+use Clube\Modules\Reservas\ReservasModule;
 use Clube\Tests\Arquitetura\SistemaCompletoTestCase;
 use Nyholm\Psr7\ServerRequest;
 use Psr\Container\ContainerInterface;
@@ -93,9 +94,9 @@ final class PortalTest extends SistemaCompletoTestCase
         self::assertSame('/portal', $abrir('https://mal.test'));
     }
 
-    public function testInicioFuncionaSemOModuloDeInscricoes(): void
+    public function testInicioFuncionaSemOsModulosQueODestacam(): void
     {
-        $c = $this->subir(array_values(array_diff(self::modulos(), [InscricoesModule::class, MensalidadesModule::class])));
+        $c = $this->subir(array_values(array_diff(self::modulos(), [InscricoesModule::class, MensalidadesModule::class, ReservasModule::class])));
         $this->agirComo($c, self::ASSOCIADO);
 
         [$status, $corpo] = $this->pedir($c, 'GET', '/portal');

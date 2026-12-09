@@ -18,4 +18,6 @@
     {% else %}
         <div class="cartao"><p>Não há eventos abertos no momento. Volte em breve.</p></div>
     {% endfor %}
+
+    {{ t.cartao_link('/portal/inscricoes', 'Minhas inscrições', 'Inclusive as de eventos que já aconteceram') }}
 {% endblock %}

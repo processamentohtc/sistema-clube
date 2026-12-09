@@ -1,0 +1,40 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}{{ reserva.ehBloqueio ? 'Horário bloqueado' : 'Reserva' }} · {{ quadra }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ reserva.ehBloqueio ? 'Horário bloqueado' : 'Reserva' }}</h1>
+        <p>
+            {% if not reserva.estaAtiva %}{{ t.situacao('neutro', reserva.ehBloqueio ? 'Liberado' : 'Cancelada') }}
+            {% elseif reserva.ehBloqueio %}{{ t.situacao('atencao', 'Bloqueado') }}
+            {% else %}{{ t.situacao('certo', 'Quadra reservada') }}{% endif %}
+        </p>
+
+        <dl class="dados">
+            <dt>Quadra</dt><dd>{{ quadra }}</dd>
+            <dt>Quando</dt><dd>{{ quando|capitalize }}</dd>
+            {% if reserva.ehBloqueio %}
+                <dt>Motivo</dt><dd>{{ reserva.motivo }}</dd>
+            {% else %}
+                <dt>Associado</dt>
+                <dd>
+                    {% if associado and tela_existe('/associados') and pode('associados.ver') %}<a href="/associados/{{ associado.id }}">{{ associado.nome }}</a>
+                    {% else %}{{ associado ? associado.nome : 'Associado excluído' }}{% endif %}
+                </dd>
+                <dt>Feita</dt><dd>{{ reserva.feitaPelaEquipe ? 'Pela equipe' : 'Pelo próprio associado, no portal' }}</dd>
+            {% endif %}
+            {% if reserva.canceladaEm %}<dt>{{ reserva.ehBloqueio ? 'Liberado em' : 'Cancelada em' }}</dt><dd>{{ reserva.canceladaEm|quando }}</dd>{% endif %}
+        </dl>
+    </div>
+
+    {% if pode_cancelar and pode('reservas.editar') %}
+        <a href="/gestao/reservas/{{ reserva.id }}/cancelar" class="btn btn-outline-danger acao-principal mb-3">{{ reserva.ehBloqueio ? 'Liberar horário' : 'Cancelar reserva' }}</a>
+    {% endif %}
+
+    {{ t.historico('Reserva', reserva.id) }}
+    {{ t.voltar('/gestao/reservas?' ~ {dia: reserva.inicio|date('Y-m-d')}|url_encode, 'Voltar à agenda') }}
+{% endblock %}

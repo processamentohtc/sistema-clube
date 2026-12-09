@@ -1,0 +1,39 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Reservar para um associado · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Reservar para um associado'} %}{% endblock %}
+
+{% block conteudo %}
+    <h2>{{ quadra.nome }}</h2>
+    <p class="suave">{{ dia|dia|capitalize }}, {{ horario }}</p>
+    {{ t.aviso('erro', erro) }}
+
+    <div class="cartao">
+        {{ f.busca('/gestao/reservas/nova', termo, 'Nome, CPF, telefone ou dependente', pedido) }}
+
+        {% if pagina is null %}
+            <p class="suave">Procure o associado que pediu a reserva.</p>
+        {% else %}
+            {% for a in pagina.itens %}
+                <div class="item">
+                    <h2>{{ a.nome }}</h2>
+                    <p class="suave">{{ a.situacao.rotulo }} · CPF {{ a.cpf.mascarado }}{% if a.dependentes %} · Dependentes: {{ a.dependentes|map(d => d.nome)|join(', ') }}{% endif %}</p>
+                    <form method="post" action="/gestao/reservas">
+                        <input type="hidden" name="quadra" value="{{ pedido.quadra }}">
+                        <input type="hidden" name="inicio" value="{{ pedido.inicio }}">
+                        <input type="hidden" name="associado_id" value="{{ a.id }}">
+                        <button type="submit" class="btn btn-outline-primary acao-principal" aria-label="Reservar para {{ a.nome }}">Reservar</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="suave">Nada encontrado para “{{ termo }}”.</p>
+            {% endfor %}
+            {{ t.paginas(pagina, '/gestao/reservas/nova', pedido|merge({busca: termo})) }}
+        {% endif %}
+    </div>
+
+    {{ t.voltar('/gestao/reservas?' ~ {dia: dia|date('Y-m-d')}|url_encode, 'Voltar à agenda') }}
+{% endblock %}

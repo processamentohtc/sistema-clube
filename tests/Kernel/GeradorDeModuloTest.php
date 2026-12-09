@@ -58,6 +58,7 @@ final class GeradorDeModuloTest extends SistemaCompletoTestCase
             feminino: true,
         );
         self::assertContains('src/Modules/OrdensDeServico/telas/lista.html.twig', $criados);
+        self::assertContains('src/Modules/OrdensDeServico/Domain/OrdemDeServicoAlterada.php', $criados, 'Os fatos concordam com o registro: "alterada".');
         foreach ($criados as $arquivo) {
             self::assertDoesNotMatchRegularExpression('/__\w+__/', $arquivo . file_get_contents($this->raiz . '/' . $arquivo));
         }

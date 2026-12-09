@@ -1,0 +1,39 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% set titulo_da_tela = id ? 'Editar quadra' : 'Nova quadra' %}
+
+{% block titulo %}{{ titulo_da_tela }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ titulo_da_tela }}</h1>
+        {{ t.aviso('erro', erro) }}
+
+        <form method="post" action="/gestao/quadras{{ id ? '/' ~ id }}">
+            {{ f.campo('nome', 'Nome *', valores, erros, {required: true, maxlength: 120, autocomplete: 'off'}) }}
+            {{ f.campo('descricao', 'Descrição', valores, erros, {maxlength: 150, autocomplete: 'off'}, 'O associado lê ao escolher. Ex.: saibro, coberta, com iluminação.') }}
+            {{ f.campo('abre', 'Abre às *', valores, erros, {required: true, maxlength: 10, autocomplete: 'off', inputmode: 'numeric'}, 'Hora cheia ou meia hora: 7h ou 7h30.') }}
+            {{ f.campo('fecha', 'Fecha às *', valores, erros, {required: true, maxlength: 10, autocomplete: 'off', inputmode: 'numeric'}, 'A última reserva termina até esta hora. Meia-noite é 24h.') }}
+            {{ f.selecao('duracao', 'Cada reserva *', duracoes, valores, erros) }}
+            {{ f.marcar('aceita_reservas', 'Recebendo reservas. Desmarque durante uma reforma: as reservas já feitas continuam valendo.', valores.aceita_reservas|default(false)) }}
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">Salvar</button>
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/quadras">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    {% if id and pode('quadras.excluir') %}
+        <form method="post" action="/gestao/quadras/{{ id }}/excluir" class="mb-3"
+              data-confirmar="Excluir {{ valores.nome|default('esta quadra') }}?{% if tela_existe('/gestao/reservas') %} As reservas que ela ainda tem serão canceladas.{% endif %} O histórico é preservado." data-confirmar-acao="Excluir">
+            <button type="submit" class="btn btn-outline-danger acao-principal">Excluir quadra</button>
+        </form>
+    {% endif %}
+
+    {% if id %}{{ t.historico('Quadra', id) }}{% endif %}
+    {{ t.voltar('/gestao/quadras', 'Voltar à lista') }}
+{% endblock %}

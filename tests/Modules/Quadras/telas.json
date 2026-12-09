@@ -1,0 +1,4 @@
+[
+    {"nome": "quadras", "endereco": "/gestao/quadras", "quem": "equipe"},
+    {"nome": "quadras-nova", "endereco": "/gestao/quadras/nova", "quem": "equipe"}
+]

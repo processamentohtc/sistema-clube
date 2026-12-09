@@ -1,0 +1,9 @@
+[
+    {"nome": "portal-reservas", "endereco": "/portal/reservas", "quem": "associado"},
+    {"nome": "portal-reservas-horarios", "endereco": "/portal/reservas/horarios", "quem": "associado"},
+    {"nome": "portal-reserva", "endereco": "/portal/reservas/1", "quem": "associado"},
+    {"nome": "gestao-reservas", "endereco": "/gestao/reservas", "quem": "equipe"},
+    {"nome": "gestao-reserva", "endereco": "/gestao/reservas/1", "quem": "equipe"},
+    {"nome": "gestao-reservas-bloquear", "endereco": "/gestao/reservas/bloquear", "quem": "equipe"},
+    {"nome": "gestao-reservas-regras", "endereco": "/gestao/reservas/regras", "quem": "equipe"}
+]

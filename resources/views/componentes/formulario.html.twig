@@ -78,9 +78,10 @@
     </fieldset>
 {% endmacro %}
 
-{# Procurar em uma lista. Envia ?busca= para o endereço da lista. #}
-{% macro busca(endereco, termo, rotulo = 'Procurar') %}
+{# Procurar em uma lista. Envia ?busca= para o endereço da lista; manter: o que mais segue no endereço, como {quadra: 1}. #}
+{% macro busca(endereco, termo, rotulo = 'Procurar', manter = {}) %}
     <form method="get" action="{{ endereco }}" role="search" class="busca">
+        {% for nome, valor in manter %}<input type="hidden" name="{{ nome }}" value="{{ valor }}">{% endfor %}
         <label class="visually-hidden" for="busca">{{ rotulo }}</label>
         <input class="form-control" id="busca" name="busca" type="search" value="{{ termo }}" placeholder="{{ rotulo }}" maxlength="100" enterkeyhint="search" autocomplete="off">
         <button type="submit" class="btn btn-outline-primary">Buscar</button>

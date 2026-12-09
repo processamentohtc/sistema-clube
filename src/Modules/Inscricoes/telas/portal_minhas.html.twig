@@ -30,4 +30,6 @@
         <h2 class="mt-4">Anteriores e canceladas</h2>
         {% for linha in anteriores %}{{ _self.linha(linha) }}{% endfor %}
     {% endif %}
+
+    {{ t.voltar('/portal/eventos', 'Eventos') }}
 {% endblock %}

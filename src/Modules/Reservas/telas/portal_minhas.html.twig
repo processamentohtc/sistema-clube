@@ -1,0 +1,23 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Reservas · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" with {tela: 'Reservas'} %}{% endblock %}
+
+{% block conteudo %}
+    <a href="/portal/reservas/horarios" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Reservar quadra</a>
+
+    <h2>Suas próximas reservas</h2>
+    {% for item in reservas %}
+        {{ t.cartao_link('/portal/reservas/' ~ item.reserva.id, item.quadra, item.quando, 'Quadra reservada', 'certo') }}
+    {% else %}
+        <div class="cartao"><p>Você não tem reservas marcadas.</p></div>
+    {% endfor %}
+
+    <p class="suave">
+        Você pode ter até {{ regras.reservasPorAssociado }} {{ regras.reservasPorAssociado == 1 ? 'reserva' : 'reservas' }} ao mesmo tempo,
+        reservar com até {{ regras.diasDeAntecedencia }} {{ regras.diasDeAntecedencia == 1 ? 'dia' : 'dias' }} de antecedência
+        e cancelar até {{ regras.cancelarAteHoras }} {{ regras.cancelarAteHoras == 1 ? 'hora' : 'horas' }} antes.
+    </p>
+{% endblock %}

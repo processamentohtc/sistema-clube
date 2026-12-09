@@ -70,9 +70,10 @@ Nas telas: `{% import "componentes/tela.html.twig" as t %}` e `{% import "compon
 | Mensagem | `t.aviso('erro' \| 'certo' \| 'atencao' \| 'info', texto)` |
 | Perguntar antes de agir | `<form data-confirmar="Excluir {{ nome }}?" data-confirmar-acao="Excluir">` |
 | Lista de registros | `<table class="lista">` com `data-rotulo` em cada `<td>` e `class="principal"` no título. Vira cartões no celular |
-| Procurar em uma lista | `f.busca(endereço, termo, rótulo)` |
+| Procurar em uma lista | `f.busca(endereço, termo, rótulo, manter)`; `manter` leva junto o que já está no endereço, como `{quadra: 1}` |
 | Ir às outras páginas da lista | `t.paginas(pagina, endereço, {busca: termo})` |
-| Escolher o que a lista mostra | `t.filtros(endereço, nome, opções, atual, outros)`; opções são `{valor, rotulo, quantos}` |
+| Escolher o que a lista mostra | `t.filtros(endereço, nome, opções, atual, outros)`; opções são `{valor, rotulo, quantos}`. Serve também para escolher o dia |
+| Horários para tocar e escolher | `<ul class="horarios">` com um `<li><a class="btn btn-outline-primary" aria-label="Quadra 1, às 8h">8h</a></li>` por horário |
 | Dizer que deu certo | no controller, `Recados::deixar(texto)`; o layout mostra |
 | Cartão que leva a outra tela | `t.cartao_link(endereço, título, texto, situação, tipo)` |
 | Situação em poucas palavras | `t.situacao('certo' \| 'atencao' \| 'info' \| 'neutro' \| 'erro', texto)`. O texto diz tudo; a cor só reforça |

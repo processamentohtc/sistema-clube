@@ -1,0 +1,27 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Regras das reservas · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>Regras das reservas</h1>
+        <p class="suave">Valem para as próximas reservas dos associados e para as feitas pela equipe. As já feitas continuam.</p>
+        {{ t.aviso('erro', erro) }}
+
+        <form method="post" action="/gestao/reservas/regras">
+            {{ f.campo('dias_de_antecedencia', 'Dias de antecedência *', valores, erros, {type: 'number', min: 1, max: 60, required: true, inputmode: 'numeric'}, 'Com 7, na segunda já se reserva até a segunda seguinte.') }}
+            {{ f.campo('reservas_por_associado', 'Reservas ao mesmo tempo *', valores, erros, {type: 'number', min: 1, max: 20, required: true, inputmode: 'numeric'}, 'Quantas reservas por fazer cada associado pode ter. Depois de jogar, pode reservar de novo.') }}
+            {{ f.campo('cancelar_ate_horas', 'Cancelar até (horas antes) *', valores, erros, {type: 'number', min: 0, max: 72, required: true, inputmode: 'numeric'}, 'Depois disso, o associado cancela só pela secretaria.') }}
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">Salvar</button>
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/reservas">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    {{ t.historico('Regras das reservas', '') }}
+{% endblock %}

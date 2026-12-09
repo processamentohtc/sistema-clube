@@ -1,0 +1,27 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Bloquear horário · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>Bloquear horário</h1>
+        <p class="suave">Para aulas, torneios ou manutenção. Ninguém consegue reservar o intervalo bloqueado. Se houver reservas nele, cancele-as antes.</p>
+        {{ t.aviso('erro', erro) }}
+
+        <form method="post" action="/gestao/reservas/bloquear">
+            {{ f.selecao('quadra', 'Quadra *', quadras, valores, erros, 'Selecione') }}
+            {{ f.campo('dia', 'Dia *', valores, erros, {type: 'date', required: true}) }}
+            {{ f.campo('de', 'Das *', valores, erros, {required: true, maxlength: 10, autocomplete: 'off', inputmode: 'numeric'}, 'Hora cheia ou meia hora: 8h ou 8h30.') }}
+            {{ f.campo('ate', 'Até *', valores, erros, {required: true, maxlength: 10, autocomplete: 'off', inputmode: 'numeric'}) }}
+            {{ f.campo('motivo', 'Motivo *', valores, erros, {required: true, maxlength: 120, autocomplete: 'off'}, 'Aparece na agenda da equipe. Ex.: aula de tênis, torneio interno, manutenção.') }}
+            <div class="acoes">
+                <button type="submit" class="btn btn-primary acao-principal">Bloquear</button>
+                <a class="btn btn-outline-primary acao-principal" href="/gestao/reservas?{{ {dia: valores.dia|default('')}|url_encode }}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

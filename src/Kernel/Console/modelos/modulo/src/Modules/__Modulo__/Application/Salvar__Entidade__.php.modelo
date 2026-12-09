@@ -6,8 +6,8 @@ namespace Clube\Modules\__Modulo__\Application;
 
 use Clube\Kernel\Events\EventDispatcher;
 use Clube\Modules\__Modulo__\Domain\__Entidade__;
-use Clube\Modules\__Modulo__\Domain\__Entidade__Alterado;
-use Clube\Modules\__Modulo__\Domain\__Entidade__Cadastrado;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Alterad__o__;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Cadastrad__o__;
 use Clube\Modules\__Modulo__\Domain\__Entidade__Repository;
 
 /**
@@ -39,9 +39,9 @@ final class Salvar__Entidade__
 
         $salvo = $this->__variaveis__->salvar($__variavel__);
         if ($antes === null) {
-            $this->events->dispatch(new __Entidade__Cadastrado($salvo, $__variavel__->nome()));
+            $this->events->dispatch(new __Entidade__Cadastrad__o__($salvo, $__variavel__->nome()));
         } elseif ($antes->paraAuditoria() !== $__variavel__->paraAuditoria()) {
-            $this->events->dispatch(new __Entidade__Alterado($salvo, $__variavel__->nome(), $antes->paraAuditoria(), $__variavel__->paraAuditoria()));
+            $this->events->dispatch(new __Entidade__Alterad__o__($salvo, $__variavel__->nome(), $antes->paraAuditoria(), $__variavel__->paraAuditoria()));
         }
 
         return $salvo;

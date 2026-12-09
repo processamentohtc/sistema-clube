@@ -16,4 +16,4 @@ Ao nascer, só o administrador tem essas permissões.
 - Excluir preserva o registro, para o histórico e a auditoria, e libera o nome.
 
 ## O que os outros módulos podem usar
-`__Entidade__Repository` e os eventos `__Entidade__Cadastrado`, `__Entidade__Alterado` e `__Entidade__Excluido`.
+`__Entidade__Repository` e os eventos `__Entidade__Cadastrad__o__`, `__Entidade__Alterad__o__` e `__Entidade__Excluid__o__`.

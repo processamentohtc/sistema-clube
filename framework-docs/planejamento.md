@@ -18,7 +18,21 @@
 
 **A fundação está concluída.** Agora dependem do clube: a hospedagem, o provedor de pagamento e um iPhone para teste.
 
-Depois segue a Fase 3 do produto: quadras, reservas e notificações. Entra nela o módulo de **mensagens e avisos internos** ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)), conceito definido pelo clube.
+## Fase 3 do produto
+
+| Etapa | Entrega | Situação |
+|---|---|---|
+| **F3.1** | [Quadras](modulos/quadras.md) e [reservas](modulos/reservas.md): reserva pelo portal, agenda da equipe, bloqueios e regras ajustáveis | ✅ concluída em 09/12/2026; regras e quadras reais à espera do clube |
+| **F3.2** | Mensagens e avisos internos ([ADR 0017](adr/0017-mensagens-e-avisos-internos.md)): avisar quem teve a reserva ou a inscrição cancelada | a fazer; depende dos responsáveis por setor |
+| **F3.3** | Avisos fora do sistema (e-mail, WhatsApp, notificação no celular) | a fazer; depende do provedor |
+
+**Entregue na F3.1**
+- Associado: escolhe o dia e um horário livre, confirma, vê a reserva no início do portal e cancela dentro do prazo. Na barra do portal, Reservas entrou no lugar de Inscrições, que foi para dentro de Eventos.
+- Equipe: agenda do dia por quadra, reservar por quem ligou, bloquear para aula ou manutenção, cancelar com motivo, regras.
+- **O banco impede dupla reserva**, por meia hora ocupada ([ADR 0023](adr/0023-reservas-sem-dupla-ocupacao.md)).
+- O gerador de módulos passou a escrever os fatos no feminino quando pedido ("QuadraAlterada").
+- **Verificado:** `ReservasTest` e `QuadrasTest` nos três bancos; fluxos no navegador com o associado e a secretaria; treze regras desligadas de propósito, uma a uma, todas acusadas (entre elas, o banco sem a ocupação por meia hora).
+- **Não verificado:** o uso com as quadras e as regras reais do clube.
 
 **Regra de toda fase:** testes e PHPStan limpos → documentação → commit e push nos dois repositórios → tabela acima atualizada. Nenhuma fase deixa o sistema quebrado no meio.
 
@@ -261,6 +275,7 @@ Nenhuma bloqueia as etapas planejadas. Responder quando o assunto começar:
 1. **Delphi:** qual a versão do Firebird? Há código-fonte e quem compile? Que dados, além das mensalidades, e com que frequência?
 2. **Facial:** a confirmação será no celular da pessoa ou em um equipamento do clube (totem, tablet)? No celular, a chave de acesso resolve sem o clube guardar biometria.
 3. **Mensagens:** responsáveis por setor e anexos ([lista](adr/0017-mensagens-e-avisos-internos.md#a-confirmar-com-o-clube)).
+4. **Quadras e reservas:** quais são as quadras, piso e horário de cada uma; quanto dura uma reserva; com quantos dias de antecedência; quantas por pessoa; até quando cancelar; se convidados jogam e se pagam; se alguma categoria tem regra própria; se quem está em atraso ou suspenso pode reservar; se há horários fixos de aula. Hoje valem suposições, ajustáveis pela tela ([reservas](modulos/reservas.md#regras)).
 
 ## Riscos
 

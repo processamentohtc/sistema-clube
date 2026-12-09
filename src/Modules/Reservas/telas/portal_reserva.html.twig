@@ -1,0 +1,38 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Minha reserva · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" %}{% endblock %}
+
+{% block conteudo %}
+    <div class="cartao">
+        <h1>{{ quadra }}</h1>
+        <p>
+            {% if not reserva.estaAtiva %}{{ t.situacao('neutro', 'Cancelada') }}
+            {% elseif passou %}{{ t.situacao('neutro', 'Já aconteceu') }}
+            {% else %}{{ t.situacao('certo', 'Quadra reservada') }}{% endif %}
+        </p>
+        {{ t.aviso('erro', erro) }}
+
+        <dl class="dados">
+            <dt>Quando</dt><dd>{{ quando|capitalize }}</dd>
+            {% if descricao %}<dt>Quadra</dt><dd>{{ descricao }}</dd>{% endif %}
+        </dl>
+
+        {% if reserva.estaAtiva and not passou and not pode_cancelar %}
+            <p class="suave">O prazo para cancelar por aqui terminou. Se não puder ir, avise a secretaria.</p>
+        {% elseif pode_cancelar %}
+            <p class="suave">Se não puder ir, cancele até {{ cancela_ate|quando }}.</p>
+        {% endif %}
+    </div>
+
+    {% if pode_cancelar %}
+        <form method="post" action="/portal/reservas/{{ reserva.id }}/cancelar" class="mb-3"
+              data-confirmar="Cancelar sua reserva? {{ quadra }}, {{ quando }}." data-confirmar-acao="Cancelar reserva">
+            <button type="submit" class="btn btn-outline-danger acao-principal">Cancelar reserva</button>
+        </form>
+    {% endif %}
+
+    {{ t.voltar('/portal/reservas', 'Minhas reservas') }}
+{% endblock %}

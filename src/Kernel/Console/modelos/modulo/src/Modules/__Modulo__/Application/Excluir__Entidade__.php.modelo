@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Clube\Modules\__Modulo__\Application;
 
 use Clube\Kernel\Events\EventDispatcher;
-use Clube\Modules\__Modulo__\Domain\__Entidade__Excluido;
+use Clube\Modules\__Modulo__\Domain\__Entidade__Excluid__o__;
 use Clube\Modules\__Modulo__\Domain\__Entidade__Repository;
 
 /**
@@ -27,6 +27,6 @@ final class Excluir__Entidade__
         }
 
         $this->__variaveis__->excluir($id);
-        $this->events->dispatch(new __Entidade__Excluido($id, $__variavel__->nome()));
+        $this->events->dispatch(new __Entidade__Excluid__o__($id, $__variavel__->nome()));
     }
 }

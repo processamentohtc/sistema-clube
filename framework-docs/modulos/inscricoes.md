@@ -38,6 +38,7 @@ Permissões: `inscricoes.ver` para ver e baixar; `inscricoes.editar` para as aç
 `SqlInscricaoRepository` (data-mapper). Estrutura em **`0001_base.php`** (tabela, `associado_id` anulável, valor em centavos, `cancelado_em`; FKs para `eventos`/`associados`, SQLite com `foreign_keys` ligado); convidado (`eventos.token_convite` com valor único; colunas de convidado + `consentimento_em` em `inscricoes`).
 
 ## Apresentação
+- No portal, as inscrições ficam dentro de **Eventos** (a barra inferior tem 4 destinos): o fim da tela de eventos leva a "Minhas inscrições", e o destino Eventos fica marcado nela.
 - `PortalInscricaoController` (área `portal`): `/portal/eventos`, `/portal/eventos/{id}`, `POST .../inscrever`, `/portal/inscricoes`, `/portal/inscricoes/{id}`, `POST .../cancelar`. Usa **sempre** o associado do usuário logado; inscrição de outra pessoa responde 404, como se não existisse. `AgendaDoAssociado` monta os dados dessas telas e os cartões do início do portal.
 - Evento some da agenda no dia seguinte ao do início. Depois disso, a inscrição vai para "Anteriores" e não pode mais ser cancelada pelo portal.
 - `ConviteController` (**público** por token): `GET /convite/{token}` (formulário) e `POST /convite/{token}` (inscreve → redireciona ao comprovante). `GET /inscricao/{codigo}` é o **comprovante permanente** do convidado: código próprio, não adivinhável, restrito àquela inscrição. Link inválido → página "Convite indisponível" (404).

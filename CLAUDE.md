@@ -69,7 +69,7 @@ resources/views twig comum (layout, menus, componentes); as telas ficam na pasta
 implantacao/    modelos para o servidor: nginx, agendamento e .env de produção (guia em framework-docs/instalar.md)
 src/Kernel/     núcleo: Http, Auth, Audit, Database, Tarefas, Correio, Backup, Ambiente, Integracao, Console, Support
 src/Shared/     objetos de valor usados por mais de um módulo (Cpf, Dinheiro)
-src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Setores, Mensalidades, Legado, Tarefas, Hello, DesignSystem (só em desenvolvimento)
+src/Modules/    Site, Identidade, Associados, Portal, Eventos, Inscricoes, Pagamentos, Auditoria, Api, Setores, Mensalidades, Legado, Tarefas, Quadras, Reservas, Hello, DesignSystem (só em desenvolvimento)
 tests/          PHPUnit; tests/Arquitetura = regras do projeto na forma de teste; tests/celular = telas em navegadores e tests/ensaio = instalação completa (só no GitHub)
 framework-docs/ guia, convenções, ADRs, docs por módulo
 ```
@@ -145,7 +145,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
   `/gestao/eventos/{id}/pagamentos` (`pagamentos.ver`). Convidado paga pelo comprovante `/inscricao/{codigo}`.
   Ver `framework-docs/modulos/pagamentos.md` e ADR `0004`.
 
-**595 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
+**633 testes** + PHPStan limpo + telas conferidas em navegadores com tamanho de celular.
 
 > **Datas e CSRF:** fuso do clube em `APP_TIMEZONE`; momentos registrados pelo sistema são UTC (`Carimbo`). Nunca altere dados em
 > rota `GET`. Ver `framework-docs/convencoes.md`.
@@ -164,6 +164,9 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 > Padrão de controller: o dispatcher passa o array de *vars* da rota como **2º argumento** da ação —
 > métodos de rota recebem `array $vars = []`, não um outro tipo nessa posição.
 
+**Fase 3 em andamento** (`framework-docs/planejamento.md`):
+- Módulos **Quadras** (horário e duração de cada quadra) e **Reservas**: o associado reserva pelo portal (`/portal/reservas`); a equipe vê a agenda do dia (`/gestao/reservas`), reserva por quem ligou, bloqueia e cancela com motivo; regras em `/gestao/reservas/regras`. **O banco impede dupla reserva** por meia hora ocupada (ADR `0023`): nunca troque isso por uma conferência antes de gravar. Ver `framework-docs/modulos/reservas.md`.
+
 **Lacunas conhecidas (antes de "uso real"):**
 - UX de eficiência/offline (doc 14 §5) ainda em baseline (render no servidor, sem PWA/otimismo/skeleton).
 - Acessibilidade: medida em todas as telas (axe-core, teclado, contraste, zoom). **Nenhum leitor de tela de verdade foi usado** (lista em `framework-docs/acessibilidade-e-lgpd.md`).
@@ -172,7 +175,8 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 - API só leitura, um recurso; auditoria gravada na hora, sem fila.
 - **Nada automático acontece sem `tarefas:rodar` agendado** no servidor (nem e-mail, nem backup).
 - Mensalidades só com simulador; ninguém é restringido por atraso (o clube precisa decidir).
-- Ninguém é avisado de evento cancelado, inscrição cancelada ou vaga que surgiu: depende de Notificações.
+- Ninguém é avisado de evento cancelado, inscrição ou reserva cancelada, ou vaga que surgiu: depende de Notificações.
+- Quadras e regras de reserva são suposições até o clube responder (perguntas em `planejamento.md`).
 - E-mail só serve às contas (senha e avisos de acesso). Sem `CORREIO_DSN`, o link de senha é entregue por quem administra.
 - Não ensaiado: servidor de e-mail real, acesso de fora da rede do clube e Windows Server.
 - **Atrás de proxy, preencha `APP_PROXIES`**: sem isso, todos os visitantes contam como um só endereço.
@@ -180,8 +184,7 @@ acessibilidade baseline). Detalhes em `especificacao-sistema/docs/17`.
 **Falta para fechar a Fase 2:** adaptador do **provedor de pagamento real** (decisão do clube; sandbox primeiro,
 credenciais só no ambiente — passo a passo no ADR `0004`).
 
-**Próximo trabalho:** a fundação está concluída (`framework-docs/planejamento.md`); a publicação espera o clube escolher a hospedagem. Depois, Fase 3 do produto:
-Quadras/Reservas, Notificações e **mensagens internas** no modelo do Adianti, não chat (ADR `0017`) (`especificacao-sistema/docs/17` §3 e `docs/18`).
+**Próximo trabalho:** F3.2, **mensagens internas** no modelo do Adianti, não chat (ADR `0017`), começando por avisar quem teve a reserva ou a inscrição cancelada; depois F3.3, avisos fora do sistema. A publicação espera o clube escolher a hospedagem (`especificacao-sistema/docs/17` §3 e `docs/18`).
 
 ## 9. Segurança / operação
 

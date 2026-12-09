@@ -1,0 +1,40 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+{% import "componentes/formulario.html.twig" as f %}
+
+{% block titulo %}Quadras · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav.html.twig" with {tela: 'Quadras'} %}{% endblock %}
+
+{% block conteudo %}
+    {% if pode('quadras.editar') %}
+    <a href="/gestao/quadras/nova" class="btn btn-primary acao-principal mb-3">{{ t.icone('mais') }}Nova quadra</a>
+    {% endif %}
+
+    <div class="cartao">
+        {{ f.busca('/gestao/quadras', termo, 'Procurar pelo nome') }}
+
+        <table class="lista" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader" scope="col">Nome</th>
+                    <th role="columnheader" scope="col">Horário</th>
+                    <th role="columnheader" scope="col">Situação</th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                {% for quadra in pagina.itens %}
+                    <tr role="row">
+                        <td role="cell" class="principal">{% if pode('quadras.editar') %}<a href="/gestao/quadras/{{ quadra.id }}">{{ quadra.nome }}</a>{% else %}{{ quadra.nome }}{% endif %}</td>
+                        <td role="cell" data-rotulo="Horário">das {{ quadra.abre.rotulo }} às {{ quadra.fecha.rotulo }} · reservas de {{ quadra.cadaReserva }}</td>
+                        <td role="cell">{{ quadra.aceitaReservas ? t.situacao('certo', 'Recebendo reservas') : t.situacao('atencao', 'Sem novas reservas') }}</td>
+                    </tr>
+                {% else %}
+                    <tr role="row"><td role="cell" colspan="3" class="suave">{{ termo ? 'Nada encontrado para “' ~ termo ~ '”.' : 'Nenhuma quadra cadastrada ainda.' }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {{ t.paginas(pagina, '/gestao/quadras', termo ? {busca: termo} : {}) }}
+    </div>
+{% endblock %}

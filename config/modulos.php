@@ -22,4 +22,6 @@ return [
     \Clube\Modules\Mensalidades\MensalidadesModule::class,
     \Clube\Modules\Legado\LegadoModule::class,
     \Clube\Modules\Tarefas\TarefasModule::class,
+    \Clube\Modules\Quadras\QuadrasModule::class,
+    \Clube\Modules\Reservas\ReservasModule::class,
 ];

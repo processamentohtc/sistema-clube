@@ -10,7 +10,7 @@ use Clube\Kernel\Events\Fato;
 /**
  * Fato: um__a__ __rotulo__ foi alterad__o__. Entra na auditoria sozinho.
  */
-final readonly class __Entidade__Alterado implements DomainEvent
+final readonly class __Entidade__Alterad__o__ implements DomainEvent
 {
     /**
      * @param array<string,?string> $antes

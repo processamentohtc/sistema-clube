@@ -8,9 +8,9 @@ use Clube\Kernel\Events\DomainEvent;
 use Clube\Kernel\Events\Fato;
 
 /**
- * Fato: um__a__ __rotulo__ foi excluíd__o__. Entra na auditoria sozinho.
+ * Fato: um__a__ __rotulo__ foi cadastrad__o__. Entra na auditoria sozinho.
  */
-final readonly class __Entidade__Excluido implements DomainEvent
+final readonly class __Entidade__Cadastrad__o__ implements DomainEvent
 {
     public function __construct(
         public int $__variavel__Id,
@@ -20,11 +20,11 @@ final readonly class __Entidade__Excluido implements DomainEvent
 
     public function descricaoAuditoria(): string
     {
-        return sprintf('__Rotulo__ "%s" foi excluíd__o__.', $this->nome);
+        return sprintf('__Rotulo__ "%s" foi cadastrad__o__.', $this->nome);
     }
 
     public function fato(): Fato
     {
-        return Fato::sobre('Excluiu', '__Rotulo__', $this->__variavel__Id, $this->nome)->sensivel();
+        return Fato::sobre('Cadastrou', '__Rotulo__', $this->__variavel__Id, $this->nome, '__endereco__/' . $this->__variavel__Id);
     }
 }

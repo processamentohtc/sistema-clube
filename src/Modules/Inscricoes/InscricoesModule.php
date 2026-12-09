@@ -60,8 +60,8 @@ final class InscricoesModule extends Modulo
         );
 
         $menu = $container->get(Navegacao::class);
-        $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Eventos', '/portal/eventos', 'eventos', 20));
-        $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Inscrições', '/portal/inscricoes', 'inscricoes', 30));
+        // As inscrições ficam dentro de Eventos: na barra do portal cabem 4 destinos (ADR 0014).
+        $menu->adicionar(Navegacao::PORTAL, new ItemDeMenu('Eventos', '/portal/eventos', 'eventos', 20, tambem: ['/portal/inscricoes']));
 
         // Portal do associado (área externa, escopo por dono).
         $routes->get('/portal/eventos', [PortalInscricaoController::class, 'eventos'], [

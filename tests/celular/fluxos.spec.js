@@ -64,6 +64,32 @@ test.describe('associado', () => {
         await expect(page.getByRole('heading', { name: 'Anteriores e canceladas' })).toBeVisible();
         await conferir(page, info, '6-minhas-inscricoes');
     });
+
+    test('reserva uma quadra para amanhã e cancela', async ({ page }, info) => {
+        test.skip(info.project.name !== 'iphone', 'uma conta só, com limite de reservas: dois aparelhos se atrapalhariam');
+
+        await page.goto('/portal');
+        await tocar(page, 'link', 'Reservas');
+        await conferir(page, info, 'reserva-1-minhas');
+        await tocar(page, 'link', 'Reservar quadra');
+        await tocar(page, 'link', 'Amanhã');
+        await expect(page.locator('.filtros [aria-current]')).toHaveText('Amanhã');
+        await conferir(page, info, 'reserva-2-horarios');
+
+        await tocar(page, 'link', 'Quadra 3, às 11h');
+        await expect(page.getByRole('heading', { name: 'Confirmar reserva' })).toBeVisible();
+        await conferir(page, info, 'reserva-3-confirmar');
+        await tocar(page, 'button', 'Confirmar reserva');
+
+        await expect(page).toHaveURL(/\/portal\/reservas\/\d+$/);
+        await expect(page.locator('#voz')).toHaveText('Reserva feita. Bom jogo!');
+        await conferir(page, info, 'reserva-4-feita');
+
+        await tocar(page, 'button', 'Cancelar reserva');
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar reserva' }).click();
+        await expect(page).toHaveURL(/\/portal\/reservas$/);
+        await expect(page.getByText('Reserva cancelada.')).toBeVisible();
+    });
 });
 
 test('convidado se inscreve pelo link, paga e guarda o comprovante', async ({ page }, info) => {
@@ -174,6 +200,42 @@ test.describe('secretaria', () => {
 
         await page.goto('/gestao/eventos/1/pagamentos');
         await conferir(page, info, 'secretaria-6-pagamentos');
+    });
+});
+
+test.describe('secretaria nas quadras', () => {
+    test.use({ storageState: ADMIN });
+
+    test('vê a agenda de amanhã, bloqueia um horário para aula e libera', async ({ page }, info) => {
+        test.skip(info.project.name !== 'iphone-pequeno', 'os mesmos horários: dois aparelhos se atrapalhariam');
+
+        await page.goto('/gestao/reservas');
+        await tocar(page, 'link', 'Amanhã');
+        await expect(page.getByRole('link', { name: 'Aula de tênis' })).toBeVisible();
+        await conferir(page, info, 'agenda-1-dia');
+
+        await tocar(page, 'link', 'Reservar Quadra 3, das 9h30 às 11h');
+        await page.getByLabel('Nome, CPF, telefone ou dependente').fill('carlos');
+        await page.getByRole('button', { name: 'Buscar' }).click();
+        await expect(page.getByRole('button', { name: 'Reservar para Carlos Andrade' })).toBeVisible();
+        await conferir(page, info, 'agenda-2-reservar-para');
+
+        await tocar(page, 'link', 'Voltar à agenda');
+        await tocar(page, 'link', 'Bloquear horário');
+        await page.getByLabel('Quadra').selectOption({ label: 'Quadra 3' });
+        await page.getByLabel('Das').fill('14h');
+        await page.getByLabel('Até').fill('15h30');
+        await page.getByLabel('Motivo').fill('Aula particular');
+        await conferir(page, info, 'agenda-3-bloquear');
+        await tocar(page, 'button', 'Bloquear');
+
+        await expect(page.getByText('Horário bloqueado.')).toBeVisible();
+        await tocar(page, 'link', 'Aula particular');
+        await tocar(page, 'link', 'Liberar horário');
+        await page.getByLabel('Motivo').fill('A aula foi desmarcada.');
+        await tocar(page, 'button', 'Liberar horário');
+        await expect(page.getByText('Horário liberado.')).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Aula particular' })).toHaveCount(0);
     });
 });
 

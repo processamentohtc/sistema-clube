@@ -91,6 +91,16 @@
     </section>
 
     <section class="cartao">
+        <h2>Horários para escolher</h2>
+        <p class="suave">Cada horário é um botão. A lista diz ao leitor de tela quantos são; o nome do botão diz de qual quadra é.</p>
+        <ul class="horarios">
+            {% for hora in ['7h', '8h', '9h30', '11h', '18h', '19h30'] %}
+                <li><a class="btn btn-outline-primary" href="/design-system" aria-label="Quadra 1, às {{ hora }}">{{ hora }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="cartao">
         <h2>Dados e itens</h2>
         <dl class="dados">
             <dt>Evento</dt><dd>Torneio de exemplo</dd>

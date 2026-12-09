@@ -1,0 +1,35 @@
+{% extends "layout.html.twig" %}
+{% import "componentes/tela.html.twig" as t %}
+
+{% block titulo %}Reservar quadra · {{ dia|dia }} · {{ app_nome }}{% endblock %}
+
+{% block topo %}{% include "_nav_portal.html.twig" with {tela: 'Reservar quadra'} %}{% endblock %}
+
+{% block conteudo %}
+    {% if no_limite %}
+        {{ t.aviso('atencao', 'Você já tem ' ~ regras.reservasPorAssociado ~ (regras.reservasPorAssociado == 1 ? ' reserva marcada' : ' reservas marcadas') ~ ', o máximo permitido. Depois de jogar ou de cancelar uma, você pode reservar de novo.') }}
+    {% endif %}
+
+    <h2 id="dia-escolhido">{{ dia|dia|capitalize }}</h2>
+    {{ t.filtros('/portal/reservas/horarios', 'dia', dias, dia|date('Y-m-d')) }}
+
+    {% for item in quadras %}
+        <section class="cartao" aria-labelledby="quadra-{{ item.quadra.id }}">
+            <h2 id="quadra-{{ item.quadra.id }}">{{ item.quadra.nome }}</h2>
+            <p class="suave">{% if item.quadra.descricao %}{{ item.quadra.descricao }} · {% endif %}reservas de {{ item.quadra.cadaReserva }}</p>
+            {% if item.horarios %}
+                <ul class="horarios">
+                    {% for h in item.horarios %}
+                        <li><a class="btn btn-outline-primary" href="/portal/reservas/nova?{{ {quadra: item.quadra.id, inicio: h.inicio|date('Y-m-d') ~ 'T' ~ h.inicio|date('H:i')}|url_encode }}" aria-label="{{ item.quadra.nome }}, às {{ h.horario }}">{{ h.horario }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Sem horários livres neste dia.</p>
+            {% endif %}
+        </section>
+    {% else %}
+        <div class="cartao"><p>Nenhuma quadra está recebendo reservas no momento. Em caso de dúvida, fale com a secretaria.</p></div>
+    {% endfor %}
+
+    {{ t.voltar('/portal/reservas', 'Minhas reservas') }}
+{% endblock %}

@@ -51,7 +51,7 @@ Celular primeiro ([ADR 0014](adr/0014-celular-primeiro.md)), com Bootstrap local
 
 - **Componentes, cores e medidas:** [design system](design-system.md). Exemplos vivos em `/design-system`.
 - **Nunca** escreva `style=`, `<script>`, `onclick=`, `<input>`, `<select>` ou `<textarea>` na tela. Um teste recusa.
-- **Item no menu:** no `register()` do módulo, `$menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu(rótulo, endereço, ícone, ordem, permissão))`. No portal cabem 4.
+- **Item no menu:** no `register()` do módulo, `$menu->adicionar(Navegacao::EQUIPE, new ItemDeMenu(rótulo, endereço, ícone, ordem, permissão))`. No portal cabem 4: um destino pode abranger outras telas com `tambem: ['/portal/inscricoes']`, e ele fica marcado nelas.
 - O essencial funciona sem JavaScript. A pergunta de confirmação é conforto: quem impede uma ação indevida é o servidor.
 - **Datas:** `{{ evento.inicioEm|quando }}` ("quinta, 7 de janeiro, às 9h") e `|dia`. Em colunas e dados técnicos, `|date`.
 - **Link para tela de outro módulo:** só se ela existir: `{% if tela_existe('/portal/eventos') %}`.
