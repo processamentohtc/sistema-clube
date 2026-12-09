@@ -88,7 +88,7 @@ test.describe('associado', () => {
         await tocar(page, 'button', 'Cancelar reserva');
         await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar reserva' }).click();
         await expect(page).toHaveURL(/\/portal\/reservas$/);
-        await expect(page.getByText('Reserva cancelada.')).toBeVisible();
+        await expect(page.locator('#conteudo').getByText('Reserva cancelada.')).toBeVisible(); // o mesmo texto também vai para o leitor de tela
     });
 });
 
@@ -229,12 +229,12 @@ test.describe('secretaria nas quadras', () => {
         await conferir(page, info, 'agenda-3-bloquear');
         await tocar(page, 'button', 'Bloquear');
 
-        await expect(page.getByText('Horário bloqueado.')).toBeVisible();
+        await expect(page.locator('#conteudo').getByText('Horário bloqueado.')).toBeVisible(); // o mesmo texto também vai para o leitor de tela
         await tocar(page, 'link', 'Aula particular');
         await tocar(page, 'link', 'Liberar horário');
         await page.getByLabel('Motivo').fill('A aula foi desmarcada.');
         await tocar(page, 'button', 'Liberar horário');
-        await expect(page.getByText('Horário liberado.')).toBeVisible();
+        await expect(page.locator('#conteudo').getByText('Horário liberado.')).toBeVisible(); // o mesmo texto também vai para o leitor de tela
         await expect(page.getByRole('link', { name: 'Aula particular' })).toHaveCount(0);
     });
 });
